@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using System.Web.Script.Serialization;
+using MediaPortal.Profile;
+
+namespace WorldPlaces
+{
+    internal sealed class WebcamInfo
+    {
+        public string Title { get; set; }
+        public string Place { get; set; }
+        public string Country { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
+        public string Timezone { get; set; }
+        public string ImageUrl { get; set; }
+        public string SourceUrl { get; set; }
+        public int Rating { get; set; }
+        public int Views { get; set; }
+        public string Updated { get; set; }
+
+        [ScriptIgnore]
+        internal string CurrentImage { get; set; }
+
+        [ScriptIgnore]
+        internal string MapImage { get; set; }
+
+        public WebcamInfo()
+        {
+            Title = string.Empty;
+            Place = string.Empty;
+            Country = string.Empty;
+            Timezone = string.Empty;
+            ImageUrl = string.Empty;
+            SourceUrl = string.Empty;
+            Updated = string.Empty;
+            CurrentImage = string.Empty;
+            MapImage = string.Empty;
+        }
+
+        internal WebcamInfo Clone()
+        {
+            return new WebcamInfo
+            {
+                Title = Title,
+                Place = Place,
+                Country = Country,
+                Latitude = Latitude,
+                Longitude = Longitude,
+                Timezone = Timezone,
+                ImageUrl = ImageUrl,
+                SourceUrl = SourceUrl,
+                Rating = Rating,
+                Views = Views,
+                Updated = Updated
+            };
+        }
+
+        internal void Normalize()
+        {
+            if (string.IsNullOrEmpty(Title))
+            {
+                Title = Place;
+            }
+            if (string.IsNullOrEmpty(Title))
+            {
+                Title = "Webcam";
+            }
+        }
+    }
+
+    internal sealed class WorldPlacesSettings
+    {
+        private const string Section = "WorldPlaces";
+
+        public List<WebcamInfo> Webcams { get; set; }
+        public string JsonEndpoint { get; set; }
+        public string ApiKey { get; set; }
+        public int RefreshSeconds { get; set; }
+        public bool ShowMap { get; set; }
+        public string ViewMode { get; set; }
+
+        internal WorldPlacesSettings()
+        {
+            Webcams = new List<WebcamInfo>();
+            JsonEndpoint = string.Empty;
+            ApiKey = string.Empty;
+            RefreshSeconds = 300;
+            ShowMap = true;
+            ViewMode = "Images";
+        }
+
+        internal static WorldPlacesSettings Load()
+        {
+            WorldPlacesSettings settings = new WorldPlacesSettings();
+            try
+            {
+                using (Settings reader = new MPSettings())
+                {
+                    string json = reader.GetValueAsString(Section, "webcams", string.Empty);
+                    if (!string.IsNullOrEmpty(json))
+                    {
+                        List<WebcamInfo> webcams = new JavaScriptSerializer().Deserialize<List<WebcamInfo>>(json);
+                        if (webcams != null)
+                        {
+                            settings.Webcams = webcams;
+                        }
+                    }
+                    settings.JsonEndpoint = reader.GetValueAsString(Section, "jsonEndpoint", settings.JsonEndpoint);
+                    settings.ApiKey = reader.GetValueAsString(Section, "apiKey", settings.ApiKey);
+                    settings.RefreshSeconds = reader.GetValueAsInt(Section, "refreshSeconds", settings.RefreshSeconds);
+                    settings.ShowMap = reader.GetValueAsBool(Section, "showMap", settings.ShowMap);
+                    settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
+                }
+            }
+            catch
+            {
+            }
+            settings.Normalize();
+            return settings;
+        }
+
+        internal void Normalize()
+        {
+            if (Webcams == null)
+            {
+                Webcams = new List<WebcamInfo>();
+            }
+            foreach (WebcamInfo webcam in Webcams)
+            {
+                webcam.Normalize();
+            }
+            if (RefreshSeconds < 0 || RefreshSeconds > 86400)
+            {
+                RefreshSeconds = 300;
+            }
+            if (string.IsNullOrEmpty(ViewMode))
+            {
+                ViewMode = "Images";
+            }
+        }
+
+        internal void Save()
+        {
+            Normalize();
+            string json = new JavaScriptSerializer().Serialize(Webcams);
+            using (Settings writer = new MPSettings())
+            {
+                writer.SetValue(Section, "webcams", json);
+                writer.SetValue(Section, "jsonEndpoint", JsonEndpoint);
+                writer.SetValue(Section, "apiKey", ApiKey);
+                writer.SetValue(Section, "refreshSeconds", RefreshSeconds);
+                writer.SetValueAsBool(Section, "showMap", ShowMap);
+                writer.SetValue(Section, "viewMode", ViewMode);
+            }
+        }
+    }
+}

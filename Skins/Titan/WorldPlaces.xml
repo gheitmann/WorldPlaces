@@ -1,0 +1,240 @@
+<window>
+  <id>7981</id>
+  <defaultcontrol>2</defaultcontrol>
+  <allowoverlay>yes</allowoverlay>
+  <controls>
+    <control>
+      <description>background</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>0</posX>
+      <posY>0</posY>
+      <width>1920</width>
+      <height>1080</height>
+      <texture>black.png</texture>
+    </control>
+    <control>
+      <description>header</description>
+      <type>label</type>
+      <id>4</id>
+      <posX>80</posX>
+      <posY>26</posY>
+      <width>1760</width>
+      <height>50</height>
+      <font>font14</font>
+      <textcolor>ffffffff</textcolor>
+      <align>left</align>
+      <label>World Places   #WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry)   #WorldPlaces.LocationItemDate - #WorldPlaces.LocationItemTime</label>
+    </control>
+    <control>
+      <description>status</description>
+      <type>label</type>
+      <id>5</id>
+      <posX>80</posX>
+      <posY>78</posY>
+      <width>1760</width>
+      <height>28</height>
+      <font>font10</font>
+      <textcolor>ffd8963c</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.Status</label>
+    </control>
+
+    <control>
+      <description>webcam list</description>
+      <type>listcontrol</type>
+      <id>50</id>
+      <posX>80</posX>
+      <posY>120</posY>
+      <width>400</width>
+      <height>700</height>
+      <font>font12</font>
+      <font2>font10</font2>
+      <font3>font10</font3>
+      <textXOff>8</textXOff>
+      <textYOff>4</textYOff>
+      <textXOff2>8</textXOff2>
+      <textYOff2>36</textYOff2>
+      <textXOff3>300</textXOff3>
+      <textYOff3>4</textYOff3>
+      <itemWidth>48</itemWidth>
+      <itemHeight>60</itemHeight>
+      <keepaspectratio>yes</keepaspectratio>
+      <textureHeight>60</textureHeight>
+      <textcolor>ffffffff</textcolor>
+      <textcolor2>b0ffffff</textcolor2>
+      <textcolor3>b0ffffff</textcolor3>
+      <selectedColor>ffffffff</selectedColor>
+      <dimColor>80ffffff</dimColor>
+      <unfocusedAlpha>240</unfocusedAlpha>
+      <showScrollbar>yes</showScrollbar>
+      <scrollbarHeight>680</scrollbarHeight>
+      <scrollbarWidth>18</scrollbarWidth>
+      <onleft>2</onleft>
+    </control>
+
+    <control>
+      <description>webcam image</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>520</posX>
+      <posY>120</posY>
+      <width>1000</width>
+      <height>560</height>
+      <keepaspectratio>yes</keepaspectratio>
+      <texture>#WorldPlaces.LocationItemCurrentImage</texture>
+      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )</visible>
+    </control>
+    <control>
+      <description>map image</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>1540</posX>
+      <posY>120</posY>
+      <width>300</width>
+      <height>220</height>
+      <keepaspectratio>yes</keepaspectratio>
+      <texture>#WorldPlaces.LocationItemMapImage</texture>
+      <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )</visible>
+    </control>
+
+    <control>
+      <description>title</description>
+      <type>fadelabel</type>
+      <id>0</id>
+      <posX>520</posX>
+      <posY>690</posY>
+      <width>1320</width>
+      <height>40</height>
+      <font>font14</font>
+      <textcolor>ffffffff</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.LocationItemTitle</label>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
+    </control>
+    <control>
+      <description>location</description>
+      <type>label</type>
+      <id>0</id>
+      <posX>520</posX>
+      <posY>730</posY>
+      <width>1320</width>
+      <height>28</height>
+      <font>font11</font>
+      <textcolor>b0ffffff</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.TranslationLocation: #WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry), #WorldPlaces.TranslationLongitude: #WorldPlaces.LocationItemLongitude, #WorldPlaces.TranslationLatitude: #WorldPlaces.LocationItemLatitude</label>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
+    </control>
+    <control>
+      <description>time</description>
+      <type>label</type>
+      <id>0</id>
+      <posX>520</posX>
+      <posY>758</posY>
+      <width>1320</width>
+      <height>28</height>
+      <font>font10</font>
+      <textcolor>b0ffffff</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.TranslationDate/#WorldPlaces.TranslationTime: #WorldPlaces.LocationItemDate #WorldPlaces.LocationItemTime (#WorldPlaces.LocationItemTimezone)</label>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
+    </control>
+    <control>
+      <description>rating</description>
+      <type>label</type>
+      <id>0</id>
+      <posX>520</posX>
+      <posY>786</posY>
+      <width>1320</width>
+      <height>28</height>
+      <font>font10</font>
+      <textcolor>b0ffffff</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.TranslationRating: #WorldPlaces.LocationItemRating, #WorldPlaces.TranslationViews: #WorldPlaces.LocationItemViews</label>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
+    </control>
+
+    <control>
+      <description>location button</description>
+      <type>button</type>
+      <id>2</id>
+      <posX>80</posX>
+      <posY>850</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>Ort...</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>3</onright>
+    </control>
+    <control>
+      <description>map button</description>
+      <type>button</type>
+      <id>3</id>
+      <posX>310</posX>
+      <posY>850</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>Karte an/aus</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>4</onright>
+      <onleft>2</onleft>
+    </control>
+    <control>
+      <description>view button</description>
+      <type>button</type>
+      <id>4</id>
+      <posX>540</posX>
+      <posY>850</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>Ansicht...</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>9</onright>
+      <onleft>3</onleft>
+    </control>
+    <control>
+      <description>refresh button</description>
+      <type>button</type>
+      <id>9</id>
+      <posX>770</posX>
+      <posY>850</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>Aktualisieren</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>2</onright>
+      <onleft>4</onleft>
+    </control>
+
+    <control>
+      <description>footer</description>
+      <type>label</type>
+      <id>7</id>
+      <posX>80</posX>
+      <posY>1010</posY>
+      <width>1760</width>
+      <height>40</height>
+      <font>font10</font>
+      <textcolor>80ffffff</textcolor>
+      <align>left</align>
+      <label>#WorldPlaces.FooterText</label>
+    </control>
+  </controls>
+</window>

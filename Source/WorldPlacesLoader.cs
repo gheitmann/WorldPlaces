@@ -1,0 +1,181 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Net;
+using System.Web.Script.Serialization;
+
+namespace WorldPlaces
+{
+    internal sealed class WorldPlacesLoader : IDisposable
+    {
+        private readonly WebClient client;
+        private readonly string cacheFolder;
+
+        internal WorldPlacesLoader()
+        {
+            client = new WebClient();
+            client.Headers.Add("user-agent", "WorldPlaces/2.0 (contact: worldplaces@example.org)");
+            cacheFolder = Path.Combine(Path.GetTempPath(), "WorldPlaces");
+            Directory.CreateDirectory(cacheFolder);
+        }
+
+        internal List<WebcamInfo> Load(WorldPlacesSettings settings, out List<string> errors)
+        {
+            errors = new List<string>();
+            List<WebcamInfo> result = new List<WebcamInfo>();
+            foreach (WebcamInfo webcam in settings.Webcams)
+            {
+                result.Add(webcam.Clone());
+            }
+
+            if (!string.IsNullOrEmpty(settings.JsonEndpoint))
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(settings.ApiKey))
+                    {
+                        client.Headers["Authorization"] = "Bearer " + settings.ApiKey;
+                        client.Headers["X-Api-Key"] = settings.ApiKey;
+                    }
+                    client.Headers["Accept"] = "application/json";
+                    string json = client.DownloadString(settings.JsonEndpoint);
+                    List<WebcamInfo> remote = ParseJson(json);
+                    foreach (WebcamInfo webcam in remote)
+                    {
+                        webcam.Normalize();
+                        result.Add(webcam);
+                    }
+                }
+                catch (Exception error)
+                {
+                    errors.Add(settings.JsonEndpoint + ": " + error.Message);
+                }
+            }
+
+            foreach (WebcamInfo webcam in result)
+            {
+                try
+                {
+                    webcam.CurrentImage = DownloadImage(webcam.ImageUrl);
+                }
+                catch (Exception error)
+                {
+                    errors.Add(webcam.Title + ": " + error.Message);
+                }
+                if (settings.ShowMap)
+                {
+                    try
+                    {
+                        webcam.MapImage = DownloadMap(webcam);
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
+            return result;
+        }
+
+        private static List<WebcamInfo> ParseJson(string json)
+        {
+            JavaScriptSerializer serializer = new JavaScriptSerializer();
+            try
+            {
+                List<WebcamInfo> list = serializer.Deserialize<List<WebcamInfo>>(json);
+                if (list != null)
+                {
+                    return list;
+                }
+            }
+            catch
+            {
+            }
+            try
+            {
+                Dictionary<string, object> root = serializer.Deserialize<Dictionary<string, object>>(json);
+                object value;
+                if (root != null && root.TryGetValue("webcams", out value))
+                {
+                    string nested = serializer.Serialize(value);
+                    List<WebcamInfo> list = serializer.Deserialize<List<WebcamInfo>>(nested);
+                    if (list != null)
+                    {
+                        return list;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return new List<WebcamInfo>();
+        }
+
+        internal string DownloadImage(string url)
+        {
+            if (string.IsNullOrEmpty(url))
+            {
+                return string.Empty;
+            }
+            if (File.Exists(url))
+            {
+                return url;
+            }
+            if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+            string extension = Path.GetExtension(new Uri(url).LocalPath);
+            if (string.IsNullOrEmpty(extension) || extension.Length > 5)
+            {
+                extension = ".jpg";
+            }
+            string file = Path.Combine(cacheFolder, "img_" + Math.Abs(url.GetHashCode()).ToString(CultureInfo.InvariantCulture) + extension);
+            if (File.Exists(file) && new FileInfo(file).Length > 0)
+            {
+                return file;
+            }
+            string temp = file + ".tmp";
+            client.DownloadFile(url, temp);
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
+            File.Move(temp, file);
+            return file;
+        }
+
+        private string DownloadMap(WebcamInfo webcam)
+        {
+            if (webcam.Latitude == 0 && webcam.Longitude == 0)
+            {
+                return string.Empty;
+            }
+            int zoom = 10;
+            double lat = webcam.Latitude * Math.PI / 180.0;
+            double n = Math.Pow(2.0, zoom);
+            int x = (int)Math.Floor((webcam.Longitude + 180.0) / 360.0 * n);
+            int y = (int)Math.Floor((1.0 - Math.Log(Math.Tan(lat) + 1.0 / Math.Cos(lat)) / Math.PI) / 2.0 * n);
+            string url = string.Format(CultureInfo.InvariantCulture,
+                "https://tile.openstreetmap.de/{0}/{1}/{2}.png", zoom, x, y);
+            string file = Path.Combine(cacheFolder, "mapde_" + zoom + "_" + x + "_" + y + ".png");
+            if (File.Exists(file) && new FileInfo(file).Length > 0)
+            {
+                return file;
+            }
+            string temp = file + ".tmp";
+            client.DownloadFile(url, temp);
+            if (File.Exists(file))
+            {
+                File.Delete(file);
+            }
+            File.Move(temp, file);
+            return file;
+        }
+
+        public void Dispose()
+        {
+            client.Dispose();
+        }
+    }
+}
