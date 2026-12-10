@@ -80,6 +80,10 @@ namespace WorldPlaces
         public bool ShowMap { get; set; }
         public string ViewMode { get; set; }
 
+        // Remembered facade layout, so the view a user picked is restored the
+        // next time the window opens.
+        public string FacadeLayout { get; set; }
+
         internal WorldPlacesSettings()
         {
             Webcams = new List<WebcamInfo>();
@@ -88,6 +92,7 @@ namespace WorldPlaces
             RefreshSeconds = 300;
             ShowMap = true;
             ViewMode = "Images";
+            FacadeLayout = "SmallIcons";
         }
 
         internal static WorldPlacesSettings Load()
@@ -111,6 +116,7 @@ namespace WorldPlaces
                     settings.RefreshSeconds = reader.GetValueAsInt(Section, "refreshSeconds", settings.RefreshSeconds);
                     settings.ShowMap = reader.GetValueAsBool(Section, "showMap", settings.ShowMap);
                     settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
+                    settings.FacadeLayout = reader.GetValueAsString(Section, "facadeLayout", settings.FacadeLayout);
                 }
             }
             catch
@@ -138,6 +144,10 @@ namespace WorldPlaces
             {
                 ViewMode = "Images";
             }
+            if (string.IsNullOrEmpty(FacadeLayout))
+            {
+                FacadeLayout = "SmallIcons";
+            }
         }
 
         internal void Save()
@@ -152,6 +162,7 @@ namespace WorldPlaces
                 writer.SetValue(Section, "refreshSeconds", RefreshSeconds);
                 writer.SetValueAsBool(Section, "showMap", ShowMap);
                 writer.SetValue(Section, "viewMode", ViewMode);
+                writer.SetValue(Section, "facadeLayout", FacadeLayout);
             }
         }
     }

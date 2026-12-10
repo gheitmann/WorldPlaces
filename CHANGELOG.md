@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.4 – 2026-12-10
+
+### Added
+
+- The facade layout is remembered: `facadeLayout` is stored in the plugin
+  settings and restored in `OnPageLoad`, so the window opens with the view the
+  user picked last time (thumbnail panel, filmstrip or cover flow).
+- After opening and after every layout change the facade gets the focus and a
+  valid item is selected, so filmstrip and cover flow answer the arrow keys
+  immediately.
+
 ## 2.1.3 – 2026-12-10
 
 ### Fixed

@@ -53,10 +53,11 @@ namespace WorldPlaces
             if (Facade != null)
             {
                 // A facadeview renders the layout selected in CurrentLayout; its
-                // default is List, and our skins ship no list child.
+                // default is List, and our skins ship no list child. Restore the
+                // layout the user picked last time.
                 try
                 {
-                    Facade.CurrentLayout = GUIFacadeControl.Layout.SmallIcons;
+                    Facade.CurrentLayout = ParseLayout(settings.FacadeLayout);
                 }
                 catch (Exception layoutError)
                 {
@@ -283,16 +284,86 @@ namespace WorldPlaces
             {
                 return;
             }
+            FocusFacadeItem();
+        }
+
+        // Puts the focus on the facade and makes sure one item is selected, so the
+        // thumbnail, filmstrip and cover flow views react to the arrow keys right
+        // after opening and right after a layout change.
+        private void FocusFacadeItem()
+        {
+            GUIFacadeControl facade = Facade;
+            if (facade == null || facade.Count == 0)
+            {
+                return;
+            }
             try
             {
+                if (facade.SelectedListItemIndex < 0 || facade.SelectedListItemIndex >= facade.Count)
+                {
+                    facade.SelectedListItemIndex = 0;
+                }
                 GUIControl.FocusControl(GetID, 50);
                 MediaPortal.GUI.Library.Log.Info("WorldPlaces: focus moved to facade 50 after first load (" +
-                    Facade.Count.ToString(CultureInfo.InvariantCulture) + " items)");
+                    facade.Count.ToString(CultureInfo.InvariantCulture) + " items, " +
+                    facade.CurrentLayout.ToString() + ")");
             }
             catch (Exception ex)
             {
                 MediaPortal.GUI.Library.Log.Info("WorldPlaces: could not focus the facade: " + ex.GetType().Name);
             }
+        }
+
+        // Layout names are stored as text so a settings file stays readable.
+        private static GUIFacadeControl.Layout ParseLayout(string name)
+        {
+            if (string.Equals(name, "Filmstrip", StringComparison.OrdinalIgnoreCase))
+            {
+                return GUIFacadeControl.Layout.Filmstrip;
+            }
+            if (string.Equals(name, "CoverFlow", StringComparison.OrdinalIgnoreCase))
+            {
+                return GUIFacadeControl.Layout.CoverFlow;
+            }
+            return GUIFacadeControl.Layout.SmallIcons;
+        }
+
+        private static string LayoutName(GUIFacadeControl.Layout layout)
+        {
+            if (layout == GUIFacadeControl.Layout.Filmstrip)
+            {
+                return "Filmstrip";
+            }
+            if (layout == GUIFacadeControl.Layout.CoverFlow)
+            {
+                return "CoverFlow";
+            }
+            return "SmallIcons";
+        }
+
+        // Remembers the layout for the next start and puts the focus back on the
+        // first cover flow / filmstrip item.
+        private void RememberLayout(GUIFacadeControl facade)
+        {
+            if (facade == null)
+            {
+                return;
+            }
+            string name = LayoutName(facade.CurrentLayout);
+            try
+            {
+                if (settings != null)
+                {
+                    settings.FacadeLayout = name;
+                    settings.Save();
+                }
+                Log.Info("WorldPlaces: facade layout saved as " + name);
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not save facade layout: " + ex.GetType().Name);
+            }
+            FocusFacadeItem();
         }
 
         private void CycleFacadeLayout()
@@ -318,6 +389,7 @@ namespace WorldPlaces
                 }
                 facade.SelectedListItemIndex = selectedIndex;
                 Log.Info("WorldPlaces: facade layout " + facade.CurrentLayout);
+                RememberLayout(facade);
             }
             catch (Exception ex)
             {
@@ -556,6 +628,7 @@ namespace WorldPlaces
                         facade.CurrentLayout = layouts[i];
                         facade.SelectedListItemIndex = selectedIndex;
                         Log.Info("WorldPlaces: facade layout " + layouts[i]);
+                        RememberLayout(facade);
                     }
                     catch (Exception ex)
                     {
