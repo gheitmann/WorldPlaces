@@ -1,0 +1,97 @@
+{
+  "name": "WorldPlaces",
+  "id": "5a9c2e7d-1b3f-4c68-8a90-2d4e6f7a8b12",
+  "version": [
+    2,
+    1,
+    0,
+    0
+  ],
+  "author": "Backdrop project",
+  "homepage": "https://github.com/gheitmann/WorldPlaces",
+  "forum_page": "https://github.com/gheitmann/WorldPlaces",
+  "description": "Webcam viewer with manual webcams, a generic JSON source and OpenStreetMap tiles.",
+  "release_date": "2026-12-10T00:00:00",
+  "files": [
+    {
+      "local": "dist/WorldPlaces.dll",
+      "dest": "%Plugins%\\Windows\\WorldPlaces.dll"
+    },
+    {
+      "local": "Skins/Backdrop/WorldPlaces.xml",
+      "dest": "%Skin%\\Backdrop\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/Backdrop/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Backdrop\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldPlaces.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/Titan/WorldPlaces.xml",
+      "dest": "%Skin%\\Titan\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/Titan/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Titan\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/Apollo/WorldPlaces.xml",
+      "dest": "%Skin%\\Apollo\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/Apollo/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Apollo\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldPlaces.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldPlaces.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldPlaces.xml"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldPlacesOverlay.xml"
+    },
+    {
+      "local": "Skins/Generic/WorldPlaces.xml",
+      "dest": "%Skin%\\[DEFAULT]\\WorldPlaces.xml",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\[DEFAULT]\\WorldPlacesOverlay.xml",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\[DEFAULT]\\Media\\WorldPlaces_panel.png",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Generic/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\[DEFAULT]\\Media\\WorldPlaces_focus.png",
+      "type": "GenericSkinFile",
+      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "update": "NeverOverwrite"
+    }
+  ]
+}

@@ -9,15 +9,47 @@ namespace WorldPlaces
 {
     internal sealed class WorldPlacesLoader : IDisposable
     {
+        private const int RequestTimeoutMilliseconds = 15000;
+
         private readonly WebClient client;
         private readonly string cacheFolder;
 
         internal WorldPlacesLoader()
         {
-            client = new WebClient();
+            client = new TimeoutWebClient(RequestTimeoutMilliseconds);
             client.Headers.Add("user-agent", "WorldPlaces/2.0 (contact: worldplaces@example.org)");
             cacheFolder = Path.Combine(Path.GetTempPath(), "WorldPlaces");
             Directory.CreateDirectory(cacheFolder);
+        }
+
+        /// <summary>
+        /// WebClient has no request timeout by default, so an unreachable webcam
+        /// host blocked the calling thread for the full OS TCP timeout.
+        /// </summary>
+        private sealed class TimeoutWebClient : WebClient
+        {
+            private readonly int timeout;
+
+            internal TimeoutWebClient(int timeoutMilliseconds)
+            {
+                timeout = timeoutMilliseconds;
+            }
+
+            protected override WebRequest GetWebRequest(Uri address)
+            {
+                WebRequest request = base.GetWebRequest(address);
+                if (request != null)
+                {
+                    request.Timeout = timeout;
+                    HttpWebRequest http = request as HttpWebRequest;
+                    if (http != null)
+                    {
+                        http.ReadWriteTimeout = timeout;
+                        http.AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate;
+                    }
+                }
+                return request;
+            }
         }
 
         internal List<WebcamInfo> Load(WorldPlacesSettings settings, out List<string> errors)

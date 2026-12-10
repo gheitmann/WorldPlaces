@@ -103,3 +103,12 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 
 The included layout uses `black.png` as background and does not depend on
 skin-specific WorldPlaces media.
+
+## Loading behaviour
+
+Webcam images and map tiles are downloaded in the background. On open
+`#WorldPlaces.Status` shows `Lade Webcams...` / `Loading webcams...`; the list,
+`#WorldPlaces.LocationItemCurrentImage` and
+`#WorldPlaces.LocationItemMapImage` fill in when the download finishes.
+`LocationItem*` properties therefore become valid a moment after the window
+opens, so a label bound to them should not require a value to render.

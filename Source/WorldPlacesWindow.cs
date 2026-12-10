@@ -14,11 +14,12 @@ namespace WorldPlaces
         [SkinControl(50)] protected GUIListControl webcamList = null;
 
         private WorldPlacesSettings settings;
-        private WorldPlacesLoader loader;
         private List<WebcamInfo> webcams;
         private int selectedIndex;
         private bool german;
         private System.Windows.Forms.Timer refreshTimer;
+        private volatile bool loading;
+        private bool destroyed;
 
         public WorldPlacesWindow()
         {
@@ -39,6 +40,8 @@ namespace WorldPlaces
         protected override void OnPageLoad()
         {
             base.OnPageLoad();
+            destroyed = false;
+            loading = false;
             settings = WorldPlacesSettings.Load();
             german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
             SetTranslations();
@@ -55,86 +58,123 @@ namespace WorldPlaces
 
         protected override void OnPageDestroy(int newWindowId)
         {
+            destroyed = true;
             if (refreshTimer != null)
             {
                 refreshTimer.Stop();
                 refreshTimer.Dispose();
                 refreshTimer = null;
             }
-            if (loader != null)
-            {
-                loader.Dispose();
-                loader = null;
-            }
             base.OnPageDestroy(newWindowId);
         }
 
         private void LoadWebcams(bool preserveSelection)
         {
+            if (loading)
+            {
+                return;
+            }
+            loading = true;
+
             string previousTitle = null;
             if (preserveSelection && webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
             {
                 previousTitle = webcams[selectedIndex].Title;
             }
-            if (loader != null)
-            {
-                loader.Dispose();
-            }
-            loader = new WorldPlacesLoader();
-            webcams = new List<WebcamInfo>();
 
-            GUIWaitCursor.Show();
-            try
+            WorldPlacesSettings activeSettings = settings;
+            Set("Status", T("Lade Webcams...", "Loading webcams..."));
+
+            WebcamLoadResult pending = new WebcamLoadResult();
+            pending.PreviousTitle = previousTitle;
+
+            // Downloading images and map tiles on the UI thread stalled the
+            // render loop whenever a webcam host was slow to answer.
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
-                List<string> errors;
-                webcams = loader.Load(settings, out errors);
-                FillList();
-                Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
-                Set("ViewMode", settings.ViewMode);
-                Set("ShowMap", settings.ShowMap ? "true" : "false");
-                if (errors.Count > 0)
+                List<string> errors = new List<string>();
+                try
                 {
-                    Set("Status", errors.Count + T(" Fehler: ", " error(s): ") + errors[0]);
-                }
-                else
-                {
-                    Set("Status", webcams.Count + T(" Webcams", " webcams"));
-                }
-                if (webcams.Count > 0)
-                {
-                    int index = 0;
-                    if (previousTitle != null)
+                    using (WorldPlacesLoader worker = new WorldPlacesLoader())
                     {
-                        for (int i = 0; i < webcams.Count; i++)
+                        pending.Webcams = worker.Load(activeSettings, out errors);
+                    }
+                }
+                catch (Exception error)
+                {
+                    errors.Add(error.Message);
+                    pending.Webcams = new List<WebcamInfo>();
+                }
+                pending.Errors = errors;
+                try
+                {
+                    GUIWindowManager.SendThreadCallback(OnWebcamsLoaded, 0, 0, pending);
+                }
+                catch
+                {
+                    loading = false;
+                }
+            });
+        }
+
+        private sealed class WebcamLoadResult
+        {
+            internal List<WebcamInfo> Webcams;
+            internal List<string> Errors;
+            internal string PreviousTitle;
+        }
+
+        private int OnWebcamsLoaded(int param1, int param2, object data)
+        {
+            WebcamLoadResult result = data as WebcamLoadResult;
+            loading = false;
+            if (destroyed || result == null)
+            {
+                return 0;
+            }
+
+            webcams = result.Webcams ?? new List<WebcamInfo>();
+            List<string> errors = result.Errors ?? new List<string>();
+            MediaPortal.GUI.Library.Log.Info("WorldPlaces: loaded " + webcams.Count + " webcam(s), " +
+                errors.Count + " error(s), source=" + (string.IsNullOrEmpty(settings.JsonEndpoint) ? "manual" : settings.JsonEndpoint));
+            FillList();
+            Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
+            Set("ViewMode", settings.ViewMode);
+            Set("ShowMap", settings.ShowMap ? "true" : "false");
+            if (errors.Count > 0)
+            {
+                Set("Status", errors.Count + T(" Fehler: ", " error(s): ") + errors[0]);
+            }
+            else
+            {
+                Set("Status", webcams.Count + T(" Webcams", " webcams"));
+            }
+            if (webcams.Count > 0)
+            {
+                int index = 0;
+                if (result.PreviousTitle != null)
+                {
+                    for (int i = 0; i < webcams.Count; i++)
+                    {
+                        if (webcams[i].Title == result.PreviousTitle)
                         {
-                            if (webcams[i].Title == previousTitle)
-                            {
-                                index = i;
-                                break;
-                            }
+                            index = i;
+                            break;
                         }
                     }
-                    selectedIndex = index;
-                    if (webcamList != null)
-                    {
-                        webcamList.SelectedListItemIndex = index;
-                    }
-                    DisplayWebcam(index);
                 }
-                else
+                selectedIndex = index;
+                if (webcamList != null)
                 {
-                    ClearProperties();
+                    webcamList.SelectedListItemIndex = index;
                 }
+                DisplayWebcam(index);
             }
-            catch (Exception error)
+            else
             {
-                Set("Status", T("Webcams konnten nicht geladen werden: ", "Could not load webcams: ") + error.Message);
                 ClearProperties();
             }
-            finally
-            {
-                GUIWaitCursor.Hide();
-            }
+            return 0;
         }
 
         private void FillList()

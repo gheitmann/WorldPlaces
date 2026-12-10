@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$MediaPortalPath = "C:\Program Files\Team MediaPortal\MediaPortal",
     [string]$Output = "dist"
 )
@@ -12,7 +12,7 @@ $commonUtils = Join-Path $MediaPortalPath "Common.Utils.dll"
 $dialogs = Join-Path $MediaPortalPath "plugins\Windows\Dialogs.dll"
 foreach ($file in @($core, $utils, $commonUtils, $dialogs)) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 if (-not (Test-Path $Output)) { New-Item -ItemType Directory -Path $Output | Out-Null }
-$version = "2.0.0"
+$version = "2.1.0"
 $dll = Join-Path $Output "WorldPlaces.dll"
 & $csc /nologo /target:library /platform:anycpu /optimize+ /warn:0 "/out:$dll" `
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" `
