@@ -23,6 +23,7 @@ namespace WorldPlaces
         private bool destroyed;
         private DateTime lastFacadeClick = DateTime.MinValue;
         private int lastFacadeIndex = -1;
+        private bool facadeFocused;
 
         public WorldPlacesWindow()
         {
@@ -45,6 +46,7 @@ namespace WorldPlaces
             base.OnPageLoad();
             destroyed = false;
             loading = false;
+            facadeFocused = false;
             settings = WorldPlacesSettings.Load();
             german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
             SetTranslations();
@@ -184,6 +186,7 @@ namespace WorldPlaces
                 selectedIndex = index;
                 SelectIndex(index);
                 DisplayWebcam(index);
+                FocusFacadeOnce();
             }
             else
             {
@@ -261,6 +264,34 @@ namespace WorldPlaces
             else if (ListControl != null)
             {
                 ListControl.SelectedListItemIndex = index;
+            }
+        }
+
+        private void FocusFacadeOnce()
+        {
+            // The webcams arrive on a worker thread, so when MediaPortal applies
+            // <defaultcontrol> at page load the facade is still empty and the focus
+            // stays on whatever control came first. Put it on the facade once the
+            // items exist - only for the first load of this page, so a refresh
+            // never steals the focus from the menu buttons.
+            if (facadeFocused)
+            {
+                return;
+            }
+            facadeFocused = true;
+            if (Facade == null || Facade.Count == 0)
+            {
+                return;
+            }
+            try
+            {
+                GUIControl.FocusControl(GetID, 50);
+                MediaPortal.GUI.Library.Log.Info("WorldPlaces: focus moved to facade 50 after first load (" +
+                    Facade.Count.ToString(CultureInfo.InvariantCulture) + " items)");
+            }
+            catch (Exception ex)
+            {
+                MediaPortal.GUI.Library.Log.Info("WorldPlaces: could not focus the facade: " + ex.GetType().Name);
             }
         }
 

@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.1.3 – 2026-12-10
+
+### Fixed
+
+- The facade gets the focus after the first load. The webcams arrive on a worker
+  thread, so `<defaultcontrol>` could not be honoured while the facade was still
+  empty; the plugin now moves the focus to control 50 once the items exist (first
+  load of the page only, a refresh keeps the focus where it is).
+- The header label had id 4 in every shipped skin, the same id as the "Ansicht"
+  button. The header is now id 6, so focusing the view button no longer resolves
+  to a label.
+
+### Changed
+
+- Shipped skins use `<defaultcontrol>50</defaultcontrol>`: opening WorldPlaces
+  selects the first webcam straight away.
+
 ## 2.1.2 – 2026-12-10
 
 ### Added
