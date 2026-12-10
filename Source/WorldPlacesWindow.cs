@@ -583,6 +583,41 @@ namespace WorldPlaces
             GUIWindowManager.ActivateWindow(79810);
         }
 
+        // True when the layout is Cover Flow and the click coordinates land inside
+        // the facade. Only Cover Flow needs this: the thumbnail panel, the filmstrip
+        // and the plain list send GUI_MSG_CLICKED for a click, Cover Flow does not.
+        private bool IsCoverFlowFacadeClick(MediaPortal.GUI.Library.Action action)
+        {
+            GUIFacadeControl facade = Facade;
+            if (facade == null || facade.Count == 0)
+            {
+                return false;
+            }
+            try
+            {
+                if (facade.CurrentLayout != GUIFacadeControl.Layout.CoverFlow)
+                {
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not read the facade layout: " + ex.GetType().Name);
+                return false;
+            }
+            int controlId;
+            bool focused;
+            try
+            {
+                return facade.HitTest((int)action.fAmount1, (int)action.fAmount2, out controlId, out focused);
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not hit test the facade: " + ex.GetType().Name);
+                return false;
+            }
+        }
+
         // "Ansicht" offers the facade layouts the skin provides instead of cycling
         // blindly through them.
         private void ShowViewDialog()
@@ -711,6 +746,19 @@ namespace WorldPlaces
                         LoadWebcams(false);
                     }
                 }
+                return;
+            }
+
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK &&
+                IsCoverFlowFacadeClick(action))
+            {
+                // GUICoverFlow.OnAction only forwards clicks on its scrollbar, so
+                // MediaPortal never sends GUI_MSG_CLICKED for a card and
+                // OnClicked(50) stays silent in that layout. Take the click here,
+                // after the base class moved the focus, and run the same double
+                // click detector the other layouts use.
+                base.OnAction(action);
+                HandleFacadeClick();
                 return;
             }
 

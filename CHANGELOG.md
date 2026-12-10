@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.5 – 2026-12-10
+
+### Fixed
+
+- A double click on a cover opens the full screen overlay in Cover Flow as well.
+  `GUICoverFlow.OnAction` only passes mouse clicks on its scrollbar to the
+  window, so MediaPortal never sent `GUI_MSG_CLICKED` for a card and the
+  double click detector never ran in that layout. The window now takes the
+  click itself when it hits the facade in Cover Flow, after the base class
+  moved the focus, and runs the same 700 ms detector used by the other layouts.
+
 ## 2.1.4 – 2026-12-10
 
 ### Added
