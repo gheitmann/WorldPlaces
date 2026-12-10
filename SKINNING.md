@@ -28,12 +28,25 @@ always win. All included layouts use only `font10`, `font11`, `font12`,
 | --- | --- | --- |
 | 2 | `button` | webcam selection menu |
 | 3 | `button` | toggle OpenStreetMap |
-| 4 | `button` | cycle view mode |
+| 4 | `button` | cycle the facade layout (thumbnail panel, filmstrip, cover flow) |
 | 9 | `button` | refresh |
-| 50 | `listcontrol` | webcam list |
+| 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
 | 0 | `image` | map image (`#WorldPlaces.LocationItemMapImage`) |
 | 0 | `label` | any label bound to `#WorldPlaces.*` properties |
+
+### Facade (control 50)
+
+Use a `facadeview` with `thumbnailpanel`, `filmstrip` and `coverflow` children,
+all with id 50. The plugin fills `ThumbnailImage`/`IconImageBig` with the
+downloaded webcam image, so the layouts show previews instead of text only.
+
+The plugin switches the layout for button 4. It does **not** bind left/right to
+webcam switching: give every facade child `<onleft>2</onleft>` (and
+`<onright>2</onright>`) so the user can leave the facade and reach the buttons,
+like the original WorldPlaces skin did.
+
+A plain `listcontrol` on id 50 still works and shows titles only.
 
 ## Controls – WorldPlacesOverlay.xml (79810)
 

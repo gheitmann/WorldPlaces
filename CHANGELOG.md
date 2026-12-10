@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.1 – 2026-12-10
+
+Based on catavolt's skin review.
+
+### Changed
+
+- Control 50 is a `facadeview` in all shipped skins: thumbnail panel, filmstrip
+  and cover flow instead of a text-only `listcontrol`.
+- Facade items carry the downloaded webcam image as `ThumbnailImage` and
+  `IconImageBig`.
+- Button 4 cycles the facade layout when the skin provides a facade.
+- Left/right no longer switch the webcam. They stay free for skin navigation, so
+  `<onleft>2</onleft>` moves the focus from the facade to the buttons, like the
+  original plugin.
+
+### Notes
+
+- A `listcontrol` on control 50 still works, but shows titles only.
+- `ChangeWebcam` was removed with the left/right binding.
 ## 2.1.0 – 2026-12-10
 
 ### Fixed

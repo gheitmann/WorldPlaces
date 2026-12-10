@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Text;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
@@ -11,7 +12,7 @@ namespace WorldPlaces
     {
         private const int WindowId = 7981;
 
-        [SkinControl(50)] protected GUIListControl webcamList = null;
+        [SkinControl(50)] protected GUIControl webcamControl = null;
 
         private WorldPlacesSettings settings;
         private List<WebcamInfo> webcams;
@@ -45,6 +46,19 @@ namespace WorldPlaces
             settings = WorldPlacesSettings.Load();
             german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
             SetTranslations();
+            if (Facade != null)
+            {
+                // A facadeview renders the layout selected in CurrentLayout; its
+                // default is List, and our skins ship no list child.
+                try
+                {
+                    Facade.CurrentLayout = GUIFacadeControl.Layout.SmallIcons;
+                }
+                catch (Exception layoutError)
+                {
+                    Log.Info("WorldPlaces: could not set facade layout: " + layoutError.GetType().Name);
+                }
+            }
             LoadWebcams(false);
 
             if (settings.RefreshSeconds > 0)
@@ -139,6 +153,8 @@ namespace WorldPlaces
                 errors.Count + " error(s), source=" + (string.IsNullOrEmpty(settings.JsonEndpoint) ? "manual" : settings.JsonEndpoint));
             FillList();
             Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
+            Log.Info("WorldPlaces: facade items=" + (Facade != null ? Facade.Count.ToString(CultureInfo.InvariantCulture) : "n/a") +
+                " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a"));
             Set("ViewMode", settings.ViewMode);
             Set("ShowMap", settings.ShowMap ? "true" : "false");
             if (errors.Count > 0)
@@ -164,10 +180,7 @@ namespace WorldPlaces
                     }
                 }
                 selectedIndex = index;
-                if (webcamList != null)
-                {
-                    webcamList.SelectedListItemIndex = index;
-                }
+                SelectIndex(index);
                 DisplayWebcam(index);
             }
             else
@@ -179,11 +192,11 @@ namespace WorldPlaces
 
         private void FillList()
         {
-            if (webcamList == null)
+            if (Facade == null && ListControl == null)
             {
                 return;
             }
-            webcamList.Clear();
+            ClearItems();
             for (int i = 0; i < webcams.Count; i++)
             {
                 WebcamInfo webcam = webcams[i];
@@ -191,8 +204,91 @@ namespace WorldPlaces
                 item.ItemId = i;
                 item.Label2 = webcam.Place + (string.IsNullOrEmpty(webcam.Country) ? string.Empty : ", " + webcam.Country);
                 item.Label3 = webcam.Rating > 0 ? webcam.Rating + " / 5" : string.Empty;
+                if (!string.IsNullOrEmpty(webcam.CurrentImage) && File.Exists(webcam.CurrentImage))
+                {
+                    // Facade thumbs (thumbnail panel, filmstrip, cover flow) use the
+                    // downloaded webcam image instead of a text-only list.
+                    item.ThumbnailImage = webcam.CurrentImage;
+                    item.IconImageBig = webcam.CurrentImage;
+                }
                 item.OnItemSelected += OnItemSelected;
-                webcamList.Add(item);
+                AddItem(item);
+            }
+        }
+
+        private GUIFacadeControl Facade
+        {
+            get { return webcamControl as GUIFacadeControl; }
+        }
+
+        private GUIListControl ListControl
+        {
+            get { return webcamControl as GUIListControl; }
+        }
+
+        private void ClearItems()
+        {
+            if (Facade != null)
+            {
+                Facade.Clear();
+            }
+            else if (ListControl != null)
+            {
+                ListControl.Clear();
+            }
+        }
+
+        private void AddItem(GUIListItem item)
+        {
+            if (Facade != null)
+            {
+                Facade.Add(item);
+            }
+            else if (ListControl != null)
+            {
+                ListControl.Add(item);
+            }
+        }
+
+        private void SelectIndex(int index)
+        {
+            if (Facade != null)
+            {
+                Facade.SelectedListItemIndex = index;
+            }
+            else if (ListControl != null)
+            {
+                ListControl.SelectedListItemIndex = index;
+            }
+        }
+
+        private void CycleFacadeLayout()
+        {
+            GUIFacadeControl facade = Facade;
+            if (facade == null)
+            {
+                return;
+            }
+            try
+            {
+                if (facade.CurrentLayout == GUIFacadeControl.Layout.SmallIcons)
+                {
+                    facade.CurrentLayout = GUIFacadeControl.Layout.Filmstrip;
+                }
+                else if (facade.CurrentLayout == GUIFacadeControl.Layout.Filmstrip)
+                {
+                    facade.CurrentLayout = GUIFacadeControl.Layout.CoverFlow;
+                }
+                else
+                {
+                    facade.CurrentLayout = GUIFacadeControl.Layout.SmallIcons;
+                }
+                facade.SelectedListItemIndex = selectedIndex;
+                Log.Info("WorldPlaces: facade layout " + facade.CurrentLayout);
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not change facade layout: " + ex.GetType().Name);
             }
         }
 
@@ -313,10 +409,7 @@ namespace WorldPlaces
             if (menu.SelectedLabel >= 0 && menu.SelectedLabel < webcams.Count)
             {
                 DisplayWebcam(menu.SelectedLabel);
-                if (webcamList != null)
-                {
-                    webcamList.SelectedListItemIndex = menu.SelectedLabel;
-                }
+                SelectIndex(menu.SelectedLabel);
             }
         }
 
@@ -329,6 +422,14 @@ namespace WorldPlaces
 
         private void CycleView()
         {
+            // With a facadeview the "view" button switches the facade layouts the
+            // original plugin offered (thumbnail panel, filmstrip, cover flow).
+            GUIFacadeControl facade = Facade;
+            if (facade != null)
+            {
+                CycleFacadeLayout();
+                return;
+            }
             if (settings.ViewMode == "Images")
             {
                 settings.ViewMode = "List";
@@ -345,28 +446,6 @@ namespace WorldPlaces
             Set("ViewMode", settings.ViewMode);
         }
 
-        private void ChangeWebcam(int delta)
-        {
-            if (webcams == null || webcams.Count == 0)
-            {
-                return;
-            }
-            selectedIndex += delta;
-            if (selectedIndex < 0)
-            {
-                selectedIndex = webcams.Count - 1;
-            }
-            else if (selectedIndex >= webcams.Count)
-            {
-                selectedIndex = 0;
-            }
-            DisplayWebcam(selectedIndex);
-            if (webcamList != null)
-            {
-                webcamList.SelectedListItemIndex = selectedIndex;
-            }
-        }
-
         private void SetTranslations()
         {
             Set("TranslationDate", T("Datum", "Date"));
@@ -376,8 +455,8 @@ namespace WorldPlaces
             Set("TranslationLongitude", T("Länge", "Longitude"));
             Set("TranslationRating", T("Bewertung", "Rating"));
             Set("TranslationViews", T("Aufrufe", "Views"));
-            Set("FooterText", T("MENU: Einstellungen   INFO: Overlay   REC: Aktualisieren   LINKS/RECHTS: Webcam   BACK: zurück",
-                "MENU: settings   INFO: overlay   REC: refresh   LEFT/RIGHT: webcam   BACK: exit"));
+            Set("FooterText", T("MENU: Einstellungen   INFO: Overlay   REC: Aktualisieren   ANSICHT: Liste/Panel/Coverflow   BACK: zurück",
+                "MENU: settings   INFO: overlay   REC: refresh   VIEW: list/panel/coverflow   BACK: exit"));
         }
 
         private void Set(string name, string value)
@@ -424,15 +503,12 @@ namespace WorldPlaces
                 return;
             }
 
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT)
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_LEFT ||
+                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT)
             {
-                ChangeWebcam(-1);
-                return;
-            }
-
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOVE_RIGHT)
-            {
-                ChangeWebcam(1);
+                // Left/right stay free for skin navigation so the user can leave the
+                // facade and reach the buttons (see <onleft>2</onleft> in the skins).
+                base.OnAction(action);
                 return;
             }
 

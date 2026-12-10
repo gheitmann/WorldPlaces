@@ -1,0 +1,208 @@
+    <control>
+      <description>group element</description>
+      <type>group</type>
+      <control>
+        <description>composite control consisting of a list control and a thumbnail panel</description>
+        <type>facadeview</type>
+        <id>50</id>
+        <control>
+          <description>Thumbnail Panel</description>
+          <type>thumbnailpanel</type>
+          <dimColor>90ffffff</dimColor>
+          <id>50</id>
+          <posX>154</posX>
+          <posY>217</posY>
+          <width>1700</width>
+          <height>790</height>
+          <itemWidth>175</itemWidth>
+          <itemHeight>110</itemHeight>
+          <textureWidth>150</textureWidth>
+          <textureHeight>100</textureHeight>
+          <thumbWidth>150</thumbWidth>
+          <thumbHeight>100</thumbHeight>
+          <thumbPosX>0</thumbPosX>
+          <thumbPosY>0</thumbPosY>
+          <keepaspectratio>yes</keepaspectratio>
+          <itemWidthBig>235</itemWidthBig>
+          <itemHeightBig>155</itemHeightBig>
+          <textureWidthBig>210</textureWidthBig>
+          <textureHeightBig>140</textureHeightBig>
+          <thumbWidthBig>210</thumbWidthBig>
+          <thumbHeightBig>140</thumbHeightBig>
+          <thumbPosXBig>0</thumbPosXBig>
+          <thumbPosYBig>0</thumbPosYBig>
+          <zoomXPixels>50</zoomXPixels>
+          <zoomYPixels>50</zoomYPixels>
+          <hideUnfocusTexture>yes</hideUnfocusTexture>
+          <renderFocusText>no</renderFocusText>
+          <renderUnfocusText>no</renderUnfocusText>
+          <showFrame>true</showFrame>
+          <frameNoFocus>picturecase.png</frameNoFocus>
+          <frameFocus>picturecaseFocus.png</frameFocus>
+          <keepaspectratio>yes</keepaspectratio>
+          <font>font10</font>
+          <imageFolder>PictureCase.png</imageFolder>
+          <imageFolderFocus>PictureCase.png</imageFolderFocus>
+          <textureMask>picturecase_mask.png</textureMask>
+          <showFrame>true</showFrame>
+          <showFolder>yes</showFolder>
+          <showInfoImage>yes</showInfoImage>
+          <scrollOffset>0</scrollOffset>
+          <spinPosX>3865</spinPosX>
+          <spinPosY>1005</spinPosY>
+          <keepaspectratio>yes</keepaspectratio>
+          <onleft>2</onleft>
+          <onright>2</onright>
+          <folderPrefix />
+          <folderSuffix />
+          <enableFocusZoom>yes</enableFocusZoom>
+          <scrollbarHeight>400</scrollbarHeight>
+          <scrollbarbg>bar_vert.png</scrollbarbg>
+          <scrollbartop>mouse_left_horizontal.png</scrollbartop>
+          <scrollbarbottom>mouse_right_horizontal.png</scrollbarbottom>
+          <scrollbarXOff>-45</scrollbarXOff>
+          <scrollbarYOff>0</scrollbarYOff>
+          <showScrollbar>yes</showScrollbar>
+          <scrollbarwidth>20</scrollbarwidth>
+        </control>
+        <control>
+          <description>Filmstrip view</description>
+          <type>filmstrip</type>
+          <id>50</id>
+          <posX>98</posX>
+          <posY>430</posY>
+          <width>1756</width>
+          <height>562</height>
+          <onleft>2</onleft>
+          <onright>50</onright>
+          <onup>2</onup>
+          <ondown>2</ondown>
+          <itemWidth>245</itemWidth>
+          <itemHeight>236</itemHeight>
+          <textureWidth>365</textureWidth>
+          <textureHeight>243</textureHeight>
+          <thumbWidth>365</thumbWidth>
+          <thumbHeight>243</thumbHeight>
+          <thumbPosX>0</thumbPosX>
+          <thumbPosY>0</thumbPosY>
+          <thumbVAlign>middle</thumbVAlign>
+          <keepaspectratio>yes</keepaspectratio>
+          <thumbs mask="picturecase_mask.png" />
+          <!--<InfoImage flipY="true" diffuse="Thumb_Mask.png"/>-->
+          <showFrame>no</showFrame>
+          <showFolder>yes</showFolder>
+          <showBackGround>no</showBackGround>
+          <showInfoImage>no</showInfoImage>
+          <enableFocusZoom>no</enableFocusZoom>
+          <scrollOffset>3</scrollOffset>
+          <suffix>|</suffix>
+          <folderPrefix />
+          <folderSuffix />
+          <scrollbarBackground>bar_hor.png</scrollbarBackground>
+          <scrollbarLeft>mouse_left_vertical.png</scrollbarLeft>
+          <scrollbarRight>mouse_right_vertical.png</scrollbarRight>
+          <scrollbarYOff>310</scrollbarYOff>
+          <showScrollbar>yes</showScrollbar>
+          <thumbAnimation effect="zoom" start="100,100" end="140,140" time="300" tween="circle" ease="inout">focus</thumbAnimation>
+          <thumbAnimation effect="zoom" start="140,140" end="100,100" time="200" tween="back" ease="inout">unfocus</thumbAnimation>
+          <spinPosX>3710</spinPosX>
+          <spinPosY>801</spinPosY>
+        </control>
+        <control>
+          <description>Cover Flow view</description>
+          <type>coverflow</type>
+          <dimColor>90ffffff</dimColor>
+          <id>50</id>
+          <posX>0</posX>
+          <posY>490</posY>
+          <width>1920</width>
+          <height>1080</height>
+          <onleft>2</onleft>
+          <onright>2</onright>
+          <onup>2</onup>
+          <ondown>2</ondown>
+          <selectedCard>0</selectedCard>
+          <cardWidth>592</cardWidth>
+          <cardHeight>333</cardHeight>
+          <angle>65</angle>
+          <sideShift>380</sideShift>
+          <sideGap>90</sideGap>
+          <sideDepth>550</sideDepth>
+          <offsetY>0</offsetY>
+          <selectedOffsetY>-80</selectedOffsetY>
+          <speed>8</speed>
+          <backgroundColor>000000FF</backgroundColor>
+          <backgroundHeight>140</backgroundHeight>
+          <backgroundWidth>1920</backgroundWidth>
+          <backgroundX>0</backgroundX>
+          <backgroundY>800</backgroundY>
+          <backgroundDiffuse>FF000000</backgroundDiffuse>
+          <background>roof.png</background>
+          <showBackground>yes</showBackground>
+          <spinSpeed>8</spinSpeed>
+          <folderPrefix />
+          <folderSuffix />
+          <font1>font13</font1>
+          <font2>font10</font2>
+          <label1 />
+          <label2 />
+          <keepaspectratio>yes</keepaspectratio>
+          <unfocusedAlpha>180</unfocusedAlpha>
+          <textColor>FFFFFFFF</textColor>
+          <remoteColor>FFFF0000</remoteColor>
+          <playedColor>FFA0D0FF</playedColor>
+          <downloadColor>FF00FF00</downloadColor>
+          <selectedColor>FFFFFFFF</selectedColor>
+          <shadowDistance>1</shadowDistance>
+          <label1YOff>380</label1YOff>
+          <label2YOff>390</label2YOff>
+          <pageSize>100</pageSize>
+          <scrollbarBackground>bar_hor.png</scrollbarBackground>
+          <scrollbarLeft>mouse_left_vertical.png</scrollbarLeft>
+          <scrollbarRight>mouse_right_vertical.png</scrollbarRight>
+          <scrollbarYOff>280</scrollbarYOff>
+          <showScrollbar>yes</showScrollbar>
+          <cards mask="picturecase_mask.png">beige.png</cards>
+          <camera xpos="0" ypos="-80">false</camera>
+          <subitems>
+            <subitem>
+              <![CDATA[                                <controls>
+              <control>
+                <description>background</description>
+                <type>image</type>
+                <posX>0</posX>
+                <posY>0</posY>
+                <width>700</width>
+                <height>467</height>
+                <texture mask="picturecase_mask.png">blue.png</texture>
+              </control>
+              <control>
+                <description>General Info</description>
+                <type>label</type>
+                <posX>0</posX>
+                <posY>150</posY>
+                <width>623</width>
+                <label>#selecteditem</label>
+                <font>RSS</font>
+                <align>center</align>
+                <textcolor>lightgray</textcolor>
+                <shadowAngle>0</shadowAngle>
+                <shadowDistance>0</shadowDistance>
+              </control>
+              <control>
+                <description>Picture size</description>
+                <type>label</type>
+                <posX>0</posX>
+                <posY>210</posY>
+                <width>623</width>
+                <label>#selecteditem2</label>
+                <font>RSS</font>
+                <align>center</align>
+                <textcolor>lightgray</textcolor>
+                <shadowAngle>0</shadowAngle>
+                <shadowDistance>0</shadowDistance>
+              </control>
+            </controls>]]></subitem>
+        </subitems>
+      </control>
+    </control>
