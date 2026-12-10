@@ -46,7 +46,9 @@ Options for the skin (no plugin change needed):
 
 - `WorldPlaces.dll` 2.1.2.0, AnyCPU, compiled without warnings/errors.
 - MPE1 `WorldPlaces-2.1.2.mpe1` built from `packaging/mpe1.json`
-  (sha256 `746ae0b3651ef5f99f4361c408c62b9752e50812dfa4229d4c2987b0bebc55da`).
+  (35.437 bytes, sha256 `d2de6d9550845b90bee794a9b4595b2e01eed1f27c0481693bdf9d2d2426adf5`),
+  ZIP `WorldPlaces-2.1.2-AnyCPU.zip`
+  (sha256 `5c96c1408264679995eef1d547df3b336c7b030639eefc13d93aff12e5a0a984`).
 
 ## Not verified
 
