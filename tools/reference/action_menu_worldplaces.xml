@@ -1,0 +1,77 @@
+<!--  ************** ACTION MENU *****************  -->
+    <control>
+  <type>actiongroup</type>
+  <description>action menu</description>
+  <defaultcontrol>2</defaultcontrol>
+  <onexit>50</onexit>
+  <buttonX>0</buttonX>
+  <buttonY>70</buttonY>
+  <buttonwidth>140</buttonwidth>
+  <buttonheight>984</buttonheight>
+  <textureFocus>-</textureFocus>
+  <textureNoFocus>Action_nofocus.png</textureNoFocus>
+  <width>70</width>
+  <height>798</height>
+  <dimColor>90ffffff</dimColor>
+  <control>
+    <type>image</type>
+    <id>1</id>
+    <width>1920</width>
+    <height>1080</height>
+    <texture>white.png</texture>
+    <colordiffuse>aa0c3088</colordiffuse>
+    <visible>!Control.HasFocus(50)</visible>
+  </control>
+  <control>
+    <type>image</type>
+    <posX>-10</posX>
+    <posY>171</posY>
+    <width>440</width>
+    <height>330</height>
+    <texture>am-background2.png</texture>
+    <colorDiffuse>fffffffff</colorDiffuse>
+    <visible>!Control.HasFocus(50)+!topbar.focused</visible>
+    <animation effect="slide" time="70" start="-335,0" reversible="true">visiblechange</animation>
+  </control>
+  <control>
+    <type>group</type>
+    <description>group element</description>
+    <animation effect="slide" time="70" start="-335,0" reversible="true">visiblechange</animation>
+    <visible>!Control.HasFocus(50)+!topbar.focused</visible>
+    <layout>StackLayout(0, Vertical, true)</layout>
+    <posX>29</posX>
+    <posY>207</posY>
+    <control>
+      <description>location button</description>
+      <type>button</type>
+      <id>2</id>
+      <label>Ort...</label>
+      <ondown>3</ondown>
+      <onright>50</onright>
+    </control>
+    <control>
+      <description>map button</description>
+      <type>button</type>
+      <id>3</id>
+      <label>Karte an/aus</label>
+      <ondown>4</ondown>
+      <onright>50</onright>
+    </control>
+    <control>
+      <description>view button</description>
+      <type>button</type>
+      <id>4</id>
+      <label>Ansicht...</label>
+      <ondown>9</ondown>
+      <onright>50</onright>
+    </control>
+    <control>
+      <description>refresh button</description>
+      <type>button</type>
+      <id>9</id>
+      <label>Aktualisieren</label>
+      <ondown>2</ondown>
+      <onright>50</onright>
+    </control>
+  </control>
+</control>

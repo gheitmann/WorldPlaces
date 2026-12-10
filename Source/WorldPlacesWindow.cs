@@ -21,6 +21,8 @@ namespace WorldPlaces
         private System.Windows.Forms.Timer refreshTimer;
         private volatile bool loading;
         private bool destroyed;
+        private DateTime lastFacadeClick = DateTime.MinValue;
+        private int lastFacadeIndex = -1;
 
         public WorldPlacesWindow()
         {
@@ -446,6 +448,111 @@ namespace WorldPlaces
             Set("ViewMode", settings.ViewMode);
         }
 
+        // A double click on a facade tile opens the full screen overlay, so INFO
+        // (F3) is no longer needed.
+        private void HandleFacadeClick()
+        {
+            GUIFacadeControl facade = Facade;
+            if (facade == null)
+            {
+                return;
+            }
+            int index = facade.SelectedListItemIndex;
+            DateTime now = DateTime.Now;
+            if (index == lastFacadeIndex && (now - lastFacadeClick).TotalMilliseconds < 700)
+            {
+                lastFacadeClick = DateTime.MinValue;
+                lastFacadeIndex = -1;
+                OpenOverlay();
+                return;
+            }
+            lastFacadeIndex = index;
+            lastFacadeClick = now;
+            DisplayWebcam(index);
+        }
+
+        private void OpenOverlay()
+        {
+            if (webcams == null || webcams.Count == 0)
+            {
+                return;
+            }
+            GUIWindowManager.ActivateWindow(79810);
+        }
+
+        // "Ansicht" offers the facade layouts the skin provides instead of cycling
+        // blindly through them.
+        private void ShowViewDialog()
+        {
+            GUIFacadeControl facade = Facade;
+            if (facade == null)
+            {
+                CycleView();
+                return;
+            }
+
+            List<string> names = new List<string>();
+            List<GUIFacadeControl.Layout> layouts = new List<GUIFacadeControl.Layout>();
+            AddLayout(facade, names, layouts, "Thumbnail panel", GUIFacadeControl.Layout.SmallIcons);
+            AddLayout(facade, names, layouts, "Filmstrip", GUIFacadeControl.Layout.Filmstrip);
+            AddLayout(facade, names, layouts, "Cover flow", GUIFacadeControl.Layout.CoverFlow);
+            if (names.Count == 0)
+            {
+                return;
+            }
+
+            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow(
+                (int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.Reset();
+            dialog.SetHeading(T("Ansicht", "View"));
+            foreach (string name in names)
+            {
+                dialog.Add(name);
+            }
+            dialog.EnableButton(true);
+            dialog.DoModal(GetID);
+            string selected = dialog.SelectedLabelText;
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (names[i] == selected)
+                {
+                    try
+                    {
+                        facade.CurrentLayout = layouts[i];
+                        facade.SelectedListItemIndex = selectedIndex;
+                        Log.Info("WorldPlaces: facade layout " + layouts[i]);
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Info("WorldPlaces: could not set facade layout: " + ex.GetType().Name);
+                    }
+                    return;
+                }
+            }
+        }
+
+        private static void AddLayout(GUIFacadeControl facade, List<string> names,
+            List<GUIFacadeControl.Layout> layouts, string name, GUIFacadeControl.Layout layout)
+        {
+            try
+            {
+                if (facade.IsNullLayout(layout))
+                {
+                    return;
+                }
+            }
+            catch
+            {
+                // Older MediaPortal builds may not expose IsNullLayout; offer the layout anyway.
+            }
+            names.Add(name);
+            layouts.Add(layout);
+        }
+
         private void SetTranslations()
         {
             Set("TranslationDate", T("Datum", "Date"));
@@ -527,7 +634,10 @@ namespace WorldPlaces
                     ToggleMap();
                     return;
                 case 4:
-                    CycleView();
+                    ShowViewDialog();
+                    return;
+                case 50:
+                    HandleFacadeClick();
                     return;
                 case 9:
                     LoadWebcams(true);

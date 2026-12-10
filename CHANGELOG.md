@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.2 – 2026-12-10
+
+### Added
+
+- Button 4 ("Ansicht") opens a dialog with the facade layouts the skin actually
+  provides (thumbnail panel, filmstrip, cover flow) instead of cycling.
+- Double click on a facade tile opens the full screen overlay; INFO/F3 is no
+  longer required (it keeps working).
+
+### Notes
+
+- Skins without a facade keep the old Images/List/Map behaviour.
+- The collapsing action menu is skin-side; see `docs/RELEASE-2.1.2.md` for the
+  two XML options.
+
 ## 2.1.1 – 2026-12-10
 
 Based on catavolt's skin review.
