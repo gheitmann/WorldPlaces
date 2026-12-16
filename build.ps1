@@ -12,12 +12,14 @@ $commonUtils = Join-Path $MediaPortalPath "Common.Utils.dll"
 $dialogs = Join-Path $MediaPortalPath "plugins\Windows\Dialogs.dll"
 foreach ($file in @($core, $utils, $commonUtils, $dialogs)) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 if (-not (Test-Path $Output)) { New-Item -ItemType Directory -Path $Output | Out-Null }
-$version = "2.1.6"
+$version = "2.1.7"
 $dll = Join-Path $Output "WorldPlaces.dll"
 & $csc /nologo /target:library /platform:anycpu /optimize+ /warn:0 "/out:$dll" `
     "/reference:$core" "/reference:$utils" "/reference:$commonUtils" "/reference:$dialogs" `
     /reference:System.dll /reference:System.Core.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll `
     /reference:System.Web.Extensions.dll /reference:System.Xml.dll `
+    "/resource:$root\Resources\PluginIcon.png,WorldPlaces.PluginIcon.png" `
+    "/resource:$root\Resources\PluginIconDisabled.png,WorldPlaces.PluginIconDisabled.png" `
     (Join-Path $source "WorldPlacesWindow.cs") `
     (Join-Path $source "WorldPlacesSettings.cs") `
     (Join-Path $source "WorldPlacesLoader.cs") `

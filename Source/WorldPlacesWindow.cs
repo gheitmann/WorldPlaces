@@ -5,9 +5,11 @@ using System.IO;
 using System.Text;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
+using MediaPortal.Configuration;
 
 namespace WorldPlaces
 {
+    [PluginIcons("WorldPlaces.PluginIcon.png", "WorldPlaces.PluginIconDisabled.png")]
     public class WorldPlacesWindow : GUIWindow, ISetupForm
     {
         private const int WindowId = 7981;
