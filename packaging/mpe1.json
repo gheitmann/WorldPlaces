@@ -4,14 +4,14 @@
   "version": [
     2,
     1,
-    5,
+    6,
     0
   ],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldPlaces",
   "forum_page": "https://github.com/gheitmann/WorldPlaces",
   "description": "Webcam viewer with manual webcams, a generic JSON source and OpenStreetMap tiles.",
-  "release_date": "2026-12-10T00:00:00",
+  "release_date": "2026-12-16T00:00:00",
   "files": [
     {
       "local": "dist/WorldPlaces.dll",

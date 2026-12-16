@@ -60,6 +60,18 @@ def build(config_path, output_path):
     package_id = config["id"]
     entries = [file_entry(package_id, item, repo_root) for item in config["files"]]
     entries_xml = "".join(xml_entry(entry) for entry in entries)
+    # <Sections> ist Pflicht: ohne Wizard-Seiten schliesst der Installer nach "Ja"
+    # ohne Fehlermeldung und kopiert nichts. Vorlage aus einem bewaehrten Paket.
+    sections_donor = pathlib.Path(r"C:\OpenCode\mp-tools\templates\sections.xml")
+    if sections_donor.exists():
+        sections_xml = sections_donor.read_text(encoding="utf-8").strip()
+        # Vorlage kann den <Sections>-Rahmen mitbringen — hier nur den Inhalt einsetzen
+        if sections_xml.startswith("<Sections>"):
+            sections_xml = sections_xml[len("<Sections>"):].strip()
+        if sections_xml.endswith("</Sections>"):
+            sections_xml = sections_xml[:-len("</Sections>")].strip()
+    else:
+        sections_xml = "<Items />"
     version = config["version"]
     homepage = config["homepage"]
 
@@ -80,7 +92,7 @@ def build(config_path, output_path):
     </Items>
   </Groups>
   <Sections>
-    <Items />
+%s
   </Sections>
   <Dependencies>
     <Items>
@@ -123,7 +135,7 @@ def build(config_path, output_path):
     <Params>
       <Items>
         <SectionParam Name="Force to uninstall on update">
-          <Value>yes</Value>
+          <Value>no</Value>
           <ValueType>Bool</ValueType>
           <Description>Show dialog and force to uninstall previous version when updating an extension.</Description>
         </SectionParam>
@@ -141,6 +153,7 @@ def build(config_path, output_path):
 </PackageClass>
 """ % (
         entries_xml,
+        sections_xml,
         config["name"],
         package_id,
         config.get("author", "gheitmann"),
