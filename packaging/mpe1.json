@@ -26,14 +26,6 @@
       "dest": "%Skin%\\Backdrop\\WorldPlacesOverlay.xml"
     },
     {
-      "local": "Skins/DefaultWideHD/WorldPlaces.xml",
-      "dest": "%Skin%\\DefaultWideHD\\WorldPlaces.xml"
-    },
-    {
-      "local": "Skins/DefaultWideHD/WorldPlacesOverlay.xml",
-      "dest": "%Skin%\\DefaultWideHD\\WorldPlacesOverlay.xml"
-    },
-    {
       "local": "Skins/Titan/WorldPlaces.xml",
       "dest": "%Skin%\\Titan\\WorldPlaces.xml"
     },
@@ -50,47 +42,31 @@
       "dest": "%Skin%\\Apollo\\WorldPlacesOverlay.xml"
     },
     {
-      "local": "Skins/PureVisionHD 1080/WorldPlaces.xml",
-      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlaces.xml"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080/WorldPlacesOverlay.xml",
-      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlacesOverlay.xml"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldPlaces.xml",
-      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldPlaces.xml"
-    },
-    {
-      "local": "Skins/PureVisionHD 1080 XMAS 2025/WorldPlacesOverlay.xml",
-      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2025\\WorldPlacesOverlay.xml"
-    },
-    {
       "local": "Skins/Generic/WorldPlaces.xml",
       "dest": "%Skin%\\[DEFAULT]\\WorldPlaces.xml",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/WorldPlacesOverlay.xml",
       "dest": "%Skin%\\[DEFAULT]\\WorldPlacesOverlay.xml",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/WorldPlaces_panel.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldPlaces_panel.png",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     },
     {
       "local": "Skins/Generic/Media/WorldPlaces_focus.png",
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldPlaces_focus.png",
       "type": "GenericSkinFile",
-      "param": "Backdrop,DefaultWideHD,Titan,Apollo,PureVisionHD 1080,PureVisionHD 1080 XMAS 2025",
+      "param": "Backdrop,Titan,Apollo",
       "update": "NeverOverwrite"
     }
   ]
