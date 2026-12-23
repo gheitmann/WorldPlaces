@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.8 - 2026-12-23
+## 2.1.9 - 2026-12-23
 
 - Added per-skin layouts for all 26 selectable MediaPortal 1.39 skins and protected stock skin-local HTPC/plugin files.
 
