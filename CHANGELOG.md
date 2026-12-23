@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.12 - 2026-12-23
+
+- The settings dialog opened with MENU/F9 is now usable while MediaPortal runs with "Always on top": the render loop re-activated the MediaPortal window on every idle pass and took the focus back from the dialog. That behaviour is suspended for the dialog and restored afterwards; the dialog focuses the webcam list.
+- Webcam images are refreshed for real. Pictures were cached once and reused forever; each refresh (setting "Refresh (seconds)", default 300, 0 = off) and each window start now download fresh images while the previous ones stay visible. REC or the refresh button updates immediately.
+
 ## 2.1.11 - 2026-12-23
 
 - The webcam list is shown as soon as the entries are read; webcam images and map tiles are downloaded afterwards and appear as they arrive. A slow or unreachable image host no longer leaves the window empty. Downloads bypass proxy auto-detection (WPAD), which could stall requests for minutes.

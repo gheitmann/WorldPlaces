@@ -61,7 +61,7 @@ namespace WorldPlaces
             List<WebcamInfo> result = LoadEntries(settings, out errors);
             foreach (WebcamInfo webcam in result)
             {
-                List<string> mediaErrors = LoadMedia(webcam, settings.ShowMap);
+                List<string> mediaErrors = LoadMedia(webcam, settings.ShowMap, false);
                 errors.AddRange(mediaErrors);
             }
             return result;
@@ -133,12 +133,78 @@ namespace WorldPlaces
         /// Downloads the webcam image and, when enabled, the map tile. Errors are
         /// returned for logging instead of blocking the entry list.
         /// </summary>
-        internal List<string> LoadMedia(WebcamInfo webcam, bool showMap)
+        private static string CacheHash(string url)
+        {
+            return Math.Abs(url.GetHashCode()).ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static string CacheExtension(string url)
+        {
+            string extension = string.Empty;
+            try
+            {
+                extension = Path.GetExtension(new Uri(url).LocalPath);
+            }
+            catch
+            {
+            }
+            if (string.IsNullOrEmpty(extension) || extension.Length > 5)
+            {
+                extension = ".jpg";
+            }
+            return extension;
+        }
+
+        private static bool IsImageCacheFile(string path, string baseName)
+        {
+            string stem = Path.GetFileNameWithoutExtension(path);
+            return stem.Equals(baseName, StringComparison.Ordinal) ||
+                stem.StartsWith(baseName + "_", StringComparison.Ordinal);
+        }
+
+        /// <summary>
+        /// Returns the newest cached file for a webcam image URL without
+        /// downloading anything. Used to fill the facade immediately when the
+        /// window opens; fresh images follow in the background.
+        /// </summary>
+        internal string FindCachedImage(string url)
+        {
+            if (string.IsNullOrEmpty(url) || !url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+            {
+                return string.Empty;
+            }
+            string baseName = "img_" + CacheHash(url);
+            string extension = CacheExtension(url);
+            string newest = string.Empty;
+            DateTime newestTime = DateTime.MinValue;
+            try
+            {
+                foreach (string candidate in Directory.GetFiles(cacheFolder, baseName + "*" + extension))
+                {
+                    if (!IsImageCacheFile(candidate, baseName))
+                    {
+                        continue;
+                    }
+                    FileInfo info = new FileInfo(candidate);
+                    if (info.Length > 0 && info.LastWriteTimeUtc > newestTime)
+                    {
+                        newestTime = info.LastWriteTimeUtc;
+                        newest = candidate;
+                    }
+                }
+            }
+            catch
+            {
+            }
+            return newest;
+        }
+
+        internal List<string> LoadMedia(WebcamInfo webcam, bool showMap, bool refresh)
         {
             List<string> errors = new List<string>();
             try
             {
-                webcam.CurrentImage = DownloadImage(webcam.ImageUrl);
+                webcam.CurrentImage = DownloadImage(webcam.ImageUrl, refresh);
             }
             catch (Exception error)
             {
@@ -191,7 +257,7 @@ namespace WorldPlaces
             return new List<WebcamInfo>();
         }
 
-        internal string DownloadImage(string url)
+        internal string DownloadImage(string url, bool refresh)
         {
             if (string.IsNullOrEmpty(url))
             {
@@ -205,24 +271,50 @@ namespace WorldPlaces
             {
                 return string.Empty;
             }
-            string extension = Path.GetExtension(new Uri(url).LocalPath);
-            if (string.IsNullOrEmpty(extension) || extension.Length > 5)
+            string extension = CacheExtension(url);
+            string hash = CacheHash(url);
+            string file = Path.Combine(cacheFolder, "img_" + hash + extension);
+            if (!refresh)
             {
-                extension = ".jpg";
+                string cached = FindCachedImage(url);
+                if (!string.IsNullOrEmpty(cached))
+                {
+                    return cached;
+                }
             }
-            string file = Path.Combine(cacheFolder, "img_" + Math.Abs(url.GetHashCode()).ToString(CultureInfo.InvariantCulture) + extension);
-            if (File.Exists(file) && new FileInfo(file).Length > 0)
+            // Icons are cached by file name in MediaPortal's texture manager, so
+            // a refreshed image needs a new file name; overwriting the old file
+            // in place would keep showing the cached texture.
+            string temp = Path.Combine(cacheFolder, "dl_" + hash + "_" + Guid.NewGuid().ToString("N") + ".tmp");
+            try
             {
-                return file;
+                client.DownloadFile(url, temp);
+                string target = file;
+                if (refresh || File.Exists(file))
+                {
+                    target = Path.Combine(cacheFolder, "img_" + hash + "_" +
+                        DateTime.UtcNow.Ticks.ToString(CultureInfo.InvariantCulture) + extension);
+                }
+                if (File.Exists(target))
+                {
+                    File.Delete(target);
+                }
+                File.Move(temp, target);
+                return target;
             }
-            string temp = file + ".tmp";
-            client.DownloadFile(url, temp);
-            if (File.Exists(file))
+            finally
             {
-                File.Delete(file);
+                if (File.Exists(temp))
+                {
+                    try
+                    {
+                        File.Delete(temp);
+                    }
+                    catch
+                    {
+                    }
+                }
             }
-            File.Move(temp, file);
-            return file;
         }
 
         private string DownloadMap(WebcamInfo webcam)

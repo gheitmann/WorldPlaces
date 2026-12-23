@@ -60,12 +60,35 @@ namespace WorldPlaces
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            TakeFocus();
+            // MediaPortal keeps processing raw input in its own render loop
+            // while the modal message loop runs; take the focus once more when
+            // the first frame is through.
             try
             {
+                BeginInvoke((MethodInvoker)TakeFocus);
+            }
+            catch
+            {
+            }
+        }
+
+        private void TakeFocus()
+        {
+            try
+            {
+                if (IsDisposed || !Visible)
+                {
+                    return;
+                }
                 Activate();
                 BringToFront();
                 SetForegroundWindow(Handle);
-                Focus();
+                if (ActiveControl == null)
+                {
+                    ActiveControl = webcamList;
+                }
+                webcamList.Focus();
             }
             catch
             {

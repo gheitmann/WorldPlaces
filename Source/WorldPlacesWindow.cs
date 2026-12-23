@@ -113,6 +113,7 @@ namespace WorldPlaces
             WebcamLoadResult pending = new WebcamLoadResult();
             pending.PreviousTitle = previousTitle;
             pending.Generation = generation;
+            pending.PreserveSelection = preserveSelection;
 
             // Downloading images and map tiles on the UI thread stalled the
             // render loop whenever a webcam host was slow to answer. The entry
@@ -151,6 +152,7 @@ namespace WorldPlaces
             internal List<string> Errors;
             internal string PreviousTitle;
             internal int Generation;
+            internal bool PreserveSelection;
         }
 
         private sealed class MediaLoadResult
@@ -169,7 +171,9 @@ namespace WorldPlaces
             }
             loading = false;
 
+            List<WebcamInfo> previousWebcams = webcams;
             webcams = result.Webcams ?? new List<WebcamInfo>();
+            ReuseImages(result.PreserveSelection, previousWebcams);
             List<string> errors = result.Errors ?? new List<string>();
             string listName = settings.ActiveListName(german);
             MediaPortal.GUI.Library.Log.Info("WorldPlaces: loaded " + webcams.Count + " webcam(s), " +
@@ -210,7 +214,7 @@ namespace WorldPlaces
                 SelectIndex(index);
                 DisplayWebcam(index);
                 FocusFacadeOnce();
-                StartMediaLoad(result.Generation);
+                StartMediaLoad(result.Generation, true);
             }
             else
             {
@@ -219,9 +223,61 @@ namespace WorldPlaces
             return 0;
         }
 
+        // The facade keeps the images that were already on screen (timer
+        // refresh) or the cached files from a previous session (first open)
+        // while the fresh images download in the background.
+        private void ReuseImages(bool preserveSelection, List<WebcamInfo> previousWebcams)
+        {
+            if (webcams == null || webcams.Count == 0)
+            {
+                return;
+            }
+            try
+            {
+                using (WorldPlacesLoader cache = new WorldPlacesLoader())
+                {
+                    foreach (WebcamInfo webcam in webcams)
+                    {
+                        if (preserveSelection && previousWebcams != null)
+                        {
+                            for (int i = 0; i < previousWebcams.Count; i++)
+                            {
+                                WebcamInfo old = previousWebcams[i];
+                                if (old.Title != webcam.Title)
+                                {
+                                    continue;
+                                }
+                                if (!string.IsNullOrEmpty(old.CurrentImage) && File.Exists(old.CurrentImage))
+                                {
+                                    webcam.CurrentImage = old.CurrentImage;
+                                }
+                                if (!string.IsNullOrEmpty(old.MapImage) && File.Exists(old.MapImage))
+                                {
+                                    webcam.MapImage = old.MapImage;
+                                }
+                                break;
+                            }
+                        }
+                        if (string.IsNullOrEmpty(webcam.CurrentImage))
+                        {
+                            string cachedImage = cache.FindCachedImage(webcam.ImageUrl);
+                            if (!string.IsNullOrEmpty(cachedImage))
+                            {
+                                webcam.CurrentImage = cachedImage;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not reuse cached images: " + ex.GetType().Name);
+            }
+        }
+
         // Images and map tiles are downloaded after the list is already visible;
         // each finished image updates its facade item right away.
-        private void StartMediaLoad(int generation)
+        private void StartMediaLoad(int generation, bool refresh)
         {
             if (webcams == null || webcams.Count == 0)
             {
@@ -240,7 +296,7 @@ namespace WorldPlaces
                         {
                             break;
                         }
-                        List<string> errors = worker.LoadMedia(targets[i], activeSettings.ShowMap);
+                        List<string> errors = worker.LoadMedia(targets[i], activeSettings.ShowMap, refresh);
                         mediaErrors += errors.Count;
                         if (errors.Count > 0)
                         {
@@ -281,6 +337,7 @@ namespace WorldPlaces
                 return 0;
             }
             GUIListItem item = facadeItems[update.Index];
+            string previousImage = item != null ? item.ThumbnailImage : null;
             if (item != null)
             {
                 try
@@ -306,7 +363,45 @@ namespace WorldPlaces
                 Set("LocationItemCurrentImage", webcam.CurrentImage);
                 Set("LocationItemMapImage", webcam.MapImage);
             }
+            if (!string.IsNullOrEmpty(previousImage) && previousImage != webcam.CurrentImage &&
+                !IsImageInUse(previousImage, webcam))
+            {
+                try
+                {
+                    GUITextureManager.ReleaseTexture(previousImage);
+                }
+                catch
+                {
+                }
+                try
+                {
+                    string cacheFolder = Path.Combine(Path.GetTempPath(), "WorldPlaces");
+                    if (previousImage.StartsWith(cacheFolder, StringComparison.OrdinalIgnoreCase))
+                    {
+                        File.Delete(previousImage);
+                    }
+                }
+                catch
+                {
+                }
+            }
             return 0;
+        }
+
+        private bool IsImageInUse(string path, WebcamInfo except)
+        {
+            if (webcams == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < webcams.Count; i++)
+            {
+                if (!ReferenceEquals(webcams[i], except) && webcams[i].CurrentImage == path)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void FillList()
@@ -856,7 +951,15 @@ namespace WorldPlaces
                 using (WorldPlacesSetupForm form = new WorldPlacesSetupForm(settings))
                 {
                     form.TopMost = true;
-                    if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                    System.Windows.Forms.DialogResult dialogResult;
+                    // MediaPortal's always-on-top render loop would activate its
+                    // own window again on every frame and take the focus away
+                    // from the dialog; suspend that while the dialog is open.
+                    using (WorldPlacesModalFocus.Suspend())
+                    {
+                        dialogResult = form.ShowDialog();
+                    }
+                    if (dialogResult == System.Windows.Forms.DialogResult.OK)
                     {
                         settings = WorldPlacesSettings.Load();
                         LoadWebcams(false);
