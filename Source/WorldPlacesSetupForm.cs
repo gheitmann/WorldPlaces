@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace WorldPlaces
@@ -47,6 +48,29 @@ namespace WorldPlaces
         private WebcamCatalog activeCatalog;
         private int currentIndex;
         private bool loading;
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr windowHandle);
+
+        /// <summary>
+        /// A dialog opened from inside MediaPortal (MENU/F9) has to take the
+        /// keyboard focus itself; otherwise MediaPortal keeps it and the dialog
+        /// cannot be operated.
+        /// </summary>
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            try
+            {
+                Activate();
+                BringToFront();
+                SetForegroundWindow(Handle);
+                Focus();
+            }
+            catch
+            {
+            }
+        }
 
         internal WorldPlacesSetupForm(WorldPlacesSettings settings)
         {

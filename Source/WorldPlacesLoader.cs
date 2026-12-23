@@ -40,6 +40,10 @@ namespace WorldPlaces
                 WebRequest request = base.GetWebRequest(address);
                 if (request != null)
                 {
+                    // Proxy auto-detection (WPAD) can block for minutes without
+                    // honouring the request timeout; webcam images and map tiles
+                    // are fetched directly.
+                    request.Proxy = null;
                     request.Timeout = timeout;
                     HttpWebRequest http = request as HttpWebRequest;
                     if (http != null)
@@ -53,6 +57,22 @@ namespace WorldPlaces
         }
 
         internal List<WebcamInfo> Load(WorldPlacesSettings settings, out List<string> errors)
+        {
+            List<WebcamInfo> result = LoadEntries(settings, out errors);
+            foreach (WebcamInfo webcam in result)
+            {
+                List<string> mediaErrors = LoadMedia(webcam, settings.ShowMap);
+                errors.AddRange(mediaErrors);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Reads the webcam entries only (catalog, own list, JSON endpoint). The
+        /// images and map tiles are fetched separately so the window can show the
+        /// list without waiting for every download.
+        /// </summary>
+        internal List<WebcamInfo> LoadEntries(WorldPlacesSettings settings, out List<string> errors)
         {
             errors = new List<string>();
             List<WebcamInfo> result = new List<WebcamInfo>();
@@ -106,28 +126,35 @@ namespace WorldPlaces
                 }
             }
 
-            foreach (WebcamInfo webcam in result)
+            return result;
+        }
+
+        /// <summary>
+        /// Downloads the webcam image and, when enabled, the map tile. Errors are
+        /// returned for logging instead of blocking the entry list.
+        /// </summary>
+        internal List<string> LoadMedia(WebcamInfo webcam, bool showMap)
+        {
+            List<string> errors = new List<string>();
+            try
+            {
+                webcam.CurrentImage = DownloadImage(webcam.ImageUrl);
+            }
+            catch (Exception error)
+            {
+                errors.Add(webcam.Title + ": " + error.Message);
+            }
+            if (showMap)
             {
                 try
                 {
-                    webcam.CurrentImage = DownloadImage(webcam.ImageUrl);
+                    webcam.MapImage = DownloadMap(webcam);
                 }
-                catch (Exception error)
+                catch
                 {
-                    errors.Add(webcam.Title + ": " + error.Message);
-                }
-                if (settings.ShowMap)
-                {
-                    try
-                    {
-                        webcam.MapImage = DownloadMap(webcam);
-                    }
-                    catch
-                    {
-                    }
                 }
             }
-            return result;
+            return errors;
         }
 
         private static List<WebcamInfo> ParseJson(string json)

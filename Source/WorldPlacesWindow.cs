@@ -26,6 +26,8 @@ namespace WorldPlaces
         private DateTime lastFacadeClick = DateTime.MinValue;
         private int lastFacadeIndex = -1;
         private bool facadeFocused;
+        private readonly List<GUIListItem> facadeItems = new List<GUIListItem>();
+        private int loadGeneration;
 
         public WorldPlacesWindow()
         {
@@ -80,6 +82,7 @@ namespace WorldPlaces
         protected override void OnPageDestroy(int newWindowId)
         {
             destroyed = true;
+            loadGeneration++;
             if (refreshTimer != null)
             {
                 refreshTimer.Stop();
@@ -96,6 +99,7 @@ namespace WorldPlaces
                 return;
             }
             loading = true;
+            int generation = ++loadGeneration;
 
             string previousTitle = null;
             if (preserveSelection && webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
@@ -108,9 +112,12 @@ namespace WorldPlaces
 
             WebcamLoadResult pending = new WebcamLoadResult();
             pending.PreviousTitle = previousTitle;
+            pending.Generation = generation;
 
             // Downloading images and map tiles on the UI thread stalled the
-            // render loop whenever a webcam host was slow to answer.
+            // render loop whenever a webcam host was slow to answer. The entry
+            // list is read first so the window fills immediately; images follow
+            // in the background.
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 List<string> errors = new List<string>();
@@ -118,7 +125,7 @@ namespace WorldPlaces
                 {
                     using (WorldPlacesLoader worker = new WorldPlacesLoader())
                     {
-                        pending.Webcams = worker.Load(activeSettings, out errors);
+                        pending.Webcams = worker.LoadEntries(activeSettings, out errors);
                     }
                 }
                 catch (Exception error)
@@ -143,16 +150,24 @@ namespace WorldPlaces
             internal List<WebcamInfo> Webcams;
             internal List<string> Errors;
             internal string PreviousTitle;
+            internal int Generation;
+        }
+
+        private sealed class MediaLoadResult
+        {
+            internal WebcamInfo Webcam;
+            internal int Index;
+            internal int Generation;
         }
 
         private int OnWebcamsLoaded(int param1, int param2, object data)
         {
             WebcamLoadResult result = data as WebcamLoadResult;
-            loading = false;
-            if (destroyed || result == null)
+            if (result == null || destroyed || result.Generation != loadGeneration)
             {
                 return 0;
             }
+            loading = false;
 
             webcams = result.Webcams ?? new List<WebcamInfo>();
             List<string> errors = result.Errors ?? new List<string>();
@@ -195,10 +210,101 @@ namespace WorldPlaces
                 SelectIndex(index);
                 DisplayWebcam(index);
                 FocusFacadeOnce();
+                StartMediaLoad(result.Generation);
             }
             else
             {
                 ClearProperties();
+            }
+            return 0;
+        }
+
+        // Images and map tiles are downloaded after the list is already visible;
+        // each finished image updates its facade item right away.
+        private void StartMediaLoad(int generation)
+        {
+            if (webcams == null || webcams.Count == 0)
+            {
+                return;
+            }
+            WorldPlacesSettings activeSettings = settings;
+            List<WebcamInfo> targets = webcams;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                int mediaErrors = 0;
+                using (WorldPlacesLoader worker = new WorldPlacesLoader())
+                {
+                    for (int i = 0; i < targets.Count; i++)
+                    {
+                        if (destroyed || generation != loadGeneration)
+                        {
+                            break;
+                        }
+                        List<string> errors = worker.LoadMedia(targets[i], activeSettings.ShowMap);
+                        mediaErrors += errors.Count;
+                        if (errors.Count > 0)
+                        {
+                            MediaPortal.GUI.Library.Log.Info("WorldPlaces: image error: " + errors[0]);
+                        }
+                        MediaLoadResult update = new MediaLoadResult();
+                        update.Webcam = targets[i];
+                        update.Index = i;
+                        update.Generation = generation;
+                        try
+                        {
+                            GUIWindowManager.SendThreadCallback(OnMediaLoaded, 0, 0, update);
+                        }
+                        catch
+                        {
+                            break;
+                        }
+                    }
+                }
+                Log.Info("WorldPlaces: media download finished, " + mediaErrors + " error(s)");
+            });
+        }
+
+        private int OnMediaLoaded(int param1, int param2, object data)
+        {
+            MediaLoadResult update = data as MediaLoadResult;
+            if (update == null || destroyed || update.Generation != loadGeneration)
+            {
+                return 0;
+            }
+            if (webcams == null || update.Index < 0 || update.Index >= webcams.Count || update.Index >= facadeItems.Count)
+            {
+                return 0;
+            }
+            WebcamInfo webcam = webcams[update.Index];
+            if (!ReferenceEquals(webcam, update.Webcam))
+            {
+                return 0;
+            }
+            GUIListItem item = facadeItems[update.Index];
+            if (item != null)
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(webcam.CurrentImage) && File.Exists(webcam.CurrentImage))
+                    {
+                        item.ThumbnailImage = webcam.CurrentImage;
+                        item.IconImageBig = webcam.CurrentImage;
+                        GUIFacadeControl facade = Facade;
+                        if (facade != null)
+                        {
+                            facade.RefreshCoverArt();
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Log.Info("WorldPlaces: could not update facade image: " + ex.GetType().Name);
+                }
+            }
+            if (update.Index == selectedIndex)
+            {
+                Set("LocationItemCurrentImage", webcam.CurrentImage);
+                Set("LocationItemMapImage", webcam.MapImage);
             }
             return 0;
         }
@@ -210,6 +316,7 @@ namespace WorldPlaces
                 return;
             }
             ClearItems();
+            facadeItems.Clear();
             for (int i = 0; i < webcams.Count; i++)
             {
                 WebcamInfo webcam = webcams[i];
@@ -225,6 +332,7 @@ namespace WorldPlaces
                     item.IconImageBig = webcam.CurrentImage;
                 }
                 item.OnItemSelected += OnItemSelected;
+                facadeItems.Add(item);
                 AddItem(item);
             }
         }
@@ -747,6 +855,7 @@ namespace WorldPlaces
             {
                 using (WorldPlacesSetupForm form = new WorldPlacesSetupForm(settings))
                 {
+                    form.TopMost = true;
                     if (form.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     {
                         settings = WorldPlacesSettings.Load();

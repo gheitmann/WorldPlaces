@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.11 - 2026-12-23
+
+- The webcam list is shown as soon as the entries are read; webcam images and map tiles are downloaded afterwards and appear as they arrive. A slow or unreachable image host no longer leaves the window empty. Downloads bypass proxy auto-detection (WPAD), which could stall requests for minutes.
+- The settings dialog opened with MENU/F9 now takes the keyboard focus from MediaPortal.
+
 ## 2.1.10 - 2026-12-23
 
 - Added built-in webcam catalogs. The package ships `Data\webcams-europe-capitals.json` ("European Capitals" / "Hauptstädte Europa", pilot with Berlin, Vienna, Paris, Rome and London). Catalogs are read-only; the settings offer "Copy to own" and "Copy all to own list".
