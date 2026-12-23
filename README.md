@@ -1,5 +1,7 @@
 # WorldPlaces for MediaPortal 1.39
 
+Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+
 A clean-room AnyCPU webcam viewer for MediaPortal 1. It displays webcam images,
 location data and OpenStreetMap map tiles, and keeps the original
 `#WorldPlaces.*` properties, so existing WorldPlaces skins keep working.

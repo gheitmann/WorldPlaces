@@ -4,14 +4,14 @@
   "version": [
     2,
     1,
-    7,
+    8,
     0
   ],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldPlaces",
   "forum_page": "https://github.com/gheitmann/WorldPlaces",
   "description": "Webcam viewer with manual webcams, a generic JSON source and OpenStreetMap tiles.",
-  "release_date": "2026-12-16T00:00:00",
+  "release_date": "2026-12-23T00:00:00",
   "files": [
     {
       "local": "dist/WorldPlaces.dll",
@@ -67,6 +67,466 @@
       "dest": "%Skin%\\[DEFAULT]\\Media\\WorldPlaces_focus.png",
       "type": "GenericSkinFile",
       "param": "Backdrop,Titan,Apollo",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/WorldPlaces.xml",
+      "dest": "%Skin%\\aMPed\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\aMPed\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\aMPed\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/aMPed/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\aMPed\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Ares/WorldPlaces.xml",
+      "dest": "%Skin%\\Ares\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Ares/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Ares\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Ares/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Ares\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Ares/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Ares\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Athena/WorldPlaces.xml",
+      "dest": "%Skin%\\Athena\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Athena/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Athena\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Athena/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Athena\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Athena/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Athena\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/WorldPlaces.xml",
+      "dest": "%Skin%\\Avallanche\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Avallanche\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Avallanche\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avallanche/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Avallanche\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/WorldPlaces.xml",
+      "dest": "%Skin%\\Avalon\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Avalon\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Avalon\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Avalon/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Avalon\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/WorldPlaces.xml",
+      "dest": "%Skin%\\Black & White 1080\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Black & White 1080\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Black & White 1080\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black & White 1080/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Black & White 1080\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/WorldPlaces.xml",
+      "dest": "%Skin%\\Black Glass\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Black Glass\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Black Glass\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Black Glass/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Black Glass\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/CLR/WorldPlaces.xml",
+      "dest": "%Skin%\\CLR\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/CLR/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\CLR\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/CLR/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\CLR\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/CLR/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\CLR\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldPlaces.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldPlaces.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\DefaultWideHD\\WorldPlacesOverlay.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\DefaultWideHD\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/DefaultWideHD/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\DefaultWideHD\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/WorldPlaces.xml",
+      "dest": "%Skin%\\Fidelity 1.4\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Fidelity 1.4\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Fidelity 1.4\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Fidelity 1.4/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Fidelity 1.4\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Frames/WorldPlaces.xml",
+      "dest": "%Skin%\\Frames\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Frames/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Frames\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Frames/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Frames\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Frames/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Frames\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/WorldPlaces.xml",
+      "dest": "%Skin%\\LCARS\\WorldPlaces.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\LCARS\\WorldPlacesOverlay.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\LCARS\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/LCARS/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\LCARS\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Maya/WorldPlaces.xml",
+      "dest": "%Skin%\\Maya\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Maya/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Maya\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Maya/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Maya\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Maya/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Maya\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/WorldPlaces.xml",
+      "dest": "%Skin%\\MayaHD\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\MayaHD\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\MayaHD\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/MayaHD/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\MayaHD\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/WorldPlaces.xml",
+      "dest": "%Skin%\\mustayaluca\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\mustayaluca\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\mustayaluca\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/mustayaluca/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\mustayaluca\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/WorldPlaces.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\WorldPlaces.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\WorldPlacesOverlay.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080 XMAS 2026/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\PureVisionHD 1080 XMAS 2026\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldPlaces.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlaces.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\PureVisionHD 1080\\WorldPlacesOverlay.xml",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\PureVisionHD 1080\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/PureVisionHD 1080/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\PureVisionHD 1080\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/WorldPlaces.xml",
+      "dest": "%Skin%\\Reflex\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Reflex\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Reflex\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Reflex/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Reflex\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/WorldPlaces.xml",
+      "dest": "%Skin%\\StreamedMP\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\StreamedMP\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\StreamedMP\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/StreamedMP/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\StreamedMP\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/WorldPlaces.xml",
+      "dest": "%Skin%\\TITANIUS\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\TITANIUS\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\TITANIUS\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/TITANIUS/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\TITANIUS\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xface/WorldPlaces.xml",
+      "dest": "%Skin%\\Xface\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xface/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Xface\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xface/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Xface\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xface/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Xface\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/WorldPlaces.xml",
+      "dest": "%Skin%\\XFactor\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\XFactor\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\XFactor\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/XFactor/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\XFactor\\Media\\WorldPlaces_panel.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/WorldPlaces.xml",
+      "dest": "%Skin%\\Xtreme\\WorldPlaces.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/WorldPlacesOverlay.xml",
+      "dest": "%Skin%\\Xtreme\\WorldPlacesOverlay.xml",
+      "update": "AlwaysOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/Media/WorldPlaces_focus.png",
+      "dest": "%Skin%\\Xtreme\\Media\\WorldPlaces_focus.png",
+      "update": "NeverOverwrite"
+    },
+    {
+      "local": "Skins/Xtreme/Media/WorldPlaces_panel.png",
+      "dest": "%Skin%\\Xtreme\\Media\\WorldPlaces_panel.png",
       "update": "NeverOverwrite"
     }
   ]

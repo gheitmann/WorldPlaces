@@ -11,6 +11,7 @@ import json
 import pathlib
 import uuid
 import zipfile
+from xml.sax.saxutils import escape
 
 NAMESPACE = uuid.UUID("6ba7b811-9dad-11d1-80b4-00c04fd430c8")
 
@@ -44,11 +45,11 @@ def xml_entry(entry):
         "            </FileItem>\n"
         % (
             entry["install_type"],
-            entry["param"],
+            escape(str(entry["param"])),
             entry["update"],
-            entry["local"],
-            entry["zip_name"],
-            entry["destination"],
+            escape(str(entry["local"])),
+            escape(entry["zip_name"]),
+            escape(entry["destination"]),
         )
     )
 
