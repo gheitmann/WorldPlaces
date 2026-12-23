@@ -56,32 +56,53 @@ namespace WorldPlaces
         {
             errors = new List<string>();
             List<WebcamInfo> result = new List<WebcamInfo>();
-            foreach (WebcamInfo webcam in settings.Webcams)
-            {
-                result.Add(webcam.Clone());
-            }
 
-            if (!string.IsNullOrEmpty(settings.JsonEndpoint))
+            if (settings.IsCatalogSource)
             {
-                try
+                WebcamCatalog catalog = WorldPlacesCatalogStore.Find(settings.Catalog);
+                if (catalog == null)
                 {
-                    if (!string.IsNullOrEmpty(settings.ApiKey))
+                    errors.Add("Catalog not found: " + settings.Catalog);
+                }
+                else
+                {
+                    foreach (WebcamInfo webcam in catalog.Webcams)
                     {
-                        client.Headers["Authorization"] = "Bearer " + settings.ApiKey;
-                        client.Headers["X-Api-Key"] = settings.ApiKey;
-                    }
-                    client.Headers["Accept"] = "application/json";
-                    string json = client.DownloadString(settings.JsonEndpoint);
-                    List<WebcamInfo> remote = ParseJson(json);
-                    foreach (WebcamInfo webcam in remote)
-                    {
-                        webcam.Normalize();
-                        result.Add(webcam);
+                        WebcamInfo copy = webcam.Clone();
+                        copy.Normalize();
+                        result.Add(copy);
                     }
                 }
-                catch (Exception error)
+            }
+            else
+            {
+                foreach (WebcamInfo webcam in settings.Webcams)
                 {
-                    errors.Add(settings.JsonEndpoint + ": " + error.Message);
+                    result.Add(webcam.Clone());
+                }
+
+                if (settings.IsEndpointSource && !string.IsNullOrEmpty(settings.JsonEndpoint))
+                {
+                    try
+                    {
+                        if (!string.IsNullOrEmpty(settings.ApiKey))
+                        {
+                            client.Headers["Authorization"] = "Bearer " + settings.ApiKey;
+                            client.Headers["X-Api-Key"] = settings.ApiKey;
+                        }
+                        client.Headers["Accept"] = "application/json";
+                        string json = client.DownloadString(settings.JsonEndpoint);
+                        List<WebcamInfo> remote = ParseJson(json);
+                        foreach (WebcamInfo webcam in remote)
+                        {
+                            webcam.Normalize();
+                            result.Add(webcam);
+                        }
+                    }
+                    catch (Exception error)
+                    {
+                        errors.Add(settings.JsonEndpoint + ": " + error.Message);
+                    }
                 }
             }
 

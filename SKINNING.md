@@ -77,6 +77,8 @@ A plain `listcontrol` on id 50 still works and shows titles only.
 #WorldPlaces.TranslationRating
 #WorldPlaces.TranslationViews
 #WorldPlaces.Count
+#WorldPlaces.ListName
+#WorldPlaces.ListCount
 #WorldPlaces.Status
 #WorldPlaces.ViewMode
 #WorldPlaces.ShowMap
@@ -119,5 +121,8 @@ Webcam images and map tiles are downloaded in the background. On open
 `#WorldPlaces.Status` shows `Lade Webcams...` / `Loading webcams...`; the list,
 `#WorldPlaces.LocationItemCurrentImage` and
 `#WorldPlaces.LocationItemMapImage` fill in when the download finishes.
+Afterwards `#WorldPlaces.Status` reads like `Hauptstädte Europa, 14 Webcams` /
+`European Capitals, 14 webcams` (active list and count); `#WorldPlaces.ListName`
+is the bare list name and `#WorldPlaces.ListCount` the number of webcams.
 `LocationItem*` properties therefore become valid a moment after the window
 opens, so a label bound to them should not require a value to render.

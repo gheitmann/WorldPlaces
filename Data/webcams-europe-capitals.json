@@ -1,0 +1,147 @@
+{
+  "Name": "European Capitals",
+  "NameDe": "Hauptstädte Europa",
+  "Description": "City webcams of European capitals, pilot list (Berlin, Vienna, Paris, Rome, London).",
+  "Webcams": [
+    {
+      "Title": "Rotes Rathaus",
+      "Place": "Berlin",
+      "Country": "Germany",
+      "Latitude": 52.5186,
+      "Longitude": 13.4057,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://www.berlin.de/webcams/rathaus/webcam.jpg",
+      "SourceUrl": "https://www.berlin.de/webcams/4350944-4350835-webcam-am-rotes-rathaus.html"
+    },
+    {
+      "Title": "RBB-Fernsehzentrum",
+      "Place": "Berlin",
+      "Country": "Germany",
+      "Latitude": 52.5062,
+      "Longitude": 13.2731,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://www.berlin.de/webcams/fsz/webcam.jpg",
+      "SourceUrl": "https://www.berlin.de/webcams/4350926-4350835-rbb-fernsehzentrum.html"
+    },
+    {
+      "Title": "Arsenal Turm",
+      "Place": "Vienna",
+      "Country": "Austria",
+      "Latitude": 48.181959,
+      "Longitude": 16.390816,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://panodata.panomax.com/cams/131/preview_og.jpg",
+      "SourceUrl": "https://a1-arsenal.panomax.com/"
+    },
+    {
+      "Title": "Kronen Zeitung - Zentrale",
+      "Place": "Vienna",
+      "Country": "Austria",
+      "Latitude": 48.245441,
+      "Longitude": 16.367113,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://panodata.panomax.com/cams/4632/preview_og.jpg",
+      "SourceUrl": "https://kronen-zeitung.panomax.com/"
+    },
+    {
+      "Title": "KFV Zentrale",
+      "Place": "Vienna",
+      "Country": "Austria",
+      "Latitude": 48.16534,
+      "Longitude": 16.377759,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://panodata.panomax.com/cams/2705/preview_og.jpg",
+      "SourceUrl": "https://kfv.panomax.com/"
+    },
+    {
+      "Title": "Tour Eiffel",
+      "Place": "Paris",
+      "Country": "France",
+      "Latitude": 48.8584,
+      "Longitude": 2.2945,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://embed.skylinewebcams.com/cust/955.jpg",
+      "SourceUrl": "https://meteo-paris.com/ile-de-france/webcams"
+    },
+    {
+      "Title": "Saint-Germain-des-Pres",
+      "Place": "Paris",
+      "Country": "France",
+      "Latitude": 48.854,
+      "Longitude": 2.3338,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://embed.skylinewebcams.com/cust/2490.jpg",
+      "SourceUrl": "https://meteo-paris.com/ile-de-france/webcams"
+    },
+    {
+      "Title": "Seine (Boulogne)",
+      "Place": "Paris",
+      "Country": "France",
+      "Latitude": 48.835,
+      "Longitude": 2.245,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://media.webcam-hd.fr/Pariscam6_1920x1080.jpg",
+      "SourceUrl": "https://meteo-paris.com/ile-de-france/webcams"
+    },
+    {
+      "Title": "Colosseo",
+      "Place": "Rome",
+      "Country": "Italy",
+      "Latitude": 41.8902,
+      "Longitude": 12.4922,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://vedetta.org/image-client/colosseo/image.jpg",
+      "SourceUrl": "https://vedetta.org/webcam/italia/lazio/roma/colosseo/"
+    },
+    {
+      "Title": "Piazza Venezia",
+      "Place": "Rome",
+      "Country": "Italy",
+      "Latitude": 41.8956,
+      "Longitude": 12.4823,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://vedetta.org/image-client/piazza-venezia/image.jpg",
+      "SourceUrl": "https://vedetta.org/webcam/italia/lazio/roma/piazza-venezia/"
+    },
+    {
+      "Title": "Trafalgar Square",
+      "Place": "London",
+      "Country": "United Kingdom",
+      "Latitude": 51.508,
+      "Longitude": -0.1281,
+      "Timezone": "GMT Standard Time",
+      "ImageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06502.jpg",
+      "SourceUrl": "https://tfl.gov.uk/traffic/status/"
+    },
+    {
+      "Title": "Piccadilly Circus",
+      "Place": "London",
+      "Country": "United Kingdom",
+      "Latitude": 51.5101,
+      "Longitude": -0.134,
+      "Timezone": "GMT Standard Time",
+      "ImageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.07450.jpg",
+      "SourceUrl": "https://tfl.gov.uk/traffic/status/"
+    },
+    {
+      "Title": "Parliament Square",
+      "Place": "London",
+      "Country": "United Kingdom",
+      "Latitude": 51.5007,
+      "Longitude": -0.1261,
+      "Timezone": "GMT Standard Time",
+      "ImageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06501.jpg",
+      "SourceUrl": "https://tfl.gov.uk/traffic/status/"
+    },
+    {
+      "Title": "Tower Bridge",
+      "Place": "London",
+      "Country": "United Kingdom",
+      "Latitude": 51.5055,
+      "Longitude": -0.0754,
+      "Timezone": "GMT Standard Time",
+      "ImageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.03500.jpg",
+      "SourceUrl": "https://tfl.gov.uk/traffic/status/"
+    }
+  ]
+}

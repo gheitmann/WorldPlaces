@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.10 - 2026-12-23
+
+- Added built-in webcam catalogs. The package ships `Data\webcams-europe-capitals.json` ("European Capitals" / "Hauptstädte Europa", pilot with Berlin, Vienna, Paris, Rome and London). Catalogs are read-only; the settings offer "Copy to own" and "Copy all to own list".
+- The settings have a list selector: built-in catalog, own list or JSON endpoint. Existing configurations keep their previous source (own entries, or own entries plus endpoint when an endpoint was set).
+- `#WorldPlaces.Status` now shows the active list and its webcam count (for example "Hauptstädte Europa, 14 Webcams"); new properties `#WorldPlaces.ListName` and `#WorldPlaces.ListCount`.
+
 ## 2.1.9 - 2026-12-23
 
 - Added per-skin layouts for all 26 selectable MediaPortal 1.39 skins and protected stock skin-local HTPC/plugin files.

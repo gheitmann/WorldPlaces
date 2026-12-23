@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 
@@ -6,8 +7,29 @@ namespace WorldPlaces
 {
     internal sealed class WorldPlacesSetupForm : Form
     {
+        private sealed class ListChoice
+        {
+            internal string Kind;
+            internal string CatalogId;
+            internal string Label;
+
+            public override string ToString()
+            {
+                return Label;
+            }
+        }
+
         private readonly WorldPlacesSettings settings;
+        private readonly List<WebcamCatalog> catalogs = new List<WebcamCatalog>();
+        private readonly ComboBox listBox;
         private readonly ListBox webcamList;
+        private readonly GroupBox editorGroup;
+        private readonly Button addButton;
+        private readonly Button removeButton;
+        private readonly Button duplicateButton;
+        private readonly Button copyButton;
+        private readonly Button copyAllButton;
+        private readonly Label infoLabel;
         private readonly TextBox titleBox;
         private readonly TextBox placeBox;
         private readonly TextBox countryBox;
@@ -22,6 +44,7 @@ namespace WorldPlaces
         private readonly TextBox apiKeyBox;
         private readonly NumericUpDown refreshBox;
         private readonly CheckBox mapBox;
+        private WebcamCatalog activeCatalog;
         private int currentIndex;
         private bool loading;
 
@@ -30,6 +53,7 @@ namespace WorldPlaces
             this.settings = settings;
             settings.Normalize();
             currentIndex = 0;
+            catalogs = WorldPlacesCatalogStore.LoadAll();
 
             Text = "World Places Settings";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -43,30 +67,58 @@ namespace WorldPlaces
             listGroup.SetBounds(12, 10, 240, 540);
             Controls.Add(listGroup);
 
+            Label listLabel = new Label();
+            listLabel.Text = "List:";
+            listLabel.SetBounds(12, 23, 34, 20);
+            listGroup.Controls.Add(listLabel);
+
+            listBox = new ComboBox();
+            listBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            listBox.SetBounds(48, 20, 192, 22);
+            listBox.SelectedIndexChanged += delegate { OnSourceChanged(); };
+            listGroup.Controls.Add(listBox);
+
             webcamList = new ListBox();
-            webcamList.SetBounds(12, 24, 216, 440);
+            webcamList.SetBounds(12, 52, 216, 362);
             webcamList.SelectedIndexChanged += delegate { OnWebcamSelected(); };
             listGroup.Controls.Add(webcamList);
 
-            Button add = new Button();
-            add.Text = "Add";
-            add.SetBounds(12, 474, 100, 28);
-            add.Click += delegate { AddWebcam(); };
-            listGroup.Controls.Add(add);
+            addButton = new Button();
+            addButton.Text = "Add";
+            addButton.SetBounds(12, 422, 100, 26);
+            addButton.Click += delegate { AddWebcam(); };
+            listGroup.Controls.Add(addButton);
 
-            Button remove = new Button();
-            remove.Text = "Remove";
-            remove.SetBounds(120, 474, 108, 28);
-            remove.Click += delegate { RemoveWebcam(); };
-            listGroup.Controls.Add(remove);
+            removeButton = new Button();
+            removeButton.Text = "Remove";
+            removeButton.SetBounds(120, 422, 108, 26);
+            removeButton.Click += delegate { RemoveWebcam(); };
+            listGroup.Controls.Add(removeButton);
 
-            Button duplicate = new Button();
-            duplicate.Text = "Duplicate";
-            duplicate.SetBounds(12, 508, 100, 28);
-            duplicate.Click += delegate { DuplicateWebcam(); };
-            listGroup.Controls.Add(duplicate);
+            duplicateButton = new Button();
+            duplicateButton.Text = "Duplicate";
+            duplicateButton.SetBounds(12, 452, 100, 26);
+            duplicateButton.Click += delegate { DuplicateWebcam(); };
+            listGroup.Controls.Add(duplicateButton);
 
-            GroupBox editorGroup = new GroupBox();
+            copyButton = new Button();
+            copyButton.Text = "Copy to own";
+            copyButton.SetBounds(120, 452, 108, 26);
+            copyButton.Click += delegate { CopySelectedToOwn(); };
+            listGroup.Controls.Add(copyButton);
+
+            copyAllButton = new Button();
+            copyAllButton.Text = "Copy all to own list";
+            copyAllButton.SetBounds(12, 482, 216, 26);
+            copyAllButton.Click += delegate { CopyAllToOwn(); };
+            listGroup.Controls.Add(copyAllButton);
+
+            infoLabel = new Label();
+            infoLabel.SetBounds(12, 512, 216, 28);
+            infoLabel.ForeColor = Color.DimGray;
+            listGroup.Controls.Add(infoLabel);
+
+            editorGroup = new GroupBox();
             editorGroup.Text = "Webcam";
             editorGroup.SetBounds(264, 10, 544, 360);
             Controls.Add(editorGroup);
@@ -174,8 +226,8 @@ namespace WorldPlaces
             editorGroup.Controls.Add(viewsBox);
 
             Label hint = new Label();
-            hint.Text = "Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set.";
-            hint.SetBounds(14, 230, 516, 44);
+            hint.Text = "Choose the list at the top left. Built-in catalogs are read-only; use \"Copy to own\" to edit an entry. Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set.";
+            hint.SetBounds(14, 230, 516, 96);
             hint.ForeColor = Color.DimGray;
             editorGroup.Controls.Add(hint);
 
@@ -240,22 +292,117 @@ namespace WorldPlaces
             AcceptButton = ok;
             CancelButton = cancel;
 
+            LoadChoices();
+        }
+
+        private List<WebcamInfo> ActiveWebcams
+        {
+            get { return activeCatalog != null ? activeCatalog.Webcams : settings.Webcams; }
+        }
+
+        private void LoadChoices()
+        {
+            loading = true;
+            listBox.Items.Clear();
+            ListChoice selectedChoice = null;
+            foreach (WebcamCatalog catalog in catalogs)
+            {
+                ListChoice choice = new ListChoice();
+                choice.Kind = "catalog";
+                choice.CatalogId = catalog.Id;
+                choice.Label = catalog.DisplayName(false) + " (" + catalog.Webcams.Count + ")";
+                listBox.Items.Add(choice);
+                if (settings.IsCatalogSource &&
+                    string.Equals(settings.Catalog, catalog.Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    selectedChoice = choice;
+                }
+            }
+            ListChoice own = new ListChoice();
+            own.Kind = "own";
+            own.Label = "Own list";
+            listBox.Items.Add(own);
+            if (string.Equals(settings.ListSource, "own", StringComparison.OrdinalIgnoreCase))
+            {
+                selectedChoice = own;
+            }
+            ListChoice endpoint = new ListChoice();
+            endpoint.Kind = "endpoint";
+            endpoint.Label = "JSON endpoint";
+            listBox.Items.Add(endpoint);
+            if (settings.IsEndpointSource)
+            {
+                selectedChoice = endpoint;
+            }
+            if (selectedChoice == null && listBox.Items.Count > 0)
+            {
+                selectedChoice = (ListChoice)listBox.Items[0];
+            }
+            if (selectedChoice != null)
+            {
+                listBox.SelectedItem = selectedChoice;
+            }
+            loading = false;
+            ApplyActiveChoice(-1);
+        }
+
+        private void OnSourceChanged()
+        {
+            if (loading)
+            {
+                return;
+            }
+            CommitEditor();
+            infoLabel.Text = string.Empty;
+            ApplyActiveChoice(-1);
+        }
+
+        private void ApplyActiveChoice(int selectIndex)
+        {
+            ListChoice choice = listBox.SelectedItem as ListChoice;
+            activeCatalog = null;
+            if (choice != null && choice.Kind == "catalog")
+            {
+                foreach (WebcamCatalog catalog in catalogs)
+                {
+                    if (string.Equals(catalog.Id, choice.CatalogId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        activeCatalog = catalog;
+                        break;
+                    }
+                }
+            }
+            bool readOnly = activeCatalog != null;
+            bool endpoint = choice != null && choice.Kind == "endpoint";
+            editorGroup.Enabled = !readOnly;
+            endpointBox.Enabled = endpoint;
+            apiKeyBox.Enabled = endpoint;
+            addButton.Enabled = !readOnly;
+            removeButton.Enabled = !readOnly;
+            duplicateButton.Enabled = !readOnly;
+            copyButton.Enabled = readOnly;
+            copyAllButton.Enabled = readOnly;
+            if (selectIndex >= 0)
+            {
+                currentIndex = selectIndex;
+            }
             LoadWebcams();
         }
 
         private void LoadWebcams()
         {
             loading = true;
+            List<WebcamInfo> list = ActiveWebcams;
             webcamList.Items.Clear();
-            foreach (WebcamInfo webcam in settings.Webcams)
+            foreach (WebcamInfo webcam in list)
             {
                 webcamList.Items.Add(webcam.Title);
             }
-            if (currentIndex < 0 || currentIndex >= webcamList.Items.Count)
+            if (currentIndex < 0 || currentIndex >= list.Count)
             {
-                currentIndex = 0;
+                currentIndex = list.Count > 0 ? 0 : -1;
             }
-            if (webcamList.Items.Count > 0)
+            if (currentIndex >= 0)
             {
                 webcamList.SelectedIndex = currentIndex;
             }
@@ -286,9 +433,9 @@ namespace WorldPlaces
         private void LoadWebcam(int index)
         {
             loading = true;
-            if (index >= 0 && index < settings.Webcams.Count)
+            if (index >= 0 && index < ActiveWebcams.Count)
             {
-                WebcamInfo webcam = settings.Webcams[index];
+                WebcamInfo webcam = ActiveWebcams[index];
                 titleBox.Text = webcam.Title;
                 placeBox.Text = webcam.Place;
                 countryBox.Text = webcam.Country;
@@ -331,7 +478,7 @@ namespace WorldPlaces
 
         private void CommitEditor()
         {
-            if (loading || currentIndex < 0 || currentIndex >= settings.Webcams.Count)
+            if (loading || activeCatalog != null || currentIndex < 0 || currentIndex >= settings.Webcams.Count)
             {
                 return;
             }
@@ -351,17 +498,22 @@ namespace WorldPlaces
 
         private void AddWebcam()
         {
+            if (activeCatalog != null)
+            {
+                return;
+            }
             CommitEditor();
             WebcamInfo webcam = new WebcamInfo();
             webcam.Title = "New webcam";
             settings.Webcams.Add(webcam);
             currentIndex = settings.Webcams.Count - 1;
+            infoLabel.Text = string.Empty;
             LoadWebcams();
         }
 
         private void RemoveWebcam()
         {
-            if (currentIndex < 0 || currentIndex >= settings.Webcams.Count)
+            if (activeCatalog != null || currentIndex < 0 || currentIndex >= settings.Webcams.Count)
             {
                 return;
             }
@@ -370,11 +522,16 @@ namespace WorldPlaces
             {
                 currentIndex = settings.Webcams.Count - 1;
             }
+            infoLabel.Text = string.Empty;
             LoadWebcams();
         }
 
         private void DuplicateWebcam()
         {
+            if (activeCatalog != null)
+            {
+                return;
+            }
             CommitEditor();
             if (currentIndex < 0 || currentIndex >= settings.Webcams.Count)
             {
@@ -384,12 +541,117 @@ namespace WorldPlaces
             copy.Title = copy.Title + " copy";
             settings.Webcams.Add(copy);
             currentIndex = settings.Webcams.Count - 1;
+            infoLabel.Text = string.Empty;
             LoadWebcams();
+        }
+
+        private WebcamInfo EnsureOwnEntry(WebcamInfo source, out bool existed)
+        {
+            existed = false;
+            foreach (WebcamInfo existing in settings.Webcams)
+            {
+                if (string.Equals(existing.Title, source.Title, StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(existing.ImageUrl, source.ImageUrl, StringComparison.OrdinalIgnoreCase) &&
+                    existing.Latitude == source.Latitude &&
+                    existing.Longitude == source.Longitude)
+                {
+                    existed = true;
+                    return existing;
+                }
+            }
+            WebcamInfo copy = source.Clone();
+            settings.Webcams.Add(copy);
+            return copy;
+        }
+
+        private void SwitchToOwnList(int selectIndex)
+        {
+            loading = true;
+            ListChoice own = FindChoice("own", string.Empty);
+            if (own != null)
+            {
+                listBox.SelectedItem = own;
+            }
+            loading = false;
+            ApplyActiveChoice(selectIndex);
+        }
+
+        private ListChoice FindChoice(string kind, string catalogId)
+        {
+            foreach (object item in listBox.Items)
+            {
+                ListChoice choice = item as ListChoice;
+                if (choice != null && choice.Kind == kind &&
+                    string.Equals(choice.CatalogId ?? string.Empty, catalogId ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+                {
+                    return choice;
+                }
+            }
+            return null;
+        }
+
+        private void CopySelectedToOwn()
+        {
+            if (activeCatalog == null)
+            {
+                return;
+            }
+            int index = webcamList.SelectedIndex;
+            if (index < 0 || index >= activeCatalog.Webcams.Count)
+            {
+                return;
+            }
+            bool existed;
+            WebcamInfo target = EnsureOwnEntry(activeCatalog.Webcams[index], out existed);
+            int position = settings.Webcams.IndexOf(target);
+            SwitchToOwnList(position);
+            infoLabel.Text = existed
+                ? "Entry already exists in the own list."
+                : "Entry copied to the own list.";
+        }
+
+        private void CopyAllToOwn()
+        {
+            if (activeCatalog == null)
+            {
+                return;
+            }
+            int added = 0;
+            foreach (WebcamInfo source in activeCatalog.Webcams)
+            {
+                bool existed;
+                EnsureOwnEntry(source, out existed);
+                if (!existed)
+                {
+                    added++;
+                }
+            }
+            SwitchToOwnList(0);
+            infoLabel.Text = added == 0
+                ? "All entries already exist in the own list."
+                : (added == 1 ? "1 entry copied to the own list." : added + " entries copied to the own list.");
         }
 
         private void CommitAndClose()
         {
             CommitEditor();
+            ListChoice choice = listBox.SelectedItem as ListChoice;
+            string kind = choice != null ? choice.Kind : "own";
+            if (kind == "catalog" && activeCatalog != null)
+            {
+                settings.ListSource = "catalog";
+                settings.Catalog = activeCatalog.Id;
+            }
+            else if (kind == "endpoint")
+            {
+                settings.ListSource = "endpoint";
+                settings.Catalog = string.Empty;
+            }
+            else
+            {
+                settings.ListSource = "own";
+                settings.Catalog = string.Empty;
+            }
             settings.JsonEndpoint = endpointBox.Text.Trim();
             settings.ApiKey = apiKeyBox.Text.Trim();
             settings.RefreshSeconds = (int)refreshBox.Value;

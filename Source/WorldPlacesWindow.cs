@@ -156,10 +156,15 @@ namespace WorldPlaces
 
             webcams = result.Webcams ?? new List<WebcamInfo>();
             List<string> errors = result.Errors ?? new List<string>();
+            string listName = settings.ActiveListName(german);
             MediaPortal.GUI.Library.Log.Info("WorldPlaces: loaded " + webcams.Count + " webcam(s), " +
-                errors.Count + " error(s), source=" + (string.IsNullOrEmpty(settings.JsonEndpoint) ? "manual" : settings.JsonEndpoint));
+                errors.Count + " error(s), source=" + settings.ListSource +
+                (settings.IsCatalogSource ? ":" + settings.Catalog :
+                    (settings.IsEndpointSource ? ":" + settings.JsonEndpoint : string.Empty)));
             FillList();
             Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
+            Set("ListName", listName);
+            Set("ListCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Log.Info("WorldPlaces: facade items=" + (Facade != null ? Facade.Count.ToString(CultureInfo.InvariantCulture) : "n/a") +
                 " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a"));
             Set("ViewMode", settings.ViewMode);
@@ -170,7 +175,7 @@ namespace WorldPlaces
             }
             else
             {
-                Set("Status", webcams.Count + T(" Webcams", " webcams"));
+                Set("Status", listName + ", " + webcams.Count + T(" Webcams", " webcams"));
             }
             if (webcams.Count > 0)
             {

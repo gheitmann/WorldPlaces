@@ -4,7 +4,7 @@
   "version": [
     2,
     1,
-    9,
+    10,
     0
   ],
   "author": "Backdrop project",
@@ -16,6 +16,10 @@
     {
       "local": "dist/WorldPlaces.dll",
       "dest": "%Plugins%\\Windows\\WorldPlaces.dll"
+    },
+    {
+      "local": "Data/webcams-europe-capitals.json",
+      "dest": "%Plugins%\\Windows\\Data\\webcams-europe-capitals.json"
     },
     {
       "local": "Skins/Backdrop/WorldPlaces.xml",
