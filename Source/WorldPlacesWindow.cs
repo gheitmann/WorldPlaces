@@ -1127,6 +1127,15 @@ namespace WorldPlaces
                     break;
                 }
             }
+            // A zoom step was requested while the previous tiles were still
+            // loading (EnsureMap skips a webcam with a pending request); fetch
+            // the current zoom level now that the request slot is free again.
+            if (webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count &&
+                ReferenceEquals(webcams[selectedIndex], result.Webcam) &&
+                result.Zoom != settings.MapZoom)
+            {
+                EnsureMap(selectedIndex);
+            }
             return 0;
         }
 
@@ -1195,6 +1204,19 @@ namespace WorldPlaces
             }
         }
 
+        // Switches the overlay back from the enlarged map to the webcam image
+        // (with the small map next to it). Used by BACK in the map view.
+        internal bool HideOverlayMap()
+        {
+            if (!OverlayShowsMap)
+            {
+                return false;
+            }
+            OverlayShowsMap = false;
+            UpdateOverlayProperties();
+            return true;
+        }
+
         // Switches the overlay to the enlarged map of the selected webcam.
         // Returns false when no map can be shown (map off, no coordinates).
         internal bool ShowOverlayMap()
@@ -1231,9 +1253,9 @@ namespace WorldPlaces
                 int zoom = settings != null ? settings.MapZoom : WorldPlacesSettings.MinMapZoom;
                 zoomText = "Zoom " + zoom.ToString(CultureInfo.InvariantCulture);
                 footer = T("Zoom " + zoom.ToString(CultureInfo.InvariantCulture) +
-                    "   Klick/OK: eine Zoomstufe weiter   BACK: zurück",
+                    "   Klick/OK: eine Zoomstufe weiter   BACK: kleine Karte",
                     "Zoom " + zoom.ToString(CultureInfo.InvariantCulture) +
-                    "   Click/OK: one zoom level further   BACK: close");
+                    "   Click/OK: one zoom level further   BACK: small map");
                 if (webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
                 {
                     WebcamInfo webcam = webcams[selectedIndex];
@@ -1605,13 +1627,21 @@ namespace WorldPlaces
 
         public override void OnAction(MediaPortal.GUI.Library.Action action)
         {
+            WorldPlacesWindow window = WorldPlacesWindow.Current;
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU ||
                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_INFO)
             {
+                // In the enlarged map view BACK/INFO returns to the overlay's
+                // webcam image (with the small map) first; only the next BACK
+                // leaves the overlay.
+                if (window != null && window.HideOverlayMap())
+                {
+                    Publish();
+                    return;
+                }
                 GUIWindowManager.ShowPreviousWindow();
                 return;
             }
-            WorldPlacesWindow window = WorldPlacesWindow.Current;
             if (window == null)
             {
                 if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK)
@@ -1621,14 +1651,26 @@ namespace WorldPlaces
                 base.OnAction(action);
                 return;
             }
-            if (WorldPlacesWindow.OverlayShowsMap &&
-                (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM ||
-                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK ||
-                 action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_DOUBLECLICK))
+            if (WorldPlacesWindow.OverlayShowsMap)
             {
-                window.ZoomMap();
-                Publish();
-                return;
+                if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM ||
+                    action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK ||
+                    action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_DOUBLECLICK)
+                {
+                    window.ZoomMap();
+                    Publish();
+                    return;
+                }
+            }
+            else if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM)
+            {
+                // OK/Enter enlarges the map too, so the zoom is usable with a
+                // remote control (a mouse click on the map control still works).
+                if (window.ShowOverlayMap())
+                {
+                    Publish();
+                    return;
+                }
             }
             // The overlay may also show the map next to the webcam image while
             // it is in webcam mode; a click on that map (control 51) switches

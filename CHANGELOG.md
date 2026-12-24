@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.21 - 2026-12-24
+
+- The enlarged map view is now operable with a remote control: `OK`/Enter opens the map from the overlay's webcam image and advances one zoom level per press in the map view. A zoom step requested while the previous tiles are still loading is fetched as soon as the running download finishes instead of being dropped.
+- `BACK`/`ESC` in the enlarged map view now returns to the overlay's webcam image with the small map first; only the next `BACK` leaves the overlay. Footer text updated (`BACK: small map`).
+
 ## 2.1.20 - 2026-12-24
 
 - Skin templates: the status label used id `5`, the same id as the `Zoom` button (control 5), so keyboard focus navigation to the zoom button (for example right arrow from `Refresh`) hit the label instead and did not move. The status label is now id `8` in all 26 `WorldPlaces.xml` templates.

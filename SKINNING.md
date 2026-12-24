@@ -67,9 +67,11 @@ shows titles only.
 | 0 | `label` | place/country/date/time |
 
 The overlay shows `#WorldPlaces.OverlayImage`. Normally that is the webcam
-image; after a click on the map in the main window it is the enlarged map
+image; after a click on the map (or `OK`/Enter) it is the enlarged map
 (`#WorldPlaces.OverlayMode` = `map`). OK or a click on the map advances one
-zoom level; `#WorldPlaces.OverlayFooter` holds the translated footer line.
+zoom level; `BACK` in the map view returns to the webcam image first, and the
+next `BACK` leaves the overlay. `#WorldPlaces.OverlayFooter` holds the
+translated footer line.
 
 An `image` control with id `51` is optional in the overlay layout: if the
 overlay is showing the webcam image and the skin places the map there as well

@@ -116,9 +116,8 @@ installation.
 - `LEFT` / `RIGHT`: previous / next webcam
 - `INFO`: full-screen overlay
 - `REC`: refresh
-- `OK` / `SELECT`: activate the focused action button; in the map overlay it
-  advances one zoom level
-- `BACK`: leave the window or overlay
+- `OK` / `SELECT`: activate the focused action button; in the overlay it opens the enlarged map and in the map view it advances one zoom level
+- `BACK`: leave the window or overlay; in the map view it first returns to the overlay's webcam image with the small map
 - Click on the map in the window: open the enlarged map overlay
 - Click / OK in the map overlay: one zoom level further
 
