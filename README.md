@@ -78,8 +78,9 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   the `Zoom` button or a click in the enlarged map overlay.
 - Clicking the map in the window opens the full-screen overlay with the map.
 - Webcam-local date/time using the configured Windows timezone.
-- Webcam list and image view.
-- Full-screen overlay (`INFO`).
+- Webcam list and image view (List, Thumbnail panel, Filmstrip and Cover flow
+  facade layouts; a single press on an entry opens the overlay).
+- Full-screen overlay (`INFO` or a press on a list entry / thumbnail).
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
 - Settings in MediaPortal Configuration (Plugins → World Places → Config) for
   the active list, webcams, JSON source, refresh and map.

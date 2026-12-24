@@ -46,6 +46,25 @@
       <type>facadeview</type>
       <id>50</id>
       <control>
+        <description>List view</description>
+        <type>listcontrol</type>
+        <id>50</id>
+        <posX>80</posX>
+        <posY>120</posY>
+        <width>400</width>
+        <height>700</height>
+        <font>font12</font>
+        <font2>font10</font2>
+        <font3>font10</font3>
+        <textcolor>ffffffff</textcolor>
+        <selectedColor>ffffffff</selectedColor>
+        <dimColor>80ffffff</dimColor>
+        <onleft>2</onleft>
+        <onright>2</onright>
+        <onup>2</onup>
+        <ondown>2</ondown>
+      </control>
+      <control>
         <description>Thumbnail panel</description>
         <type>thumbnailpanel</type>
         <id>50</id>

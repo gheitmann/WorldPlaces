@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.17 - 2026-12-24
+
+- New "List" facade layout for larger collections: the facade templates now include a `listcontrol` child (id 50) next to thumbnail panel, filmstrip and cover flow. "Ansicht..." / the view button cycles List, Thumbnail panel, Filmstrip and Cover flow; the chosen layout is remembered as before.
+- A single press or click on a list entry or facade thumb now selects the webcam and opens the full-screen overlay right away (previously a double click was needed). INFO still opens the overlay from anywhere in the window.
+- Skin templates updated for all 26 selectable skins (list view child added).
+
 ## 2.1.16 - 2026-12-24
 
 - Multiple own lists: named lists can be created, renamed and deleted in the settings (`New list`, `Rename`, `Delete`) and selected as the active list in the list selector as before. Each own list keeps its own webcams plus an optional JSON endpoint with its own API key. Existing configurations are migrated automatically: the previous own list and JSON endpoint become the first own list.

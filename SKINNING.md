@@ -40,16 +40,20 @@ the window; the plugin handles the zoom steps.
 
 ### Facade (control 50)
 
-Use a `facadeview` with `thumbnailpanel`, `filmstrip` and `coverflow` children,
-all with id 50. The plugin fills `ThumbnailImage`/`IconImageBig` with the
-downloaded webcam image, so the layouts show previews instead of text only.
+Use a `facadeview` with `listcontrol`, `thumbnailpanel`, `filmstrip` and
+`coverflow` children, all with id 50. The plugin fills
+`ThumbnailImage`/`IconImageBig` with the downloaded webcam image, so the
+layouts show previews instead of text only.
 
-The plugin switches the layout for button 4. It does **not** bind left/right to
-webcam switching: give every facade child `<onleft>2</onleft>` (and
-`<onright>2</onright>`) so the user can leave the facade and reach the buttons,
-like the original WorldPlaces skin did.
+The plugin switches the layout for button 4 / "Ansicht..." (List, Thumbnail
+panel, Filmstrip, Cover flow) and remembers the last one. A single press or
+click on an entry or thumbnail selects the webcam and opens the overlay. It
+does **not** bind left/right to webcam switching: give every facade child
+`<onleft>2</onleft>` (and `<onright>2</onright>`) so the user can leave the
+facade and reach the buttons, like the original WorldPlaces skin did.
 
-A plain `listcontrol` on id 50 still works and shows titles only.
+A plain `listcontrol` on id 50 (outside a facadeview) still works as view and
+shows titles only.
 
 ## Controls – WorldPlacesOverlay.xml (79810)
 

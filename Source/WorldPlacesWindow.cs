@@ -683,6 +683,10 @@ namespace WorldPlaces
         // Layout names are stored as text so a settings file stays readable.
         private static GUIFacadeControl.Layout ParseLayout(string name)
         {
+            if (string.Equals(name, "List", StringComparison.OrdinalIgnoreCase))
+            {
+                return GUIFacadeControl.Layout.List;
+            }
             if (string.Equals(name, "Filmstrip", StringComparison.OrdinalIgnoreCase))
             {
                 return GUIFacadeControl.Layout.Filmstrip;
@@ -696,6 +700,10 @@ namespace WorldPlaces
 
         private static string LayoutName(GUIFacadeControl.Layout layout)
         {
+            if (layout == GUIFacadeControl.Layout.List)
+            {
+                return "List";
+            }
             if (layout == GUIFacadeControl.Layout.Filmstrip)
             {
                 return "Filmstrip";
@@ -741,17 +749,21 @@ namespace WorldPlaces
             }
             try
             {
-                if (facade.CurrentLayout == GUIFacadeControl.Layout.SmallIcons)
+                List<GUIFacadeControl.Layout> order = new List<GUIFacadeControl.Layout>();
+                order.Add(GUIFacadeControl.Layout.List);
+                order.Add(GUIFacadeControl.Layout.SmallIcons);
+                order.Add(GUIFacadeControl.Layout.Filmstrip);
+                order.Add(GUIFacadeControl.Layout.CoverFlow);
+                int current = order.IndexOf(facade.CurrentLayout);
+                for (int step = 1; step <= order.Count; step++)
                 {
-                    facade.CurrentLayout = GUIFacadeControl.Layout.Filmstrip;
-                }
-                else if (facade.CurrentLayout == GUIFacadeControl.Layout.Filmstrip)
-                {
-                    facade.CurrentLayout = GUIFacadeControl.Layout.CoverFlow;
-                }
-                else
-                {
-                    facade.CurrentLayout = GUIFacadeControl.Layout.SmallIcons;
+                    GUIFacadeControl.Layout candidate = order[(current + step + order.Count) % order.Count];
+                    if (!HasLayout(facade, candidate))
+                    {
+                        continue;
+                    }
+                    facade.CurrentLayout = candidate;
+                    break;
                 }
                 facade.SelectedListItemIndex = selectedIndex;
                 Log.Info("WorldPlaces: facade layout " + facade.CurrentLayout);
@@ -760,6 +772,19 @@ namespace WorldPlaces
             catch (Exception ex)
             {
                 Log.Info("WorldPlaces: could not change facade layout: " + ex.GetType().Name);
+            }
+        }
+
+        private static bool HasLayout(GUIFacadeControl facade, GUIFacadeControl.Layout layout)
+        {
+            try
+            {
+                return !facade.IsNullLayout(layout);
+            }
+            catch
+            {
+                // Older MediaPortal builds may not expose IsNullLayout; offer the layout anyway.
+                return true;
             }
         }
 
@@ -1105,8 +1130,8 @@ namespace WorldPlaces
             Set("ViewMode", settings.ViewMode);
         }
 
-        // A double click on a facade tile opens the full screen overlay, so INFO
-        // (F3) is no longer needed.
+        // A click on a list entry or facade thumb selects the webcam and opens
+        // the full-screen overlay right away (single press, no double click).
         private void HandleFacadeClick()
         {
             GUIFacadeControl facade = Facade;
@@ -1115,17 +1140,12 @@ namespace WorldPlaces
                 return;
             }
             int index = facade.SelectedListItemIndex;
-            DateTime now = DateTime.Now;
-            if (index == lastFacadeIndex && (now - lastFacadeClick).TotalMilliseconds < 700)
+            if (webcams == null || index < 0 || index >= webcams.Count)
             {
-                lastFacadeClick = DateTime.MinValue;
-                lastFacadeIndex = -1;
-                OpenOverlay();
                 return;
             }
-            lastFacadeIndex = index;
-            lastFacadeClick = now;
             DisplayWebcam(index);
+            OpenOverlay();
         }
 
         private void OpenOverlay()
@@ -1270,6 +1290,7 @@ namespace WorldPlaces
 
             List<string> names = new List<string>();
             List<GUIFacadeControl.Layout> layouts = new List<GUIFacadeControl.Layout>();
+            AddLayout(facade, names, layouts, "List", GUIFacadeControl.Layout.List);
             AddLayout(facade, names, layouts, "Thumbnail panel", GUIFacadeControl.Layout.SmallIcons);
             AddLayout(facade, names, layouts, "Filmstrip", GUIFacadeControl.Layout.Filmstrip);
             AddLayout(facade, names, layouts, "Cover flow", GUIFacadeControl.Layout.CoverFlow);
