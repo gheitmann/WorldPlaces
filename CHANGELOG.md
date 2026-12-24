@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.20 - 2026-12-24
+
+- Skin templates: the status label used id `5`, the same id as the `Zoom` button (control 5), so keyboard focus navigation to the zoom button (for example right arrow from `Refresh`) hit the label instead and did not move. The status label is now id `8` in all 26 `WorldPlaces.xml` templates.
+
 ## 2.1.19 - 2026-12-24
 
 - Clicking the map (control 51) in the overlay window now really switches to the enlarged map; a click in map view zooms one level further. MediaPortal deinitialises the main window when the overlay window (79810) is activated, which cleared the reference to it and dropped running map downloads, so the overlay had nothing to act on. The window state (selected webcam, settings, map downloads) now stays alive while the overlay is shown.
