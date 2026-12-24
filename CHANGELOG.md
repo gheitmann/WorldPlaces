@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.15 - 2026-12-24
+
+- The "Timezone ID" field in the settings is a drop-down with all Windows time zones installed on the machine (plus an empty entry). The ID can still be typed or pasted; existing values from older configurations are kept as they are.
+
 ## 2.1.14 - 2026-12-24
 
 - Webcam images and map tiles are downloaded in parallel (up to eight requests at once) and the facade is refreshed once per batch instead of once per arriving picture, so the facades no longer flicker while the images load. The visible webcam still updates as soon as its own picture is there.

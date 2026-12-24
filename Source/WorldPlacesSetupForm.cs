@@ -36,7 +36,7 @@ namespace WorldPlaces
         private readonly TextBox countryBox;
         private readonly NumericUpDown latitudeBox;
         private readonly NumericUpDown longitudeBox;
-        private readonly TextBox timezoneBox;
+        private readonly ComboBox timezoneBox;
         private readonly TextBox imageBox;
         private readonly TextBox sourceBox;
         private readonly NumericUpDown ratingBox;
@@ -202,8 +202,13 @@ namespace WorldPlaces
             tzLabel.SetBounds(316, 60, 80, 22);
             editorGroup.Controls.Add(tzLabel);
 
-            timezoneBox = new TextBox();
+            timezoneBox = new ComboBox();
+            timezoneBox.DropDownStyle = ComboBoxStyle.DropDown;
             timezoneBox.SetBounds(400, 57, 130, 24);
+            timezoneBox.DropDownWidth = 300;
+            timezoneBox.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            timezoneBox.AutoCompleteSource = AutoCompleteSource.ListItems;
+            PopulateTimezoneChoices();
             editorGroup.Controls.Add(timezoneBox);
 
             Label latLabel = new Label();
@@ -345,6 +350,28 @@ namespace WorldPlaces
         private List<WebcamInfo> ActiveWebcams
         {
             get { return activeCatalog != null ? activeCatalog.Webcams : settings.Webcams; }
+        }
+
+        private void PopulateTimezoneChoices()
+        {
+            List<string> ids = new List<string>();
+            try
+            {
+                foreach (TimeZoneInfo zone in TimeZoneInfo.GetSystemTimeZones())
+                {
+                    ids.Add(zone.Id);
+                }
+            }
+            catch
+            {
+            }
+            ids.Sort(StringComparer.OrdinalIgnoreCase);
+            timezoneBox.Items.Clear();
+            timezoneBox.Items.Add(string.Empty);
+            foreach (string id in ids)
+            {
+                timezoneBox.Items.Add(id);
+            }
         }
 
         private void LoadChoices()
