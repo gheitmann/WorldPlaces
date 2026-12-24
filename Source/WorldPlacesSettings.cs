@@ -25,6 +25,10 @@ namespace WorldPlaces
         [ScriptIgnore]
         internal string MapImage { get; set; }
 
+        // Zoom level of the map currently in MapImage; 0 when no map is shown.
+        [ScriptIgnore]
+        internal int MapZoom { get; set; }
+
         public WebcamInfo()
         {
             Title = string.Empty;
@@ -36,6 +40,7 @@ namespace WorldPlaces
             Updated = string.Empty;
             CurrentImage = string.Empty;
             MapImage = string.Empty;
+            MapZoom = 0;
         }
 
         internal WebcamInfo Clone()
@@ -69,39 +74,89 @@ namespace WorldPlaces
         }
     }
 
-    internal sealed class WorldPlacesSettings
+    /// <summary>
+    /// One user-defined webcam list. A list has a name and its own entries and
+    /// may additionally merge entries from a JSON endpoint.
+    /// </summary>
+    internal sealed class WebcamList
     {
-        private const string Section = "WorldPlaces";
-
+        public string Id { get; set; }
+        public string Name { get; set; }
         public List<WebcamInfo> Webcams { get; set; }
         public string JsonEndpoint { get; set; }
         public string ApiKey { get; set; }
-        public int RefreshSeconds { get; set; }
-        public bool ShowMap { get; set; }
-        public string ViewMode { get; set; }
 
-        // Active list: "catalog" (built-in read-only catalog named by Catalog),
-        // "own" (the manual entries) or "endpoint" (manual entries plus the JSON
-        // endpoint). An empty value is derived in Normalize() so upgrades keep
-        // working without a settings migration.
-        public string ListSource { get; set; }
-        public string Catalog { get; set; }
-
-        // Remembered facade layout, so the view a user picked is restored the
-        // next time the window opens.
-        public string FacadeLayout { get; set; }
-
-        internal WorldPlacesSettings()
+        public WebcamList()
         {
+            Id = string.Empty;
+            Name = string.Empty;
             Webcams = new List<WebcamInfo>();
             JsonEndpoint = string.Empty;
             ApiKey = string.Empty;
+        }
+
+        internal void Normalize()
+        {
+            if (Webcams == null)
+            {
+                Webcams = new List<WebcamInfo>();
+            }
+            Webcams.RemoveAll(delegate(WebcamInfo webcam) { return webcam == null; });
+            foreach (WebcamInfo webcam in Webcams)
+            {
+                webcam.Normalize();
+            }
+            if (Name == null)
+            {
+                Name = string.Empty;
+            }
+            if (JsonEndpoint == null)
+            {
+                JsonEndpoint = string.Empty;
+            }
+            if (ApiKey == null)
+            {
+                ApiKey = string.Empty;
+            }
+        }
+
+        internal string DisplayName(bool german)
+        {
+            if (!string.IsNullOrEmpty(Name))
+            {
+                return Name;
+            }
+            return german ? "Eigene Liste" : "Own list";
+        }
+    }
+
+    internal sealed class WorldPlacesSettings
+    {
+        private const string Section = "WorldPlaces";
+        internal const int MinMapZoom = 10;
+        internal const int MaxMapZoom = 16;
+
+        public List<WebcamList> OwnLists { get; set; }
+        public string OwnListId { get; set; }
+        public string ListSource { get; set; }
+        public string Catalog { get; set; }
+        public int RefreshSeconds { get; set; }
+        public bool ShowMap { get; set; }
+        public string ViewMode { get; set; }
+        public string FacadeLayout { get; set; }
+        public int MapZoom { get; set; }
+
+        internal WorldPlacesSettings()
+        {
+            OwnLists = new List<WebcamList>();
+            OwnListId = string.Empty;
+            ListSource = string.Empty;
+            Catalog = string.Empty;
             RefreshSeconds = 300;
             ShowMap = true;
             ViewMode = "Images";
-            ListSource = string.Empty;
-            Catalog = string.Empty;
             FacadeLayout = "SmallIcons";
+            MapZoom = MinMapZoom;
         }
 
         internal bool IsCatalogSource
@@ -109,9 +164,47 @@ namespace WorldPlaces
             get { return string.Equals(ListSource, "catalog", StringComparison.OrdinalIgnoreCase); }
         }
 
-        internal bool IsEndpointSource
+        internal bool IsOwnSource
         {
-            get { return string.Equals(ListSource, "endpoint", StringComparison.OrdinalIgnoreCase); }
+            get { return string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase); }
+        }
+
+        internal WebcamList FindOwnList(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                return null;
+            }
+            foreach (WebcamList list in OwnLists)
+            {
+                if (string.Equals(list.Id, id, StringComparison.OrdinalIgnoreCase))
+                {
+                    return list;
+                }
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// The own list that is active in the window (and the target for
+        /// "Copy to own"): the selected list or the first remaining one.
+        /// </summary>
+        internal WebcamList ActiveOwnList
+        {
+            get
+            {
+                WebcamList list = FindOwnList(OwnListId);
+                if (list == null && OwnLists.Count > 0)
+                {
+                    list = OwnLists[0];
+                }
+                return list;
+            }
+        }
+
+        internal static string NewListId()
+        {
+            return Guid.NewGuid().ToString("N").Substring(0, 8);
         }
 
         internal string ActiveListName(bool german)
@@ -125,9 +218,10 @@ namespace WorldPlaces
                 }
                 return Catalog;
             }
-            if (IsEndpointSource)
+            WebcamList list = ActiveOwnList;
+            if (list != null)
             {
-                return german ? "JSON-Endpunkt" : "JSON endpoint";
+                return list.DisplayName(german);
             }
             return german ? "Eigene Liste" : "Own list";
         }
@@ -135,45 +229,134 @@ namespace WorldPlaces
         internal static WorldPlacesSettings Load()
         {
             WorldPlacesSettings settings = new WorldPlacesSettings();
+            List<WebcamInfo> legacyWebcams = null;
+            string legacyEndpoint = string.Empty;
+            string legacyApiKey = string.Empty;
             try
             {
                 using (Settings reader = new MPSettings())
                 {
-                    string json = reader.GetValueAsString(Section, "webcams", string.Empty);
-                    if (!string.IsNullOrEmpty(json))
+                    string ownListsJson = reader.GetValueAsString(Section, "ownLists", string.Empty);
+                    if (!string.IsNullOrEmpty(ownListsJson))
                     {
-                        List<WebcamInfo> webcams = new JavaScriptSerializer().Deserialize<List<WebcamInfo>>(json);
-                        if (webcams != null)
+                        try
                         {
-                            settings.Webcams = webcams;
+                            List<WebcamList> lists = new JavaScriptSerializer().Deserialize<List<WebcamList>>(ownListsJson);
+                            if (lists != null)
+                            {
+                                settings.OwnLists = lists;
+                            }
+                        }
+                        catch
+                        {
                         }
                     }
-                    settings.JsonEndpoint = reader.GetValueAsString(Section, "jsonEndpoint", settings.JsonEndpoint);
-                    settings.ApiKey = reader.GetValueAsString(Section, "apiKey", settings.ApiKey);
+                    settings.OwnListId = reader.GetValueAsString(Section, "ownListId", string.Empty);
+                    settings.ListSource = reader.GetValueAsString(Section, "listSource", string.Empty);
+                    settings.Catalog = reader.GetValueAsString(Section, "catalog", string.Empty);
                     settings.RefreshSeconds = reader.GetValueAsInt(Section, "refreshSeconds", settings.RefreshSeconds);
                     settings.ShowMap = reader.GetValueAsBool(Section, "showMap", settings.ShowMap);
                     settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
-                    settings.ListSource = reader.GetValueAsString(Section, "listSource", settings.ListSource);
-                    settings.Catalog = reader.GetValueAsString(Section, "catalog", settings.Catalog);
                     settings.FacadeLayout = reader.GetValueAsString(Section, "facadeLayout", settings.FacadeLayout);
+                    settings.MapZoom = reader.GetValueAsInt(Section, "mapZoom", settings.MapZoom);
+
+                    // Settings written up to 2.1.15: one unnamed own list ("webcams")
+                    // and a global JSON endpoint that was selected as its own source.
+                    string legacyJson = reader.GetValueAsString(Section, "webcams", string.Empty);
+                    if (!string.IsNullOrEmpty(legacyJson))
+                    {
+                        try
+                        {
+                            List<WebcamInfo> webcams = new JavaScriptSerializer().Deserialize<List<WebcamInfo>>(legacyJson);
+                            if (webcams != null)
+                            {
+                                legacyWebcams = webcams;
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
+                    legacyEndpoint = reader.GetValueAsString(Section, "jsonEndpoint", string.Empty);
+                    legacyApiKey = reader.GetValueAsString(Section, "apiKey", string.Empty);
                 }
             }
             catch
             {
             }
+            settings.MigrateLegacy(legacyWebcams, legacyEndpoint, legacyApiKey);
             settings.Normalize();
             return settings;
         }
 
+        /// <summary>
+        /// Moves the single own list and the global JSON endpoint of older
+        /// versions into the named list model, so upgrades keep working without
+        /// touching MediaPortal.xml by hand.
+        /// </summary>
+        internal void MigrateLegacy(List<WebcamInfo> legacyWebcams, string legacyEndpoint, string legacyApiKey)
+        {
+            if (OwnLists == null)
+            {
+                OwnLists = new List<WebcamList>();
+            }
+            if (OwnLists.Count > 0)
+            {
+                return;
+            }
+            bool legacySelected = string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(ListSource, "endpoint", StringComparison.OrdinalIgnoreCase);
+            bool hasEntries = legacyWebcams != null && legacyWebcams.Count > 0;
+            if (!legacySelected && !hasEntries && string.IsNullOrEmpty(legacyEndpoint))
+            {
+                return;
+            }
+            WebcamList list = new WebcamList();
+            list.Id = "own";
+            list.Name = string.Empty;
+            if (legacyWebcams != null)
+            {
+                list.Webcams.AddRange(legacyWebcams);
+            }
+            list.JsonEndpoint = legacyEndpoint ?? string.Empty;
+            list.ApiKey = legacyApiKey ?? string.Empty;
+            OwnLists.Add(list);
+            if (legacySelected)
+            {
+                ListSource = "own";
+                OwnListId = list.Id;
+            }
+        }
+
         internal void Normalize()
         {
-            if (Webcams == null)
+            if (OwnLists == null)
             {
-                Webcams = new List<WebcamInfo>();
+                OwnLists = new List<WebcamList>();
             }
-            foreach (WebcamInfo webcam in Webcams)
+            OwnLists.RemoveAll(delegate(WebcamList list) { return list == null; });
+            foreach (WebcamList list in OwnLists)
             {
-                webcam.Normalize();
+                list.Normalize();
+            }
+            // Every install keeps at least one own list so the settings window
+            // always has a list to add entries to.
+            if (OwnLists.Count == 0)
+            {
+                WebcamList empty = new WebcamList();
+                empty.Id = "own";
+                OwnLists.Add(empty);
+            }
+            foreach (WebcamList list in OwnLists)
+            {
+                if (string.IsNullOrEmpty(list.Id))
+                {
+                    list.Id = NewListId();
+                }
+            }
+            if (FindOwnList(OwnListId) == null)
+            {
+                OwnListId = ActiveOwnList != null ? ActiveOwnList.Id : string.Empty;
             }
             if (RefreshSeconds < 0 || RefreshSeconds > 86400)
             {
@@ -187,31 +370,14 @@ namespace WorldPlaces
             {
                 FacadeLayout = "SmallIcons";
             }
+            if (MapZoom < MinMapZoom || MapZoom > MaxMapZoom)
+            {
+                MapZoom = MinMapZoom;
+            }
             bool catalog = string.Equals(ListSource, "catalog", StringComparison.OrdinalIgnoreCase);
             bool own = string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase);
-            bool endpoint = string.Equals(ListSource, "endpoint", StringComparison.OrdinalIgnoreCase);
-            if (!catalog && !own && !endpoint)
+            if (catalog)
             {
-                // No explicit selection stored yet (fresh install or upgrade from
-                // a version without the list selection): keep the previous
-                // behaviour, which used the manual entries and the JSON endpoint
-                // whenever one was set.
-                if (!string.IsNullOrEmpty(JsonEndpoint))
-                {
-                    ListSource = "endpoint";
-                }
-                else if (Webcams.Count > 0)
-                {
-                    ListSource = "own";
-                }
-                else
-                {
-                    ListSource = "catalog";
-                }
-            }
-            if (ListSource == "catalog" || catalog)
-            {
-                ListSource = "catalog";
                 if (WorldPlacesCatalogStore.Find(Catalog) == null)
                 {
                     List<WebcamCatalog> catalogs = WorldPlacesCatalogStore.LoadAll();
@@ -221,7 +387,35 @@ namespace WorldPlaces
                     }
                     else
                     {
-                        // No catalog installed: fall back to the manual list.
+                        // No catalog installed: fall back to the own list.
+                        ListSource = "own";
+                        Catalog = string.Empty;
+                    }
+                }
+            }
+            else if (!own)
+            {
+                // No explicit selection stored (fresh install or upgrade from a
+                // version without the list selection): keep the previous
+                // behaviour - use the own list when it has content or a JSON
+                // endpoint, otherwise the first built-in catalog.
+                WebcamList active = ActiveOwnList;
+                bool hasContent = active != null && (active.Webcams.Count > 0 || !string.IsNullOrEmpty(active.JsonEndpoint));
+                if (hasContent)
+                {
+                    ListSource = "own";
+                    Catalog = string.Empty;
+                }
+                else
+                {
+                    List<WebcamCatalog> catalogs = WorldPlacesCatalogStore.LoadAll();
+                    if (catalogs.Count > 0)
+                    {
+                        ListSource = "catalog";
+                        Catalog = catalogs[0].Id;
+                    }
+                    else
+                    {
                         ListSource = "own";
                         Catalog = string.Empty;
                     }
@@ -236,18 +430,18 @@ namespace WorldPlaces
         internal void Save()
         {
             Normalize();
-            string json = new JavaScriptSerializer().Serialize(Webcams);
+            string json = new JavaScriptSerializer().Serialize(OwnLists);
             using (Settings writer = new MPSettings())
             {
-                writer.SetValue(Section, "webcams", json);
-                writer.SetValue(Section, "jsonEndpoint", JsonEndpoint);
-                writer.SetValue(Section, "apiKey", ApiKey);
+                writer.SetValue(Section, "ownLists", json);
+                writer.SetValue(Section, "ownListId", OwnListId);
+                writer.SetValue(Section, "listSource", ListSource);
+                writer.SetValue(Section, "catalog", Catalog);
                 writer.SetValue(Section, "refreshSeconds", RefreshSeconds);
                 writer.SetValueAsBool(Section, "showMap", ShowMap);
                 writer.SetValue(Section, "viewMode", ViewMode);
-                writer.SetValue(Section, "listSource", ListSource);
-                writer.SetValue(Section, "catalog", Catalog);
                 writer.SetValue(Section, "facadeLayout", FacadeLayout);
+                writer.SetValue(Section, "mapZoom", MapZoom);
             }
         }
     }

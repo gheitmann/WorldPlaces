@@ -37,8 +37,8 @@
       <width>1760</width>
       <height>860</height>
       <keepaspectratio>yes</keepaspectratio>
-      <texture>#WorldPlaces.LocationItemCurrentImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )</visible>
+      <texture>#WorldPlaces.OverlayImage</texture>
+      <visible>!string.equals(#WorldPlaces.OverlayImage, )</visible>
     </control>
     <control>
       <description>location</description>
@@ -65,7 +65,7 @@
       <font>font10</font>
       <textcolor>80ffffff</textcolor>
       <align>left</align>
-      <label>BACK: zurück</label>
+      <label>#WorldPlaces.OverlayFooter</label>
     </control>
   </controls>
 </window>

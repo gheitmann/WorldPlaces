@@ -167,11 +167,11 @@
     <control>
       <description>map image</description>
       <type>image</type>
-      <id>0</id>
+      <id>51</id>
       <posX>1540</posX>
       <posY>120</posY>
       <width>300</width>
-      <height>220</height>
+      <height>300</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#WorldPlaces.LocationItemMapImage</texture>
       <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )</visible>
@@ -249,6 +249,7 @@
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
       <onright>3</onright>
+      <onleft>5</onleft>
     </control>
     <control>
       <description>map button</description>
@@ -298,8 +299,25 @@
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <onright>2</onright>
+      <onright>5</onright>
       <onleft>4</onleft>
+    </control>
+    <control>
+      <description>zoom button</description>
+      <type>button</type>
+      <id>5</id>
+      <posX>1000</posX>
+      <posY>850</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>#WorldPlaces.TranslationZoom</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>2</onright>
+      <onleft>9</onleft>
     </control>
 
     <control>

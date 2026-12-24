@@ -26,11 +26,17 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 2 | `button` | webcam selection menu |
 | 3 | `button` | toggle OpenStreetMap |
 | 4 | `button` | cycle the facade layout (thumbnail panel, filmstrip, cover flow) |
+| 5 | `button` | zoom the map one level further (levels 10 to 16, then back to 10) |
 | 9 | `button` | refresh |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
+| 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
-| 0 | `image` | map image (`#WorldPlaces.LocationItemMapImage`) |
 | 0 | `label` | any label bound to `#WorldPlaces.*` properties |
+
+Control 51 must keep the id `51` and the texture
+`#WorldPlaces.LocationItemMapImage`; the plugin hit-tests clicks against that
+control and opens the full-screen map overview. Control 5 can be any button on
+the window; the plugin handles the zoom steps.
 
 ### Facade (control 50)
 
@@ -50,8 +56,13 @@ A plain `listcontrol` on id 50 still works and shows titles only.
 | ID | Type | Purpose |
 | --- | --- | --- |
 | 10 | `fadelabel` | webcam title |
-| 11 | `image` | webcam image |
+| 11 | `image` | webcam image or enlarged map (`#WorldPlaces.OverlayImage`) |
 | 0 | `label` | place/country/date/time |
+
+The overlay shows `#WorldPlaces.OverlayImage`. Normally that is the webcam
+image; after a click on the map in the main window it is the enlarged map
+(`#WorldPlaces.OverlayMode` = `map`). OK or a click on the map advances one
+zoom level; `#WorldPlaces.OverlayFooter` holds the translated footer line.
 
 ## Properties
 
@@ -88,6 +99,13 @@ A plain `listcontrol` on id 50 still works and shows titles only.
 #WorldPlaces.MapOff
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
+#WorldPlaces.MapZoom
+#WorldPlaces.MapZoomStep
+#WorldPlaces.TranslationZoom
+#WorldPlaces.OverlayImage
+#WorldPlaces.OverlayMode
+#WorldPlaces.OverlayZoom
+#WorldPlaces.OverlayFooter
 ```
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags whether

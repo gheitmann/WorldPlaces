@@ -33,12 +33,14 @@ uses three open, user-controlled sources:
    }
    ```
 
-2. **Own list** – add a title, place, country, coordinates, timezone and
+2. **Own lists** – add a title, place, country, coordinates, timezone and
    an image URL (local file or HTTP). The plugin downloads and caches the image.
-   "Copy to own" and "Copy all to own list" in the settings copy catalog
-   entries into the own list so they can be edited or removed individually.
-3. **Generic JSON endpoint** – optionally point the plugin at a JSON array
-   (or an object with a `webcams` array) using this schema:
+   Own lists are named: `New list`, `Rename` and `Delete` in the settings manage
+   them, and the list selector chooses the active one. "Copy to own" and
+   "Copy all to own list" in the settings copy catalog entries into the active
+   own list so they can be edited or removed individually.
+3. **Generic JSON endpoint** – any own list can optionally merge entries from a
+   JSON array (or an object with a `webcams` array) using this schema:
 
 ```json
 [
@@ -63,12 +65,18 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 ## Features
 
 - Built-in read-only webcam catalogs (selectable in the settings; copy entries
-  into the own list for editing).
+  into an own list for editing).
+- Named own lists: create, rename, delete and select them in the settings;
+  each list has its own webcam entries and an optional JSON endpoint with its
+  own API key.
 - Manual webcam list with title, place, country, coordinates, timezone, image
   URL, source URL, rating and views.
 - Generic JSON source with optional API key.
 - Webcam image download and cache.
-- OpenStreetMap map tile for webcams with coordinates.
+- OpenStreetMap map as a 3x3 tile grid (768x768 pixels) centered on the webcam
+  with a marker pin on the position; seven zoom levels (10 to 16), cycled with
+  the `Zoom` button or a click in the enlarged map overlay.
+- Clicking the map in the window opens the full-screen overlay with the map.
 - Webcam-local date/time using the configured Windows timezone.
 - Webcam list and image view.
 - Full-screen overlay (`INFO`).
@@ -107,8 +115,11 @@ installation.
 - `LEFT` / `RIGHT`: previous / next webcam
 - `INFO`: full-screen overlay
 - `REC`: refresh
-- `OK` / `SELECT`: activate the focused action button
+- `OK` / `SELECT`: activate the focused action button; in the map overlay it
+  advances one zoom level
 - `BACK`: leave the window or overlay
+- Click on the map in the window: open the enlarged map overlay
+- Click / OK in the map overlay: one zoom level further
 
 ## Properties
 
@@ -145,6 +156,13 @@ installation.
 #WorldPlaces.MapOff
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
+#WorldPlaces.MapZoom
+#WorldPlaces.MapZoomStep
+#WorldPlaces.TranslationZoom
+#WorldPlaces.OverlayImage
+#WorldPlaces.OverlayMode
+#WorldPlaces.OverlayZoom
+#WorldPlaces.OverlayFooter
 ```
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags for the
@@ -152,6 +170,14 @@ map state, `#WorldPlaces.TranslationMap` is the translated label ("Karte" /
 "Map"). The same values are published as `#WorldPlacesMapOn`,
 `#WorldPlacesMapOff` and `#WorldPlacesTranslationMap` for skins that omit the
 dot in the property name.
+`#WorldPlaces.MapZoom` is the active zoom level (10 to 16),
+`#WorldPlaces.MapZoomStep` the step out of all levels ("3 / 7") and
+`#WorldPlaces.TranslationZoom` the label "Zoom".
+The overlay window shows `#WorldPlaces.OverlayImage` (the webcam image, or the
+enlarged map after a click on the map); `#WorldPlaces.OverlayMode` is `webcam`
+or `map`, `#WorldPlaces.OverlayZoom` the zoom text and
+`#WorldPlaces.OverlayFooter` the footer line of the overlay.
+Map data © OpenStreetMap contributors.
 
 ## Build
 

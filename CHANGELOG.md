@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.16 - 2026-12-24
+
+- Multiple own lists: named lists can be created, renamed and deleted in the settings (`New list`, `Rename`, `Delete`) and selected as the active list in the list selector as before. Each own list keeps its own webcams plus an optional JSON endpoint with its own API key. Existing configurations are migrated automatically: the previous own list and JSON endpoint become the first own list.
+- Map: the map image is a 3x3 OpenStreetMap tile grid (768x768 pixels) centered on the webcam, with a marker pin on the exact position. The new `Zoom` button (control 5) advances one zoom level per press (levels 10 to 16, then back to 10); maps are cached per coordinate and zoom level.
+- Clicking the map in the window opens the full-screen overlay with the enlarged map. In that map view, OK or a click advances one zoom level; BACK returns.
+- New properties: `#WorldPlaces.MapZoom`, `#WorldPlaces.MapZoomStep`, `#WorldPlaces.TranslationZoom`, `#WorldPlaces.OverlayImage`, `#WorldPlaces.OverlayMode`, `#WorldPlaces.OverlayZoom` and `#WorldPlaces.OverlayFooter`.
+- Skin templates: the map image is control 51 (so the click can be detected), the new `Zoom` button is control 5, and the overlay shows `#WorldPlaces.OverlayImage` and `#WorldPlaces.OverlayFooter` (webcam image and map view share the window).
+- Map tiles are downloaded from `tile.openstreetmap.de`; one of the DNS addresses of that host did not answer through .NET, so the client resolves the host once, uses a working address with the Host header and enables TLS 1.2 explicitly.
+
 ## 2.1.15 - 2026-12-24
 
 - The "Timezone ID" field in the settings is a drop-down with all Windows time zones installed on the machine (plus an empty entry). The ID can still be typed or pasted; existing values from older configurations are kept as they are.
