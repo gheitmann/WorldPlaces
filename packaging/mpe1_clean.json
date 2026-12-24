@@ -1,0 +1,22 @@
+{
+  "name": "WorldPlaces",
+  "id": "a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d",
+  "version": [
+    2,
+    1,
+    10,
+    0
+  ],
+  "author": "gheitmann",
+  "homepage": "https://github.com/gheitmann/WorldPlaces",
+  "forum_page": "https://github.com/gheitmann/WorldPlaces",
+  "description": "WorldPlaces plugin for MediaPortal 1.39; skin layouts owned by skins.",
+  "release_date": "2026-12-24T00:00:00",
+  "files": [
+    {
+      "local": "packaging/payload/{c9249ea0-df19-5f4f-a6c1-787795eb6e29}-WorldPlaces.dll",
+      "dest": "%Plugins%\\Windows\\WorldPlaces.dll",
+      "update": "AlwaysOverwrite"
+    }
+  ]
+}
