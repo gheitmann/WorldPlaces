@@ -1,6 +1,9 @@
 # WorldPlaces for MediaPortal 1.39
 
-Per-skin layouts for all 26 selectable MediaPortal 1.39 skins are included.
+Per-skin layout templates for all 26 selectable MediaPortal 1.39 skins are
+included in `Skins\` (repository and ZIP). The MPE1 installs only the plugin
+and its built-in catalog; skin files stay in the skin folders, so no layout is
+copied into skins the user did not touch.
 
 A clean-room AnyCPU webcam viewer for MediaPortal 1. It displays webcam images,
 location data and OpenStreetMap map tiles, and keeps the original
@@ -92,7 +95,8 @@ installation.
    `<MediaPortal>\plugins\windows\WorldPlaces.dll` and the `Data` folder to
    `<MediaPortal>\plugins\windows\Data\`.
 3. Copy the matching `Skins\<skin>\WorldPlaces.xml` and
-   `WorldPlacesOverlay.xml` to `<MediaPortal>\skin\<skin>\`.
+   `WorldPlacesOverlay.xml` (or your skin's own `WorldPlaces.xml` and
+   `WorldPlacesOverlay.xml`) to `<MediaPortal>\skin\<skin>\`.
 4. Enable **World Places** in the MediaPortal plugins list and open it from the
    home or plugins menu.
 5. Open **MediaPortal Configuration → Plugins → World Places → Config** and
@@ -130,15 +134,24 @@ installation.
 #WorldPlaces.TranslationLongitude
 #WorldPlaces.TranslationRating
 #WorldPlaces.TranslationViews
+#WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName
 #WorldPlaces.ListCount
 #WorldPlaces.Status
 #WorldPlaces.ViewMode
 #WorldPlaces.ShowMap
+#WorldPlaces.MapOn
+#WorldPlaces.MapOff
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
 ```
+
+`#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags for the
+map state, `#WorldPlaces.TranslationMap` is the translated label ("Karte" /
+"Map"). The same values are published as `#WorldPlacesMapOn`,
+`#WorldPlacesMapOff` and `#WorldPlacesTranslationMap` for skins that omit the
+dot in the property name.
 
 ## Build
 

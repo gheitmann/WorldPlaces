@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.14 - 2026-12-24
+
+- Webcam images and map tiles are downloaded in parallel (up to eight requests at once) and the facade is refreshed once per batch instead of once per arriving picture, so the facades no longer flicker while the images load. The visible webcam still updates as soon as its own picture is there.
+- Choosing a location from the "Ort..." menu opens the full-screen overlay of that webcam right away.
+- Map state properties for skins: `#WorldPlaces.MapOn` and `#WorldPlaces.MapOff` (`true`/`false`) and `#WorldPlaces.TranslationMap` ("Karte"/"Map"), also published without the dot as `#WorldPlacesMapOn`, `#WorldPlacesMapOff` and `#WorldPlacesTranslationMap`.
+- The MPE1 installs only the plugin and its built-in catalog. Skin layouts are no longer copied into skin folders; skins ship their own `WorldPlaces.xml` and `WorldPlacesOverlay.xml` (templates for all 26 selectable skins remain in the repository and ZIP).
+
 ## 2.1.13 - 2026-12-24
 
 - Settings are opened only in MediaPortal Configuration (Plugins → World Places → Config) again. MENU/F9 inside the running MediaPortal no longer opens the settings dialog; the window is driven by remote control only and the footer no longer mentions MENU. The always-on-top guard also applies when the dialog is opened from MediaPortal Configuration while MediaPortal runs.

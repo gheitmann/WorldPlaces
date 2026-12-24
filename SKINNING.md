@@ -10,12 +10,13 @@ has to place a listcontrol, labels, images and the action buttons.
 
 ## Installation strategy
 
-The MPE1 installs polished files for Backdrop, Titan and Apollo, per-skin
-layouts for all 26 selectable MediaPortal 1.39 skins (scaled from the generic
-layout to the skin reference resolution), and a generic fallback via
-`GenericSkinFile` into every other installed skin. Stock files on DefaultWideHD,
-LCARS, PureVisionHD 1080 and PureVisionHD 1080 XMAS 2026 are protected with
-`NeverOverwrite`; aMPed imports `aMPed.settings.xml`.
+The MPE1 installs the plugin DLL (`Plugins\Windows\WorldPlaces.dll`) and the
+built-in catalog (`Plugins\Windows\Data\webcams-europe-capitals.json`) only.
+It does not write any file into a skin folder: every skin ships or owns its
+`WorldPlaces.xml` and `WorldPlacesOverlay.xml` (the first menu entry, control
+2 "Ort...", opens the overlay of the chosen webcam right away). Templates for
+all 26 selectable MediaPortal 1.39 skins are in `Skins\` in the repository and
+the ZIP; aMPed templates import `aMPed.settings.xml`.
 
 
 ## Controls – WorldPlaces.xml (7981)
@@ -76,15 +77,25 @@ A plain `listcontrol` on id 50 still works and shows titles only.
 #WorldPlaces.TranslationLongitude
 #WorldPlaces.TranslationRating
 #WorldPlaces.TranslationViews
+#WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName
 #WorldPlaces.ListCount
 #WorldPlaces.Status
 #WorldPlaces.ViewMode
 #WorldPlaces.ShowMap
+#WorldPlaces.MapOn
+#WorldPlaces.MapOff
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
 ```
+
+`#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags whether
+the map is switched on or off, so a skin can show the matching icon or label:
+`<visible>#WorldPlaces.MapOn</visible>` / `<visible>#WorldPlaces.MapOff</visible>`.
+`#WorldPlaces.TranslationMap` holds the translated word for the map ("Karte" /
+"Map"). Both spellings exist: with dot (`#WorldPlaces.MapOn`) and without
+(`#WorldPlacesMapOn`, `#WorldPlacesMapOff`, `#WorldPlacesTranslationMap`).
 
 `#WorldPlaces.LocationItemCurrentImage` and
 `#WorldPlaces.LocationItemMapImage` are local cached file paths. The plugin
