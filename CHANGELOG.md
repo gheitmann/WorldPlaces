@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.19 - 2026-12-24
+
+- Clicking the map (control 51) in the overlay window now really switches to the enlarged map; a click in map view zooms one level further. MediaPortal deinitialises the main window when the overlay window (79810) is activated, which cleared the reference to it and dropped running map downloads, so the overlay had nothing to act on. The window state (selected webcam, settings, map downloads) now stays alive while the overlay is shown.
+- A zoom step keeps the previous map image on screen until the new tiles are composed instead of blanking the map and the overlay image in the meantime.
+
 ## 2.1.18 - 2026-12-24
 
 - Clicking the map image (control 51) in the WorldPlaces window now opens the map overlay for real. `GUIImage.CanFocus()` is false, so `GUIControl.HitTest()` never reported a hit for the photo control and the click was swallowed; the window now tests the rectangle of control 51 directly. The same applies to an optional map control (id 51) in the overlay window: clicking it switches the overlay from the webcam image to the enlarged map.

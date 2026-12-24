@@ -57,6 +57,7 @@ namespace WorldPlaces
         protected override void OnPageLoad()
         {
             base.OnPageLoad();
+            DisposeRefreshTimer();
             destroyed = false;
             loading = false;
             facadeFocused = false;
@@ -86,25 +87,49 @@ namespace WorldPlaces
             {
                 refreshTimer = new System.Windows.Forms.Timer();
                 refreshTimer.Interval = Math.Max(30000, settings.RefreshSeconds * 1000);
-                refreshTimer.Tick += delegate { LoadWebcams(true); };
+                refreshTimer.Tick += delegate
+                {
+                    // Do not reload the webcam list behind the map overlay.
+                    if (GUIWindowManager.ActiveWindow == WorldPlacesOverlayWindow.OverlayId)
+                    {
+                        return;
+                    }
+                    LoadWebcams(true);
+                };
                 refreshTimer.Start();
             }
         }
 
-        protected override void OnPageDestroy(int newWindowId)
+        private void DisposeRefreshTimer()
         {
-            destroyed = true;
-            loadGeneration++;
-            if (ReferenceEquals(Current, this))
-            {
-                Current = null;
-            }
             if (refreshTimer != null)
             {
                 refreshTimer.Stop();
                 refreshTimer.Dispose();
                 refreshTimer = null;
             }
+        }
+
+        protected override void OnPageDestroy(int newWindowId)
+        {
+            if (newWindowId == WorldPlacesOverlayWindow.OverlayId)
+            {
+                // MediaPortal deinitialises this window while the overlay window
+                // (79810) is activated. Keep the selected webcam, the settings
+                // and running map downloads alive, otherwise the overlay has no
+                // main window to work with (Current would be null and the map
+                // download results would be dropped).
+                DisposeRefreshTimer();
+                base.OnPageDestroy(newWindowId);
+                return;
+            }
+            destroyed = true;
+            loadGeneration++;
+            if (ReferenceEquals(Current, this))
+            {
+                Current = null;
+            }
+            DisposeRefreshTimer();
             base.OnPageDestroy(newWindowId);
         }
 
@@ -970,8 +995,9 @@ namespace WorldPlaces
                 ZoomCount.ToString(CultureInfo.InvariantCulture));
         }
 
-        // The map property carries only a file that matches the selected zoom
-        // level, so an older zoom level is never shown next to the new step.
+        // The map property carries the latest downloaded map image of the
+        // selected webcam, so a zoom step keeps the previous level on screen
+        // until the new tiles are composed.
         private void ApplyMapProperty(WebcamInfo webcam)
         {
             if (webcam == null || !settings.ShowMap)
@@ -980,7 +1006,7 @@ namespace WorldPlaces
                 return;
             }
             string path = webcam.MapImage;
-            if (webcam.MapZoom != settings.MapZoom || string.IsNullOrEmpty(path) || !File.Exists(path))
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
             {
                 path = string.Empty;
             }
@@ -1006,8 +1032,8 @@ namespace WorldPlaces
             if (webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
             {
                 WebcamInfo webcam = webcams[selectedIndex];
-                webcam.MapImage = string.Empty;
-                webcam.MapZoom = 0;
+                // Keep the previous zoom level on screen until the new tiles are
+                // composed; EnsureMap requests them because MapZoom differs.
                 ApplyMapProperty(webcam);
                 EnsureMap(selectedIndex);
             }
@@ -1211,8 +1237,7 @@ namespace WorldPlaces
                 if (webcams != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
                 {
                     WebcamInfo webcam = webcams[selectedIndex];
-                    if (webcam.MapZoom == settings.MapZoom && !string.IsNullOrEmpty(webcam.MapImage) &&
-                        File.Exists(webcam.MapImage))
+                    if (!string.IsNullOrEmpty(webcam.MapImage) && File.Exists(webcam.MapImage))
                     {
                         image = webcam.MapImage;
                     }
@@ -1543,7 +1568,7 @@ namespace WorldPlaces
 
     public class WorldPlacesOverlayWindow : GUIWindow
     {
-        private const int OverlayId = 79810;
+        internal const int OverlayId = 79810;
 
         public WorldPlacesOverlayWindow()
         {
@@ -1589,6 +1614,10 @@ namespace WorldPlaces
             WorldPlacesWindow window = WorldPlacesWindow.Current;
             if (window == null)
             {
+                if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK)
+                {
+                    MediaPortal.GUI.Library.Log.Info("WorldPlaces: overlay click without an active main window");
+                }
                 base.OnAction(action);
                 return;
             }
