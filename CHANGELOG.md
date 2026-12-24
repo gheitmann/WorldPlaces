@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.13 - 2026-12-24
+
+- Settings are opened only in MediaPortal Configuration (Plugins → World Places → Config) again. MENU/F9 inside the running MediaPortal no longer opens the settings dialog; the window is driven by remote control only and the footer no longer mentions MENU. The always-on-top guard also applies when the dialog is opened from MediaPortal Configuration while MediaPortal runs.
+- The map tile of the visible webcam is downloaded on its own and appears as soon as the tile is there: toggling the map no longer reloads the whole list and all images first, and selecting another webcam starts its map right away. Media downloads start with the visible webcam instead of the first entry of the list.
+
 ## 2.1.12 - 2026-12-23
 
 - The settings dialog opened with MENU/F9 is now usable while MediaPortal runs with "Always on top": the render loop re-activated the MediaPortal window on every idle pass and took the focus back from the dialog. That behaviour is suspended for the dialog and restored afterwards; the dialog focuses the webcam list.

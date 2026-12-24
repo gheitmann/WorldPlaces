@@ -70,7 +70,8 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 - Webcam list and image view.
 - Full-screen overlay (`INFO`).
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
-- Settings (`MENU`) for the active list, webcams, JSON source, refresh and map.
+- Settings in MediaPortal Configuration (Plugins → World Places → Config) for
+  the active list, webcams, JSON source, refresh and map.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 
@@ -94,14 +95,14 @@ installation.
    `WorldPlacesOverlay.xml` to `<MediaPortal>\skin\<skin>\`.
 4. Enable **World Places** in the MediaPortal plugins list and open it from the
    home or plugins menu.
-5. Open `MENU` and pick a list (built-in catalog, own list or JSON endpoint).
+5. Open **MediaPortal Configuration → Plugins → World Places → Config** and
+   pick a list (built-in catalog, own list or JSON endpoint).
 
 ## Keys
 
 - `LEFT` / `RIGHT`: previous / next webcam
 - `INFO`: full-screen overlay
 - `REC`: refresh
-- `MENU` / `CONTEXT MENU`: settings
 - `OK` / `SELECT`: activate the focused action button
 - `BACK`: leave the window or overlay
 

@@ -317,7 +317,7 @@ namespace WorldPlaces
             }
         }
 
-        private string DownloadMap(WebcamInfo webcam)
+        internal string DownloadMap(WebcamInfo webcam)
         {
             if (webcam.Latitude == 0 && webcam.Longitude == 0)
             {
@@ -335,13 +335,29 @@ namespace WorldPlaces
             {
                 return file;
             }
-            string temp = file + ".tmp";
-            client.DownloadFile(url, temp);
-            if (File.Exists(file))
+            string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
             {
-                File.Delete(file);
+                client.DownloadFile(url, temp);
+                if (File.Exists(file))
+                {
+                    File.Delete(file);
+                }
+                File.Move(temp, file);
             }
-            File.Move(temp, file);
+            finally
+            {
+                if (File.Exists(temp))
+                {
+                    try
+                    {
+                        File.Delete(temp);
+                    }
+                    catch
+                    {
+                    }
+                }
+            }
             return file;
         }
 

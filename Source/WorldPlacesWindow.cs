@@ -28,6 +28,7 @@ namespace WorldPlaces
         private bool facadeFocused;
         private readonly List<GUIListItem> facadeItems = new List<GUIListItem>();
         private int loadGeneration;
+        private readonly HashSet<WebcamInfo> pendingMaps = new HashSet<WebcamInfo>();
 
         public WorldPlacesWindow()
         {
@@ -162,6 +163,12 @@ namespace WorldPlaces
             internal int Generation;
         }
 
+        private sealed class MapLoadResult
+        {
+            internal WebcamInfo Webcam;
+            internal string Path;
+        }
+
         private int OnWebcamsLoaded(int param1, int param2, object data)
         {
             WebcamLoadResult result = data as WebcamLoadResult;
@@ -285,13 +292,17 @@ namespace WorldPlaces
             }
             WorldPlacesSettings activeSettings = settings;
             List<WebcamInfo> targets = webcams;
+            // The webcam on screen is refreshed first; the rest follows in list
+            // order so a slow host cannot delay the visible entry.
+            int first = selectedIndex >= 0 && selectedIndex < targets.Count ? selectedIndex : 0;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
             {
                 int mediaErrors = 0;
                 using (WorldPlacesLoader worker = new WorldPlacesLoader())
                 {
-                    for (int i = 0; i < targets.Count; i++)
+                    for (int n = 0; n < targets.Count; n++)
                     {
+                        int i = (first + n) % targets.Count;
                         if (destroyed || generation != loadGeneration)
                         {
                             break;
@@ -643,6 +654,7 @@ namespace WorldPlaces
             Set("LocationItemSource", webcam.SourceUrl);
             Set("LocationItemUpdated", webcam.Updated);
             Set("ReportText", BuildReport(webcam, local));
+            EnsureMap(index);
         }
 
         private static DateTime WebcamTime(WebcamInfo webcam)
@@ -704,7 +716,7 @@ namespace WorldPlaces
             Set("LocationItemMapImage", string.Empty);
             Set("LocationItemSource", string.Empty);
             Set("LocationItemUpdated", string.Empty);
-            Set("ReportText", T("Keine Webcams konfiguriert. MENU: Einstellungen.", "No webcams configured. MENU: settings."));
+            Set("ReportText", T("Keine Webcams konfiguriert. Einstellungen in der MediaPortal-Konfiguration.", "No webcams configured. Settings are in MediaPortal Configuration."));
         }
 
         private void ShowLocationMenu()
@@ -732,7 +744,101 @@ namespace WorldPlaces
         {
             settings.ShowMap = !settings.ShowMap;
             settings.Save();
-            LoadWebcams(true);
+            Set("ShowMap", settings.ShowMap ? "true" : "false");
+            if (!settings.ShowMap)
+            {
+                if (webcams != null)
+                {
+                    for (int i = 0; i < webcams.Count; i++)
+                    {
+                        webcams[i].MapImage = string.Empty;
+                    }
+                }
+                Set("LocationItemMapImage", string.Empty);
+                return;
+            }
+            // The map of the visible webcam is fetched right away instead of
+            // waiting for the reload of all entries and their images.
+            EnsureMap(selectedIndex);
+        }
+
+        // Loads the map tile of the visible webcam on its own worker thread, so
+        // the picture appears as soon as the tile is there. Results arrive via
+        // OnMapLoaded; the same webcam is never requested twice at once.
+        private void EnsureMap(int index)
+        {
+            if (!settings.ShowMap || webcams == null || index < 0 || index >= webcams.Count)
+            {
+                return;
+            }
+            WebcamInfo webcam = webcams[index];
+            if (webcam.Latitude == 0 && webcam.Longitude == 0)
+            {
+                return;
+            }
+            if (!string.IsNullOrEmpty(webcam.MapImage) && File.Exists(webcam.MapImage))
+            {
+                Set("LocationItemMapImage", webcam.MapImage);
+                return;
+            }
+            if (pendingMaps.Contains(webcam))
+            {
+                return;
+            }
+            pendingMaps.Add(webcam);
+            WebcamInfo target = webcam;
+            System.Threading.ThreadPool.QueueUserWorkItem(delegate
+            {
+                string path = string.Empty;
+                try
+                {
+                    using (WorldPlacesLoader worker = new WorldPlacesLoader())
+                    {
+                        path = worker.DownloadMap(target);
+                    }
+                }
+                catch (Exception error)
+                {
+                    Log.Info("WorldPlaces: map error: " + target.Title + ": " + error.Message);
+                }
+                MapLoadResult result = new MapLoadResult();
+                result.Webcam = target;
+                result.Path = path;
+                try
+                {
+                    GUIWindowManager.SendThreadCallback(OnMapLoaded, 0, 0, result);
+                }
+                catch
+                {
+                }
+            });
+        }
+
+        private int OnMapLoaded(int param1, int param2, object data)
+        {
+            MapLoadResult result = data as MapLoadResult;
+            if (result == null)
+            {
+                return 0;
+            }
+            pendingMaps.Remove(result.Webcam);
+            if (destroyed || webcams == null || string.IsNullOrEmpty(result.Path) || !File.Exists(result.Path))
+            {
+                return 0;
+            }
+            result.Webcam.MapImage = result.Path;
+            for (int i = 0; i < webcams.Count; i++)
+            {
+                if (ReferenceEquals(webcams[i], result.Webcam))
+                {
+                    if (i == selectedIndex)
+                    {
+                        Set("LocationItemMapImage", result.Path);
+                    }
+                    break;
+                }
+            }
+            return 0;
         }
 
         private void CycleView()
@@ -911,8 +1017,8 @@ namespace WorldPlaces
             Set("TranslationLongitude", T("Länge", "Longitude"));
             Set("TranslationRating", T("Bewertung", "Rating"));
             Set("TranslationViews", T("Aufrufe", "Views"));
-            Set("FooterText", T("MENU: Einstellungen   INFO: Overlay   REC: Aktualisieren   ANSICHT: Liste/Panel/Coverflow   BACK: zurück",
-                "MENU: settings   INFO: overlay   REC: refresh   VIEW: list/panel/coverflow   BACK: exit"));
+            Set("FooterText", T("INFO: Overlay   REC: Aktualisieren   ANSICHT: Liste/Panel/Coverflow   BACK: zurück",
+                "INFO: overlay   REC: refresh   VIEW: list/panel/coverflow   BACK: exit"));
         }
 
         private void Set(string name, string value)
@@ -942,29 +1048,6 @@ namespace WorldPlaces
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_RECORD)
             {
                 LoadWebcams(true);
-                return;
-            }
-
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
-                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
-            {
-                using (WorldPlacesSetupForm form = new WorldPlacesSetupForm(settings))
-                {
-                    form.TopMost = true;
-                    System.Windows.Forms.DialogResult dialogResult;
-                    // MediaPortal's always-on-top render loop would activate its
-                    // own window again on every frame and take the focus away
-                    // from the dialog; suspend that while the dialog is open.
-                    using (WorldPlacesModalFocus.Suspend())
-                    {
-                        dialogResult = form.ShowDialog();
-                    }
-                    if (dialogResult == System.Windows.Forms.DialogResult.OK)
-                    {
-                        settings = WorldPlacesSettings.Load();
-                        LoadWebcams(false);
-                    }
-                }
                 return;
             }
 
@@ -1038,7 +1121,13 @@ namespace WorldPlaces
         {
             using (WorldPlacesSetupForm form = new WorldPlacesSetupForm(WorldPlacesSettings.Load()))
             {
-                form.ShowDialog();
+                // MediaPortal Configuration can be used while MediaPortal runs
+                // with "Always on top"; its render loop would take the focus
+                // away from the dialog on every frame.
+                using (WorldPlacesModalFocus.Suspend())
+                {
+                    form.ShowDialog();
+                }
             }
         }
 
