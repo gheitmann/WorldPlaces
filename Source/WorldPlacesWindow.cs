@@ -1163,22 +1163,32 @@ namespace WorldPlaces
         // map; a click on the enlarged map advances one zoom level.
         private void OpenMapOverlay()
         {
+            if (ShowOverlayMap())
+            {
+                GUIWindowManager.ActivateWindow(79810);
+            }
+        }
+
+        // Switches the overlay to the enlarged map of the selected webcam.
+        // Returns false when no map can be shown (map off, no coordinates).
+        internal bool ShowOverlayMap()
+        {
             if (webcams == null || webcams.Count == 0 || settings == null || !settings.ShowMap)
             {
-                return;
+                return false;
             }
             if (selectedIndex < 0 || selectedIndex >= webcams.Count)
             {
-                return;
+                return false;
             }
             WebcamInfo webcam = webcams[selectedIndex];
             if (webcam.Latitude == 0 && webcam.Longitude == 0)
             {
-                return;
+                return false;
             }
             OverlayShowsMap = true;
             UpdateOverlayProperties();
-            GUIWindowManager.ActivateWindow(79810);
+            return true;
         }
 
         // Publishes what the overlay shows: the webcam image, or the enlarged
@@ -1218,22 +1228,28 @@ namespace WorldPlaces
             Set("OverlayFooter", footer);
         }
 
+        // Rectangle test in plain integers so it can be exercised without a
+        // loaded MediaPortal window (see tests/MapClickProbe.cs).
+        internal static bool PointInRectangle(int x, int y, int left, int top, int width, int height)
+        {
+            return x >= left && x < left + width && y >= top && y < top + height;
+        }
+
         // True when a mouse click landed inside the map control (id 51).
+        // GUIImage overrides CanFocus() to false, so GUIControl.HitTest() never
+        // reports a hit for the map image; the control's rectangle is tested
+        // directly instead.
         private bool IsMapClick(MediaPortal.GUI.Library.Action action)
         {
             try
             {
                 GUIControl mapControl = GetControl(MapControlId);
-                if (mapControl == null)
+                if (mapControl == null || !mapControl.IsVisible)
                 {
                     return false;
                 }
-                int controlId;
-                bool focused;
-                if (mapControl.HitTest((int)action.fAmount1, (int)action.fAmount2, out controlId, out focused))
-                {
-                    return controlId == MapControlId;
-                }
+                return PointInRectangle((int)action.fAmount1, (int)action.fAmount2,
+                    mapControl.XPosition, mapControl.YPosition, mapControl.Width, mapControl.Height);
             }
             catch (Exception ex)
             {
@@ -1570,20 +1586,52 @@ namespace WorldPlaces
                 GUIWindowManager.ShowPreviousWindow();
                 return;
             }
+            WorldPlacesWindow window = WorldPlacesWindow.Current;
+            if (window == null)
+            {
+                base.OnAction(action);
+                return;
+            }
             if (WorldPlacesWindow.OverlayShowsMap &&
                 (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM ||
                  action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK ||
                  action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_DOUBLECLICK))
             {
-                WorldPlacesWindow window = WorldPlacesWindow.Current;
-                if (window != null)
-                {
-                    window.ZoomMap();
-                    Publish();
-                }
+                window.ZoomMap();
+                Publish();
                 return;
             }
+            // The overlay may also show the map next to the webcam image while
+            // it is in webcam mode; a click on that map (control 51) switches
+            // the overlay to the enlarged map view.
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK && IsMapClick(action))
+            {
+                if (window.ShowOverlayMap())
+                {
+                    Publish();
+                    return;
+                }
+            }
             base.OnAction(action);
+        }
+
+        private bool IsMapClick(MediaPortal.GUI.Library.Action action)
+        {
+            try
+            {
+                GUIControl mapControl = GetControl(WorldPlacesWindow.MapControlId);
+                if (mapControl == null || !mapControl.IsVisible)
+                {
+                    return false;
+                }
+                return WorldPlacesWindow.PointInRectangle((int)action.fAmount1, (int)action.fAmount2,
+                    mapControl.XPosition, mapControl.YPosition, mapControl.Width, mapControl.Height);
+            }
+            catch (Exception ex)
+            {
+                MediaPortal.GUI.Library.Log.Info("WorldPlaces: could not hit test the overlay map: " + ex.GetType().Name);
+            }
+            return false;
         }
     }
 }

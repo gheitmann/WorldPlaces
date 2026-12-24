@@ -34,9 +34,12 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 0 | `label` | any label bound to `#WorldPlaces.*` properties |
 
 Control 51 must keep the id `51` and the texture
-`#WorldPlaces.LocationItemMapImage`; the plugin hit-tests clicks against that
-control and opens the full-screen map overview. Control 5 can be any button on
-the window; the plugin handles the zoom steps.
+`#WorldPlaces.LocationItemMapImage`; the plugin hit-tests clicks against the
+rectangle of that control (position and size from the skin; visibility via
+`<visible>`) and opens the full-screen map overview. The control can be an
+`image` placed anywhere in the window, for example top right next to the webcam
+image; only the id and the texture property matter. Control 5 can be any button
+on the window; the plugin handles the zoom steps.
 
 ### Facade (control 50)
 
@@ -67,6 +70,11 @@ The overlay shows `#WorldPlaces.OverlayImage`. Normally that is the webcam
 image; after a click on the map in the main window it is the enlarged map
 (`#WorldPlaces.OverlayMode` = `map`). OK or a click on the map advances one
 zoom level; `#WorldPlaces.OverlayFooter` holds the translated footer line.
+
+An `image` control with id `51` is optional in the overlay layout: if the
+overlay is showing the webcam image and the skin places the map there as well
+(texture `#WorldPlaces.LocationItemMapImage`), a click on it switches the
+overlay to the enlarged map view.
 
 ## Properties
 

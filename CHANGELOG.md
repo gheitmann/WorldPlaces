@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.18 - 2026-12-24
+
+- Clicking the map image (control 51) in the WorldPlaces window now opens the map overlay for real. `GUIImage.CanFocus()` is false, so `GUIControl.HitTest()` never reported a hit for the photo control and the click was swallowed; the window now tests the rectangle of control 51 directly. The same applies to an optional map control (id 51) in the overlay window: clicking it switches the overlay from the webcam image to the enlarged map.
+- `SKINNING.md`: how to place the map (id `51`, or a `Zoom` button id `5`) and what a click does in the window and in the overlay.
+
 ## 2.1.17 - 2026-12-24
 
 - New "List" facade layout for larger collections: the facade templates now include a `listcontrol` child (id 50) next to thumbnail panel, filmstrip and cover flow. "Ansicht..." / the view button cycles List, Thumbnail panel, Filmstrip and Cover flow; the chosen layout is remembered as before.
