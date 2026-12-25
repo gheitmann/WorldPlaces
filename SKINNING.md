@@ -106,6 +106,8 @@ overlay to the enlarged map view.
 #WorldPlaces.Count
 #WorldPlaces.ListName
 #WorldPlaces.ListCount
+#WorldPlaces.ItemIndex
+#WorldPlaces.ItemCount
 #WorldPlaces.Status
 #WorldPlaces.ViewMode
 #WorldPlaces.ShowMap
@@ -115,7 +117,7 @@ overlay to the enlarged map view.
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
 #WorldPlaces.MapZoomStep
-#WorldPlaces.TranslationZoom
+#WorldPlaces.TranslationZoomMap
 #WorldPlaces.OverlayImage
 #WorldPlaces.OverlayMode
 #WorldPlaces.OverlayZoom
@@ -132,6 +134,12 @@ the map is switched on or off, so a skin can show the matching icon or label:
 `#WorldPlaces.LocationItemCurrentImage` and
 `#WorldPlaces.LocationItemMapImage` are local cached file paths. The plugin
 downloads HTTP images and OpenStreetMap tiles into the temp cache.
+
+`#WorldPlaces.TranslationZoomMap` holds the translated label for the map zoom
+button (control 5; "Kartenzoom" / "Map zoom" and the other MediaPortal
+languages). `#WorldPlaces.ItemIndex` is the 1-based position of the selected
+webcam in the active list and `#WorldPlaces.ItemCount` the number of entries
+(same value as `#WorldPlaces.ListCount`), so a label can show `3/14`.
 
 ## Generic JSON source
 

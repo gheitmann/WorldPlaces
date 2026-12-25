@@ -330,7 +330,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>#WorldPlaces.TranslationZoom</label>
+      <label>#WorldPlaces.TranslationZoomMap</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>

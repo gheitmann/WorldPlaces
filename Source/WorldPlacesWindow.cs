@@ -242,6 +242,7 @@ namespace WorldPlaces
             Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Set("ListName", listName);
             Set("ListCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
+            Set("ItemCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Log.Info("WorldPlaces: facade items=" + (Facade != null ? Facade.Count.ToString(CultureInfo.InvariantCulture) : "n/a") +
                 " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a"));
             Set("ViewMode", settings.ViewMode);
@@ -828,6 +829,8 @@ namespace WorldPlaces
                 return;
             }
             selectedIndex = index;
+            Set("ItemIndex", (index + 1).ToString(CultureInfo.InvariantCulture));
+            Set("ItemCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             WebcamInfo webcam = webcams[index];
             DateTime local = WebcamTime(webcam);
             Set("LocationItemTitle", webcam.Title);
@@ -897,6 +900,8 @@ namespace WorldPlaces
 
         private void ClearProperties()
         {
+            Set("ItemIndex", string.Empty);
+            Set("ItemCount", "0");
             Set("LocationItemTitle", string.Empty);
             Set("LocationItemPlace", string.Empty);
             Set("LocationItemCountry", string.Empty);
@@ -1427,9 +1432,102 @@ namespace WorldPlaces
             string translationMap = T("Karte", "Map");
             Set("TranslationMap", translationMap);
             GUIPropertyManager.SetProperty("WorldPlacesTranslationMap", translationMap);
-            Set("TranslationZoom", T("Zoom", "Zoom"));
+            string translationZoomMap = TranslateZoomMap();
+            Set("TranslationZoomMap", translationZoomMap);
+            // Legacy name, kept for skins that have not been updated yet.
+            Set("TranslationZoom", translationZoomMap);
             Set("FooterText", T("INFO: Overlay   REC: Aktualisieren   ANSICHT: Ansicht   ZOOM: Zoom   BACK: zurück",
                 "INFO: overlay   REC: refresh   VIEW: view   ZOOM: zoom   BACK: exit"));
+        }
+
+        private static readonly Dictionary<string, string> ZoomMapLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u0417\u0443\u0443\u043c \u043d\u0430 \u043a\u0430\u0440\u0442\u0430\u0442\u0430" },
+                { "ca", "Zoom del mapa" },
+                { "cs", "P\u0159ibl\u00ed\u017een\u00ed mapy" },
+                { "cy", "Chwyddo'r map" },
+                { "da", "Zoom p\u00e5 kort" },
+                { "de", "Kartenzoom" },
+                { "el", "\u0396\u03bf\u03c5\u03bc \u03c7\u03ac\u03c1\u03c4\u03b7" },
+                { "en", "Map zoom" },
+                { "es", "Zoom del mapa" },
+                { "et", "Kaardi suurendus" },
+                { "eu", "Maparen zooma" },
+                { "fi", "Kartan zoomaus" },
+                { "fo", "Kortzoom" },
+                { "fr", "Zoom de la carte" },
+                { "he", "\u05d6\u05d5\u05dd \u05d1\u05de\u05e4\u05d4" },
+                { "hr", "Pove\u0107anje karte" },
+                { "hu", "T\u00e9rk\u00e9p nagy\u00edt\u00e1sa" },
+                { "id", "Zoom peta" },
+                { "is", "Kortazoom" },
+                { "it", "Zoom mappa" },
+                { "ko", "\uc9c0\ub3c4 \uc90c" },
+                { "mk", "\u0417\u0443\u043c\u0438\u0440\u0430\u045a\u0435 \u043d\u0430 \u043a\u0430\u0440\u0442\u0430\u0442\u0430" },
+                { "nl", "Kaartzoom" },
+                { "no", "Kartzoom" },
+                { "pl", "Powi\u0119kszenie mapy" },
+                { "pt", "Zoom do mapa" },
+                { "ro", "Zoom hart\u0103" },
+                { "ru", "\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u043a\u0430\u0440\u0442\u044b" },
+                { "sk", "Pribl\u00ed\u017eenie mapy" },
+                { "sl", "Pove\u010dava zemljevida" },
+                { "sv", "Kartzoom" },
+                { "tr", "Harita yak\u0131nla\u015ft\u0131rma" },
+                { "uk", "\u041c\u0430\u0441\u0448\u0442\u0430\u0431 \u043a\u0430\u0440\u0442\u0438" },
+                { "zh", "\u5730\u56fe\u7f29\u653e" }
+            };
+
+        private static string TranslateZoomMap()
+        {
+            return TranslateZoomMap(CurrentLanguageCode());
+        }
+
+        internal static string TranslateZoomMap(string culture)
+        {
+            if (string.IsNullOrEmpty(culture))
+            {
+                return ZoomMapLabels["en"];
+            }
+            string key = culture.Replace('_', '-').Trim();
+            string primary = key;
+            int dash = key.IndexOf('-');
+            if (dash > 0)
+            {
+                primary = key.Substring(0, dash);
+            }
+            string value;
+            if (ZoomMapLabels.TryGetValue(key, out value))
+            {
+                return value;
+            }
+            if (ZoomMapLabels.TryGetValue(primary, out value))
+            {
+                return value;
+            }
+            return ZoomMapLabels["en"];
+        }
+
+        private static string CurrentLanguageCode()
+        {
+            try
+            {
+                string language = GUILocalizeStrings.CurrentLanguage();
+                string culture = GUILocalizeStrings.GetCultureName(language);
+                if (!string.IsNullOrEmpty(culture))
+                {
+                    return culture;
+                }
+                if (!string.IsNullOrEmpty(language))
+                {
+                    return language;
+                }
+            }
+            catch
+            {
+            }
+            return CultureInfo.CurrentUICulture.Name;
         }
 
         private void Set(string name, string value)

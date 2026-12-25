@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.22 - 2026-12-25
+
+- New properties `#WorldPlaces.ItemIndex` (1-based position of the selected webcam) and `#WorldPlaces.ItemCount` (number of entries in the active list); together they show a counter such as `3/14`.
+- `#WorldPlaces.TranslationZoom` renamed to `#WorldPlaces.TranslationZoomMap` and translated for the MediaPortal languages (`Kartenzoom`, `Map zoom`, ...). The old name stays as an alias for existing skins; the skin templates use the new property.
+
 ## 2.1.21 - 2026-12-24
 
 - The enlarged map view is now operable with a remote control: `OK`/Enter opens the map from the overlay's webcam image and advances one zoom level per press in the map view. A zoom step requested while the previous tiles are still loading is fetched as soon as the running download finishes instead of being dropped.

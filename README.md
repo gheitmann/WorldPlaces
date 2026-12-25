@@ -149,6 +149,8 @@ installation.
 #WorldPlaces.Count
 #WorldPlaces.ListName
 #WorldPlaces.ListCount
+#WorldPlaces.ItemIndex
+#WorldPlaces.ItemCount
 #WorldPlaces.Status
 #WorldPlaces.ViewMode
 #WorldPlaces.ShowMap
@@ -158,7 +160,7 @@ installation.
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
 #WorldPlaces.MapZoomStep
-#WorldPlaces.TranslationZoom
+#WorldPlaces.TranslationZoomMap
 #WorldPlaces.OverlayImage
 #WorldPlaces.OverlayMode
 #WorldPlaces.OverlayZoom
@@ -172,7 +174,12 @@ map state, `#WorldPlaces.TranslationMap` is the translated label ("Karte" /
 dot in the property name.
 `#WorldPlaces.MapZoom` is the active zoom level (10 to 16),
 `#WorldPlaces.MapZoomStep` the step out of all levels ("3 / 7") and
-`#WorldPlaces.TranslationZoom` the label "Zoom".
+`#WorldPlaces.TranslationZoomMap` the translated label for the map zoom
+("Kartenzoom" / "Map zoom", in the MediaPortal languages). The former name
+`#WorldPlaces.TranslationZoom` is still published as an alias.
+`#WorldPlaces.ItemIndex` is the 1-based position of the selected webcam in the
+active list, `#WorldPlaces.ItemCount` the number of entries (same value as
+`#WorldPlaces.ListCount`); together they show a counter such as `3/14`.
 The overlay window shows `#WorldPlaces.OverlayImage` (the webcam image, or the
 enlarged map after a click on the map); `#WorldPlaces.OverlayMode` is `webcam`
 or `map`, `#WorldPlaces.OverlayZoom` the zoom text and
