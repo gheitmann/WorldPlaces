@@ -145,6 +145,8 @@ namespace WorldPlaces
         public string ViewMode { get; set; }
         public string FacadeLayout { get; set; }
         public int MapZoom { get; set; }
+        public bool CountViews { get; set; }
+        public Dictionary<string, int> ViewCounts { get; set; }
 
         internal WorldPlacesSettings()
         {
@@ -157,6 +159,8 @@ namespace WorldPlaces
             ViewMode = "Images";
             FacadeLayout = "SmallIcons";
             MapZoom = MinMapZoom;
+            CountViews = true;
+            ViewCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         }
 
         internal bool IsCatalogSource
@@ -205,6 +209,111 @@ namespace WorldPlaces
         internal static string NewListId()
         {
             return Guid.NewGuid().ToString("N").Substring(0, 8);
+        }
+
+        /// <summary>
+        /// Stable key for the view counter of one image: the image URL when set
+        /// (the same picture keeps its counter across lists), otherwise the title.
+        /// </summary>
+        internal static string ViewKey(WebcamInfo webcam)
+        {
+            if (webcam == null)
+            {
+                return string.Empty;
+            }
+            string url = (webcam.ImageUrl ?? string.Empty).Trim();
+            if (url.Length > 0)
+            {
+                return "u:" + url.ToLowerInvariant();
+            }
+            string title = (webcam.Title ?? string.Empty).Trim();
+            return "t:" + title.ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// Effective views of a webcam: the stored counter when there is one,
+        /// otherwise the value that came with the entry (own list or JSON source).
+        /// </summary>
+        internal int GetViews(WebcamInfo webcam)
+        {
+            if (webcam == null)
+            {
+                return 0;
+            }
+            string key = ViewKey(webcam);
+            int stored;
+            if (ViewCounts != null && key.Length > 0 && ViewCounts.TryGetValue(key, out stored))
+            {
+                return stored < 0 ? 0 : stored;
+            }
+            return webcam.Views > 0 ? webcam.Views : 0;
+        }
+
+        internal void SetViews(WebcamInfo webcam, int views)
+        {
+            if (webcam == null)
+            {
+                return;
+            }
+            int value = views < 0 ? 0 : views;
+            webcam.Views = value;
+            string key = ViewKey(webcam);
+            if (key.Length > 0)
+            {
+                if (ViewCounts == null)
+                {
+                    ViewCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                }
+                ViewCounts[key] = value;
+            }
+        }
+
+        /// <summary>
+        /// Counts one view of the image as shown in the overlay. Returns the new
+        /// count; leaves the value untouched when counting is switched off.
+        /// </summary>
+        internal int CountView(WebcamInfo webcam)
+        {
+            if (webcam == null)
+            {
+                return 0;
+            }
+            int views = GetViews(webcam);
+            if (!CountViews)
+            {
+                return views;
+            }
+            SetViews(webcam, views + 1);
+            return views + 1;
+        }
+
+        internal void ResetAllViews()
+        {
+            if (ViewCounts == null)
+            {
+                ViewCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            }
+            foreach (string key in new List<string>(ViewCounts.Keys))
+            {
+                ViewCounts[key] = 0;
+            }
+            foreach (WebcamList list in OwnLists)
+            {
+                if (list != null && list.Webcams != null)
+                {
+                    foreach (WebcamInfo webcam in list.Webcams)
+                    {
+                        SetViews(webcam, 0);
+                    }
+                }
+            }
+            foreach (WebcamCatalog catalog in WorldPlacesCatalogStore.LoadAll())
+            {
+                foreach (WebcamInfo webcam in catalog.Webcams)
+                {
+                    SetViews(webcam, 0);
+                }
+            }
         }
 
         internal string ActiveListName(bool german)
@@ -259,6 +368,22 @@ namespace WorldPlaces
                     settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
                     settings.FacadeLayout = reader.GetValueAsString(Section, "facadeLayout", settings.FacadeLayout);
                     settings.MapZoom = reader.GetValueAsInt(Section, "mapZoom", settings.MapZoom);
+                    settings.CountViews = reader.GetValueAsBool(Section, "countViews", settings.CountViews);
+                    string viewCountsJson = reader.GetValueAsString(Section, "viewCounts", string.Empty);
+                    if (!string.IsNullOrEmpty(viewCountsJson))
+                    {
+                        try
+                        {
+                            Dictionary<string, int> counts = new JavaScriptSerializer().Deserialize<Dictionary<string, int>>(viewCountsJson);
+                            if (counts != null)
+                            {
+                                settings.ViewCounts = new Dictionary<string, int>(counts, StringComparer.OrdinalIgnoreCase);
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
 
                     // Settings written up to 2.1.15: one unnamed own list ("webcams")
                     // and a global JSON endpoint that was selected as its own source.
@@ -374,6 +499,17 @@ namespace WorldPlaces
             {
                 MapZoom = MinMapZoom;
             }
+            if (ViewCounts == null)
+            {
+                ViewCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            }
+            foreach (string key in new List<string>(ViewCounts.Keys))
+            {
+                if (string.IsNullOrEmpty(key) || ViewCounts[key] < 0)
+                {
+                    ViewCounts.Remove(key);
+                }
+            }
             bool catalog = string.Equals(ListSource, "catalog", StringComparison.OrdinalIgnoreCase);
             bool own = string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase);
             if (catalog)
@@ -431,6 +567,7 @@ namespace WorldPlaces
         {
             Normalize();
             string json = new JavaScriptSerializer().Serialize(OwnLists);
+            string viewCountsJson = new JavaScriptSerializer().Serialize(ViewCounts ?? new Dictionary<string, int>());
             using (Settings writer = new MPSettings())
             {
                 writer.SetValue(Section, "ownLists", json);
@@ -442,6 +579,8 @@ namespace WorldPlaces
                 writer.SetValue(Section, "viewMode", ViewMode);
                 writer.SetValue(Section, "facadeLayout", FacadeLayout);
                 writer.SetValue(Section, "mapZoom", MapZoom);
+                writer.SetValueAsBool(Section, "countViews", CountViews);
+                writer.SetValue(Section, "viewCounts", viewCountsJson);
             }
         }
     }

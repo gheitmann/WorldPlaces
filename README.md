@@ -71,6 +71,12 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   own API key.
 - Manual webcam list with title, place, country, coordinates, timezone, image
   URL, source URL, rating and views.
+- View counter: with `Count views when an image is shown in the overlay`
+  enabled (default), every opened webcam image in the overlay adds one view to
+  that image. The counter is stored per image URL, survives reloads from a
+  catalog or JSON endpoint, is shown and editable for every list (including
+  the read-only catalogs) in the settings, and `Reset all views` sets all
+  counters back to 0.
 - Generic JSON source with optional API key.
 - Webcam image download and cache.
 - OpenStreetMap map as a 3x3 tile grid (768x768 pixels) centered on the webcam
@@ -83,7 +89,7 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 - Full-screen overlay (`INFO` or a press on a list entry / thumbnail).
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
 - Settings in MediaPortal Configuration (Plugins → World Places → Config) for
-  the active list, webcams, JSON source, refresh and map.
+  the active list, webcams, view counter, JSON source, refresh and map.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 

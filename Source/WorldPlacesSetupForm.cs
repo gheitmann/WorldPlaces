@@ -49,6 +49,8 @@ namespace WorldPlaces
         private readonly TextBox apiKeyBox;
         private readonly NumericUpDown refreshBox;
         private readonly CheckBox mapBox;
+        private readonly CheckBox countViewsBox;
+        private readonly Button resetViewsButton;
         private WebcamCatalog activeCatalog;
         private WebcamList activeList;
         private int currentIndex;
@@ -112,7 +114,7 @@ namespace WorldPlaces
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(820, 620);
+            ClientSize = new Size(820, 640);
 
             GroupBox listGroup = new GroupBox();
             listGroup.Text = "Webcams";
@@ -301,14 +303,14 @@ namespace WorldPlaces
             editorGroup.Controls.Add(viewsBox);
 
             Label hint = new Label();
-            hint.Text = "Choose a built-in catalog or one of your own lists at the top left. \"New list\"/\"Rename\"/\"Delete\" manage your own lists; built-in catalogs are read-only (use \"Copy to own\" to edit an entry in the active own list). Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set.";
+            hint.Text = "Choose a built-in catalog or one of your own lists at the top left. \"New list\"/\"Rename\"/\"Delete\" manage your own lists; built-in catalogs are read-only (use \"Copy to own\" to edit an entry in the active own list). Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set. Views can be edited for every list; while counting is on, opening a webcam image in the overlay adds one view.";
             hint.SetBounds(14, 230, 516, 110);
             hint.ForeColor = Color.DimGray;
             editorGroup.Controls.Add(hint);
 
             GroupBox sourceGroup = new GroupBox();
             sourceGroup.Text = "JSON source for the selected own list (optional)";
-            sourceGroup.SetBounds(264, 380, 544, 170);
+            sourceGroup.SetBounds(264, 380, 544, 198);
             Controls.Add(sourceGroup);
 
             Label endpointLabel = new Label();
@@ -346,21 +348,32 @@ namespace WorldPlaces
             mapBox.SetBounds(240, 91, 260, 24);
             sourceGroup.Controls.Add(mapBox);
 
+            countViewsBox = new CheckBox();
+            countViewsBox.Text = "Count views when an image is shown in the overlay";
+            countViewsBox.SetBounds(14, 120, 330, 24);
+            sourceGroup.Controls.Add(countViewsBox);
+
+            resetViewsButton = new Button();
+            resetViewsButton.Text = "Reset all views";
+            resetViewsButton.SetBounds(420, 118, 110, 26);
+            resetViewsButton.Click += delegate { ResetAllViews(); };
+            sourceGroup.Controls.Add(resetViewsButton);
+
             Label schema = new Label();
             schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
-            schema.SetBounds(14, 126, 516, 36);
+            schema.SetBounds(14, 152, 516, 36);
             schema.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(schema);
 
             Button ok = new Button();
             ok.Text = "OK";
-            ok.SetBounds(612, 570, 90, 28);
+            ok.SetBounds(612, 590, 90, 28);
             ok.Click += delegate { CommitAndClose(); };
             Controls.Add(ok);
 
             Button cancel = new Button();
             cancel.Text = "Cancel";
-            cancel.SetBounds(712, 570, 90, 28);
+            cancel.SetBounds(712, 590, 90, 28);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
 
@@ -499,7 +512,7 @@ namespace WorldPlaces
                 activeList = settings.FindOwnList(listId) ?? settings.ActiveOwnList;
             }
             bool readOnly = activeCatalog != null;
-            editorGroup.Enabled = !readOnly;
+            ApplyEditorReadOnly(readOnly);
             newListButton.Enabled = true;
             renameListButton.Enabled = activeList != null;
             deleteListButton.Enabled = activeList != null;
@@ -518,6 +531,22 @@ namespace WorldPlaces
             }
             loading = false;
             LoadWebcams();
+        }
+
+        // Built-in catalogs are read-only: their fields are disabled, but the
+        // view counter belongs to the image and can be edited and reset there too.
+        private void ApplyEditorReadOnly(bool readOnly)
+        {
+            titleBox.Enabled = !readOnly;
+            placeBox.Enabled = !readOnly;
+            countryBox.Enabled = !readOnly;
+            latitudeBox.Enabled = !readOnly;
+            longitudeBox.Enabled = !readOnly;
+            timezoneBox.Enabled = !readOnly;
+            imageBox.Enabled = !readOnly;
+            sourceBox.Enabled = !readOnly;
+            ratingBox.Enabled = !readOnly;
+            viewsBox.Enabled = true;
         }
 
         private void LoadWebcams()
@@ -560,6 +589,7 @@ namespace WorldPlaces
             }
             refreshBox.Value = Math.Max(0, Math.Min(86400, settings.RefreshSeconds));
             mapBox.Checked = settings.ShowMap;
+            countViewsBox.Checked = settings.CountViews;
             loading = false;
         }
 
@@ -594,7 +624,7 @@ namespace WorldPlaces
                 imageBox.Text = webcam.ImageUrl;
                 sourceBox.Text = webcam.SourceUrl;
                 ratingBox.Value = Math.Max(0, Math.Min(5, webcam.Rating));
-                viewsBox.Value = Math.Max(0, Math.Min(int.MaxValue, webcam.Views));
+                viewsBox.Value = Math.Max(0, Math.Min(int.MaxValue, settings.GetViews(webcam)));
             }
             else
             {
@@ -627,11 +657,23 @@ namespace WorldPlaces
 
         private void CommitEditor()
         {
-            if (loading || activeCatalog != null || activeList == null || currentIndex < 0 || currentIndex >= activeList.Webcams.Count)
+            if (loading || (activeCatalog == null && activeList == null) || currentIndex < 0)
             {
                 return;
             }
-            WebcamInfo webcam = activeList.Webcams[currentIndex];
+            List<WebcamInfo> list = ActiveWebcams;
+            if (list == null || currentIndex >= list.Count)
+            {
+                return;
+            }
+            WebcamInfo webcam = list[currentIndex];
+            // The view counter belongs to the image, so it can be edited for
+            // catalog entries too and is stored in the settings.
+            settings.SetViews(webcam, (int)viewsBox.Value);
+            if (activeCatalog != null || activeList == null)
+            {
+                return;
+            }
             webcam.Title = titleBox.Text.Trim();
             webcam.Place = placeBox.Text.Trim();
             webcam.Country = countryBox.Text.Trim();
@@ -641,8 +683,21 @@ namespace WorldPlaces
             webcam.ImageUrl = imageBox.Text.Trim();
             webcam.SourceUrl = sourceBox.Text.Trim();
             webcam.Rating = (int)ratingBox.Value;
-            webcam.Views = (int)viewsBox.Value;
             webcam.Normalize();
+        }
+
+        private void ResetAllViews()
+        {
+            CommitEditor();
+            CommitListFields();
+            string message = "Set the views of all webcams in all lists and catalogs to 0?";
+            if (MessageBox.Show(this, message, "World Places", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+            settings.ResetAllViews();
+            LoadWebcam(currentIndex);
+            infoLabel.Text = "All views set to 0.";
         }
 
         private void CommitListFields()
@@ -884,6 +939,7 @@ namespace WorldPlaces
             }
             settings.RefreshSeconds = (int)refreshBox.Value;
             settings.ShowMap = mapBox.Checked;
+            settings.CountViews = countViewsBox.Checked;
             settings.Normalize();
             settings.Save();
             DialogResult = DialogResult.OK;

@@ -164,6 +164,12 @@ namespace WorldPlaces
                 }
             }
 
+            // The stored counter wins over the Views value that came with the
+            // entry, so counts survive a reload from a catalog or JSON endpoint.
+            foreach (WebcamInfo webcam in result)
+            {
+                webcam.Views = settings.GetViews(webcam);
+            }
             return result;
         }
 

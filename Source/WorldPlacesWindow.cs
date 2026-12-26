@@ -1199,6 +1199,20 @@ namespace WorldPlaces
             {
                 return;
             }
+            if (settings != null && selectedIndex >= 0 && selectedIndex < webcams.Count)
+            {
+                // One view is counted per opened webcam image in the overlay;
+                // the counter can be switched off in the settings.
+                WebcamInfo webcam = webcams[selectedIndex];
+                int before = settings.GetViews(webcam);
+                int after = settings.CountView(webcam);
+                if (after != before)
+                {
+                    settings.Save();
+                    DisplayWebcam(selectedIndex);
+                    Log.Info("WorldPlaces: views " + webcam.Title + " = " + after.ToString(CultureInfo.InvariantCulture));
+                }
+            }
             OverlayShowsMap = false;
             UpdateOverlayProperties();
             GUIWindowManager.ActivateWindow(79810);

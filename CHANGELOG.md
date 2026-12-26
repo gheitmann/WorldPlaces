@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.24 - 2026-12-26
+
+- View counter: with `Count views when an image is shown in the overlay` on (default), opening a webcam image in the overlay adds one view to that image. The count is stored in MediaPortal.xml per image URL (`viewCounts`), so it survives a reload from a built-in catalog or a JSON endpoint; `#WorldPlaces.LocationItemViews` and the report text show the stored value.
+- Settings: the `Views` field is editable for built-in catalogs as well and stores the counter for that image. New checkbox `Count views when an image is shown in the overlay` switches counting on or off, new button `Reset all views` sets every counter in all lists and catalogs to 0.
+
 ## 2.1.23 - 2026-12-26
 
 - The view selection dialog (button `Ansicht...` / `View`) no longer enables the dialog button of the skin's `DialogSelect.xml`. In several skins that button (control id 5) belongs to the video dialogs and reads `IMDB` or `TMDB/IMDB`, so it appeared at the bottom of the view list.

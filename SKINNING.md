@@ -157,6 +157,12 @@ languages). `#WorldPlaces.ItemIndex` is the 1-based position of the selected
 webcam in the active list and `#WorldPlaces.ItemCount` the number of entries
 (same value as `#WorldPlaces.ListCount`), so a label can show `3/14`.
 
+`#WorldPlaces.LocationItemViews` is the local view counter of the selected
+image. While counting is enabled in the settings (default), each opened webcam
+image in the overlay adds one view; the property is refreshed immediately and
+stays empty while the count is 0. The counters are kept in MediaPortal.xml per
+image URL and can be edited or reset in the settings.
+
 ## Generic JSON source
 
 If a JSON endpoint is configured, the plugin accepts a JSON array or an object
