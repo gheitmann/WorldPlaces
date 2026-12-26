@@ -3,7 +3,9 @@
 Per-skin layout templates for all 26 selectable MediaPortal 1.39 skins are
 included in `Skins\` (repository and ZIP). The MPE1 installs only the plugin
 and its built-in catalog; skin files stay in the skin folders, so no layout is
-copied into skins the user did not touch.
+copied into skins the user did not touch. The finished DefaultWideHD layout
+with its media files (map slide-in, map status LED, webcam frame) is kept
+separately in `extras\DefaultWideHD\`.
 
 A clean-room AnyCPU webcam viewer for MediaPortal 1. It displays webcam images,
 location data and OpenStreetMap map tiles, and keeps the original
