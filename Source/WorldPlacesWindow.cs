@@ -1400,7 +1400,9 @@ namespace WorldPlaces
             }
             // The dialog button (skin control id 5) belongs to the video skin
             // dialogs and reads "IMDB"/"TMDB/IMDB" in several skins; the view
-            // selection only uses the list, so leave the button disabled.
+            // selection only uses the list. Disabling the button still draws
+            // the label, so hide the control itself.
+            GUIControl.HideControl(dialog.GetID, 5);
             dialog.DoModal(GetID);
             string selected = dialog.SelectedLabelText;
             for (int i = 0; i < names.Count; i++)

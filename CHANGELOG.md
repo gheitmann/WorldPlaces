@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.25 - 2026-12-26
+
+- The view selection dialog (`Ansicht...` / `View`) now hides the dialog button of the skin's `DialogSelect.xml` (control id 5) instead of only disabling it. Several skins label that control `IMDB` or `TMDB/IMDB`; a disabled button still drew its label below the list.
+
 ## 2.1.24 - 2026-12-26
 
 - View counter: with `Count views when an image is shown in the overlay` on (default), opening a webcam image in the overlay adds one view to that image. The count is stored in MediaPortal.xml per image URL (`viewCounts`), so it survives a reload from a built-in catalog or a JSON endpoint; `#WorldPlaces.LocationItemViews` and the report text show the stored value.
