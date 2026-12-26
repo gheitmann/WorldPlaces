@@ -125,9 +125,20 @@ overlay to the enlarged map view.
 #WorldPlaces.OverlayFooter
 ```
 
-`#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags whether
-the map is switched on or off, so a skin can show the matching icon or label:
-`<visible>#WorldPlaces.MapOn</visible>` / `<visible>#WorldPlaces.MapOff</visible>`.
+`#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are string properties with the
+value `true` or `false` (whichever applies is `true`, the other one `false`)
+and tell a skin whether the map is switched on or off. A bare
+`<visible>#WorldPlaces.MapOn</visible>` does not work, because `<visible>` does
+not turn a property string into a boolean. Compare the value instead:
+
+```xml
+<visible>string.equals(#WorldPlaces.MapOn,true)</visible>
+<visible>string.equals(#WorldPlaces.MapOn,false)</visible>
+<visible>string.equals(#WorldPlaces.MapOff,true)</visible>
+```
+
+The properties are updated when the window opens and whenever the map is
+toggled, so the condition follows the state immediately.
 `#WorldPlaces.TranslationMap` holds the translated word for the map ("Karte" /
 "Map"). Both spellings exist: with dot (`#WorldPlaces.MapOn`) and without
 (`#WorldPlacesMapOn`, `#WorldPlacesMapOff`, `#WorldPlacesTranslationMap`).
