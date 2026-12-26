@@ -81,7 +81,11 @@ namespace WorldPlaces
                     Log.Info("WorldPlaces: could not set facade layout: " + layoutError.GetType().Name);
                 }
             }
-            LoadWebcams(false);
+            // MediaPortal re-runs OnPageLoad after the overlay window (79810)
+            // closes, so the entry selected before the overlay has to survive
+            // that reload instead of jumping back to the first webcam.
+            bool returningWithList = webcams != null && webcams.Count > 0;
+            LoadWebcams(returningWithList);
 
             if (settings.RefreshSeconds > 0)
             {
@@ -955,6 +959,7 @@ namespace WorldPlaces
             Set("ShowMap", on);
             Set("MapOn", on);
             Set("MapOff", off);
+            Set("MapStatus", TranslateMapStatus(showMap));
             GUIPropertyManager.SetProperty("WorldPlacesMapOn", on);
             GUIPropertyManager.SetProperty("WorldPlacesMapOff", off);
         }
@@ -1379,7 +1384,9 @@ namespace WorldPlaces
             {
                 dialog.Add(name);
             }
-            dialog.EnableButton(true);
+            // The dialog button (skin control id 5) belongs to the video skin
+            // dialogs and reads "IMDB"/"TMDB/IMDB" in several skins; the view
+            // selection only uses the list, so leave the button disabled.
             dialog.DoModal(GetID);
             string selected = dialog.SelectedLabelText;
             for (int i = 0; i < names.Count; i++)
@@ -1486,9 +1493,24 @@ namespace WorldPlaces
 
         internal static string TranslateZoomMap(string culture)
         {
+            return TranslateLabel(ZoomMapLabels, culture);
+        }
+
+        private static string TranslateMapStatus(bool showMap)
+        {
+            return TranslateLabel(showMap ? MapOnLabels : MapOffLabels, CurrentLanguageCode());
+        }
+
+        internal static string TranslateMapStatus(bool showMap, string culture)
+        {
+            return TranslateLabel(showMap ? MapOnLabels : MapOffLabels, culture);
+        }
+
+        private static string TranslateLabel(Dictionary<string, string> labels, string culture)
+        {
             if (string.IsNullOrEmpty(culture))
             {
-                return ZoomMapLabels["en"];
+                return labels["en"];
             }
             string key = culture.Replace('_', '-').Trim();
             string primary = key;
@@ -1498,16 +1520,97 @@ namespace WorldPlaces
                 primary = key.Substring(0, dash);
             }
             string value;
-            if (ZoomMapLabels.TryGetValue(key, out value))
+            if (labels.TryGetValue(key, out value))
             {
                 return value;
             }
-            if (ZoomMapLabels.TryGetValue(primary, out value))
+            if (labels.TryGetValue(primary, out value))
             {
                 return value;
             }
-            return ZoomMapLabels["en"];
+            return labels["en"];
         }
+
+        // Labels for the map on/off button (skin control 3), one pair per
+        // MediaPortal language, so #WorldPlaces.MapStatus shows whether the
+        // map is currently shown.
+        private static readonly Dictionary<string, string> MapOnLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u041a\u0430\u0440\u0442\u0430 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0430" },
+                { "ca", "Mapa activat" },
+                { "cs", "Mapa zapnuta" },
+                { "cy", "Map ymlaen" },
+                { "da", "Kort til" },
+                { "de", "Karte ein" },
+                { "el", "\u03a7\u03ac\u03c1\u03c4\u03b7\u03c2 \u03b5\u03bd\u03b5\u03c1\u03b3\u03cc\u03c2" },
+                { "en", "Map on" },
+                { "es", "Mapa activado" },
+                { "et", "Kaart sees" },
+                { "eu", "Mapa aktibatuta" },
+                { "fi", "Kartta p\u00e4\u00e4ll\u00e4" },
+                { "fo", "Kort \u00e1" },
+                { "fr", "Carte activ\u00e9e" },
+                { "he", "\u05de\u05e4\u05d4 \u05e4\u05e2\u05d9\u05dc\u05d4" },
+                { "hr", "Karta uklju\u010dena" },
+                { "hu", "T\u00e9rk\u00e9p be" },
+                { "id", "Peta aktif" },
+                { "is", "Kort \u00e1" },
+                { "it", "Mappa attiva" },
+                { "ko", "\uc9c0\ub3c4 \ucf1c\uc9d0" },
+                { "mk", "\u041a\u0430\u0440\u0442\u0430 \u0432\u043a\u043b\u0443\u0447\u0435\u043d\u043e" },
+                { "nl", "Kaart aan" },
+                { "no", "Kart p\u00e5" },
+                { "pl", "Mapa w\u0142\u0105czona" },
+                { "pt", "Mapa ativado" },
+                { "ro", "Hart\u0103 activat\u0103" },
+                { "ru", "\u041a\u0430\u0440\u0442\u0430 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0430" },
+                { "sk", "Mapa zapnut\u00e1" },
+                { "sl", "Zemljevid vklopljen" },
+                { "sv", "Karta p\u00e5" },
+                { "tr", "Harita a\u00e7\u0131k" },
+                { "uk", "\u041a\u0430\u0440\u0442\u0430 \u0443\u0432\u0456\u043c\u043a\u043d\u0435\u043d\u0430" },
+                { "zh", "\u5730\u56fe\u5f00" }
+            };
+
+        private static readonly Dictionary<string, string> MapOffLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u041a\u0430\u0440\u0442\u0430 \u0438\u0437\u043a\u043b\u044e\u0447\u0435\u043d\u0430" },
+                { "ca", "Mapa desactivat" },
+                { "cs", "Mapa vypnuta" },
+                { "cy", "Map i ffwrdd" },
+                { "da", "Kort fra" },
+                { "de", "Karte aus" },
+                { "el", "\u03a7\u03ac\u03c1\u03c4\u03b7\u03c2 \u03b1\u03bd\u03b5\u03bd\u03b5\u03c1\u03b3\u03cc\u03c2" },
+                { "en", "Map off" },
+                { "es", "Mapa desactivado" },
+                { "et", "Kaart v\u00e4ljas" },
+                { "eu", "Mapa desaktibatuta" },
+                { "fi", "Kartta pois" },
+                { "fo", "Kort av" },
+                { "fr", "Carte d\u00e9sactiv\u00e9e" },
+                { "he", "\u05de\u05e4\u05d4 \u05db\u05d1\u05d5\u05d9\u05d4" },
+                { "hr", "Karta isklju\u010dena" },
+                { "hu", "T\u00e9rk\u00e9p ki" },
+                { "id", "Peta nonaktif" },
+                { "is", "Kort af" },
+                { "it", "Mappa disattivata" },
+                { "ko", "\uc9c0\ub3c4 \uae30\uc9d0" },
+                { "mk", "\u041a\u0430\u0440\u0442\u0430 \u0438\u0441\u043a\u043b\u0443\u0447\u0435\u043d\u043e" },
+                { "nl", "Kaart uit" },
+                { "no", "Kart av" },
+                { "pl", "Mapa wy\u0142\u0105czona" },
+                { "pt", "Mapa desativado" },
+                { "ro", "Hart\u0103 dezactivat\u0103" },
+                { "ru", "\u041a\u0430\u0440\u0442\u0430 \u043e\u0442\u043a\u043b\u044e\u0447\u0435\u043d\u0430" },
+                { "sk", "Mapa vypnut\u00e1" },
+                { "sl", "Zemljevid izklopljen" },
+                { "sv", "Karta av" },
+                { "tr", "Harita kapal\u0131" },
+                { "uk", "\u041a\u0430\u0440\u0442\u0430 \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u0430" },
+                { "zh", "\u5730\u56fe\u5173" }
+            };
 
         private static string CurrentLanguageCode()
         {

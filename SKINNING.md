@@ -113,6 +113,7 @@ overlay to the enlarged map view.
 #WorldPlaces.ShowMap
 #WorldPlaces.MapOn
 #WorldPlaces.MapOff
+#WorldPlaces.MapStatus
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
@@ -135,6 +136,10 @@ the map is switched on or off, so a skin can show the matching icon or label:
 `#WorldPlaces.LocationItemMapImage` are local cached file paths. The plugin
 downloads HTTP images and OpenStreetMap tiles into the temp cache.
 
+`#WorldPlaces.MapStatus` is the translated state label for the map on/off
+button (control 3): "Karte ein" / "Karte aus" when the map is shown and
+"Map on" / "Map off" in the other MediaPortal languages. The skin templates
+use it as the label of control 3.
 `#WorldPlaces.TranslationZoomMap` holds the translated label for the map zoom
 button (control 5; "Kartenzoom" / "Map zoom" and the other MediaPortal
 languages). `#WorldPlaces.ItemIndex` is the 1-based position of the selected

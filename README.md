@@ -156,6 +156,7 @@ installation.
 #WorldPlaces.ShowMap
 #WorldPlaces.MapOn
 #WorldPlaces.MapOff
+#WorldPlaces.MapStatus
 #WorldPlaces.ReportText
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
@@ -169,9 +170,11 @@ installation.
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are `true`/`false` flags for the
 map state, `#WorldPlaces.TranslationMap` is the translated label ("Karte" /
-"Map"). The same values are published as `#WorldPlacesMapOn`,
-`#WorldPlacesMapOff` and `#WorldPlacesTranslationMap` for skins that omit the
-dot in the property name.
+"Map"). `#WorldPlaces.MapStatus` is the translated state label for the map
+on/off button (control 3): "Karte ein" / "Karte aus", "Map on" / "Map off" and
+the other MediaPortal languages. The same values are published as
+`#WorldPlacesMapOn`, `#WorldPlacesMapOff` and `#WorldPlacesTranslationMap` for
+skins that omit the dot in the property name.
 `#WorldPlaces.MapZoom` is the active zoom level (10 to 16),
 `#WorldPlaces.MapZoomStep` the step out of all levels ("3 / 7") and
 `#WorldPlaces.TranslationZoomMap` the translated label for the map zoom

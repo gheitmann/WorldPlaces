@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.23 - 2026-12-26
+
+- The view selection dialog (button `Ansicht...` / `View`) no longer enables the dialog button of the skin's `DialogSelect.xml`. In several skins that button (control id 5) belongs to the video dialogs and reads `IMDB` or `TMDB/IMDB`, so it appeared at the bottom of the view list.
+- `BACK` from the overlay returns to the list entry that was selected before; the window no longer jumps back to the first webcam on the reload triggered by closing the overlay.
+- New property `#WorldPlaces.MapStatus`: translated label for the map on/off button (control 3), "Karte ein" / "Karte aus" (`Map on` / `Map off`) in the MediaPortal languages. The skin templates use it as the label of control 3.
+
 ## 2.1.22 - 2026-12-25
 
 - New properties `#WorldPlaces.ItemIndex` (1-based position of the selected webcam) and `#WorldPlaces.ItemCount` (number of entries in the active list); together they show a counter such as `3/14`.

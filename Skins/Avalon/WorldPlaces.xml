@@ -279,7 +279,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>Karte an/aus</label>
+      <label>#WorldPlaces.MapStatus</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
