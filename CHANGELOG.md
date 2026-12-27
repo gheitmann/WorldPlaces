@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.28 - 2026-12-28
+
+- Rating dialog: the stars now follow the entry highlighted in the list (`0 / 5` shows no star, `4 / 5` four stars, `Ohne Bewertung` none) and update on every selection change. Besides `#WorldPlaces.RatingStar1` … `RatingStar5` the plugin sets `RatingStar1Visible` … `RatingStar5Visible` and `RatingStarCount`, so a layout with a static star texture (e.g. the DefaultWideHD `star.png`) can hide the unused stars with `string.equals(#WorldPlaces.RatingStar1Visible,true)`.
+- Configuration: new button "Reset all ratings" clears the stored ratings and the rating fields of the own lists.
+- `extras\DefaultWideHD\WorldPlaces.xml` uses `star.png` with the `RatingStarNVisible` conditions; `SKINNING.md` documents the properties.
+
 ## 2.1.27 - 2026-12-27
 
 - Rating dialog: the current value is drawn as a row of five stars (40 px, centre distance 60 px, textures `WorldPlaces_star_on.png` / `WorldPlaces_star_off.png`), the list runs 0 / 5 to 5 / 5 and ends with "Ohne Bewertung" / "No rating"; the stored value is preselected. The dialog is an in-window overlay (controls 60-65, 70, 71) driven by `#WorldPlaces.RatingDialogActive`, `RatingHeading` and `RatingStar1` … `RatingStar5`; layouts without those controls fall back to the plain selection dialog in the new order.

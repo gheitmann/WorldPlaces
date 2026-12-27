@@ -147,6 +147,21 @@ Rathaus`) and the five textures `#WorldPlaces.RatingStar1` … `RatingStar5`
 folder), and puts the entries `0 / 5` … `5 / 5` plus `Ohne Bewertung` /
 `No rating` into the list control.
 
+The stars follow the entry highlighted in the rating list (0 / 5 shows no
+star, 4 / 5 four stars, `Ohne Bewertung` none), not the stored value. Besides
+the textures the plugin sets `#WorldPlaces.RatingStar1Visible` …
+`RatingStar5Visible` (`true`/`false`) and `#WorldPlaces.RatingStarCount`
+(`0` … `5`) on every selection change, so a skin can also use one static star
+texture and gate each control:
+
+```xml
+<texture>star.png</texture>
+<visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar1Visible,true)</visible>
+```
+
+The DefaultWideHD layout in `extras\DefaultWideHD` uses this form with the
+skin's own `star.png`; the other layouts keep the on/off textures.
+
 Required controls (all visible only with
 `string.equals(#WorldPlaces.RatingDialogActive,true)`):
 
@@ -154,7 +169,7 @@ Required controls (all visible only with
 |---|---|---|
 | 70 | image | full-screen dim (`white.png`, `colordiffuse` `cc000000`) |
 | 71 | label | heading, label `#WorldPlaces.RatingHeading` |
-| 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
+| 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5` or any static texture plus `string.equals(#WorldPlaces.RatingStar1Visible,true)` … `RatingStar5Visible`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
 | 60 | listcontrol | the rating list, x 560, y 350, 800x400 |
 
 The rating list is filled by the plugin; the skin provides fonts and colors

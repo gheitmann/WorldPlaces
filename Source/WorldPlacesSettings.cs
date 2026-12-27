@@ -384,6 +384,32 @@ namespace WorldPlaces
             }
         }
 
+        /// <summary>
+        /// Drops every user rating: the stored overrides and the rating values
+        /// of the own lists. Catalogue entries keep the rating of their JSON
+        /// source, which is not a user rating.
+        /// </summary>
+        internal void ResetAllRatings()
+        {
+            if (RatingOverrides != null)
+            {
+                RatingOverrides.Clear();
+            }
+            foreach (WebcamList list in OwnLists)
+            {
+                if (list != null && list.Webcams != null)
+                {
+                    foreach (WebcamInfo webcam in list.Webcams)
+                    {
+                        if (webcam != null)
+                        {
+                            webcam.Rating = 0;
+                        }
+                    }
+                }
+            }
+        }
+
         internal string ActiveListName(bool german)
         {
             if (IsCatalogSource)

@@ -51,6 +51,7 @@ namespace WorldPlaces
         private readonly CheckBox mapBox;
         private readonly CheckBox countViewsBox;
         private readonly Button resetViewsButton;
+        private readonly Button resetRatingsButton;
         private WebcamCatalog activeCatalog;
         private WebcamList activeList;
         private int currentIndex;
@@ -350,14 +351,20 @@ namespace WorldPlaces
 
             countViewsBox = new CheckBox();
             countViewsBox.Text = "Count views when an image is shown in the overlay";
-            countViewsBox.SetBounds(14, 120, 330, 24);
+            countViewsBox.SetBounds(14, 120, 250, 24);
             sourceGroup.Controls.Add(countViewsBox);
 
             resetViewsButton = new Button();
             resetViewsButton.Text = "Reset all views";
-            resetViewsButton.SetBounds(420, 118, 110, 26);
+            resetViewsButton.SetBounds(270, 118, 120, 26);
             resetViewsButton.Click += delegate { ResetAllViews(); };
             sourceGroup.Controls.Add(resetViewsButton);
+
+            resetRatingsButton = new Button();
+            resetRatingsButton.Text = "Reset all ratings";
+            resetRatingsButton.SetBounds(400, 118, 135, 26);
+            resetRatingsButton.Click += delegate { ResetAllRatings(); };
+            sourceGroup.Controls.Add(resetRatingsButton);
 
             Label schema = new Label();
             schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
@@ -698,6 +705,20 @@ namespace WorldPlaces
             settings.ResetAllViews();
             LoadWebcam(currentIndex);
             infoLabel.Text = "All views set to 0.";
+        }
+
+        private void ResetAllRatings()
+        {
+            CommitEditor();
+            CommitListFields();
+            string message = "Delete all user ratings for all webcams?";
+            if (MessageBox.Show(this, message, "World Places", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                return;
+            }
+            settings.ResetAllRatings();
+            LoadWebcam(currentIndex);
+            infoLabel.Text = "All ratings deleted.";
         }
 
         private void CommitListFields()

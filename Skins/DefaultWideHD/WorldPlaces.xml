@@ -420,8 +420,8 @@
       <posY>272</posY>
       <width>40</width>
       <height>40</height>
-      <texture>#WorldPlaces.RatingStar1</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <texture>star.png</texture>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar1Visible,true)</visible>
     </control>
     <control>
       <description>rating star 2</description>
@@ -431,8 +431,8 @@
       <posY>272</posY>
       <width>40</width>
       <height>40</height>
-      <texture>#WorldPlaces.RatingStar2</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <texture>star.png</texture>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar2Visible,true)</visible>
     </control>
     <control>
       <description>rating star 3</description>
@@ -442,8 +442,8 @@
       <posY>272</posY>
       <width>40</width>
       <height>40</height>
-      <texture>#WorldPlaces.RatingStar3</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <texture>star.png</texture>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar3Visible,true)</visible>
     </control>
     <control>
       <description>rating star 4</description>
@@ -453,8 +453,8 @@
       <posY>272</posY>
       <width>40</width>
       <height>40</height>
-      <texture>#WorldPlaces.RatingStar4</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <texture>star.png</texture>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar4Visible,true)</visible>
     </control>
     <control>
       <description>rating star 5</description>
@@ -464,8 +464,8 @@
       <posY>272</posY>
       <width>40</width>
       <height>40</height>
-      <texture>#WorldPlaces.RatingStar5</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <texture>star.png</texture>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar5Visible,true)</visible>
     </control>
     <control>
       <description>rating dialog list</description>

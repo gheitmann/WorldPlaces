@@ -2462,7 +2462,7 @@ namespace WorldPlaces
             ratingDialogWebcam = webcam;
             ratingDialogOpen = true;
             ratingReturnFocus = GetFocusControlId();
-            SetRatingStars(effective);
+            SetRatingStars(initial >= 0 && initial <= 5 ? initial : 0);
             Set("RatingHeading", TranslateSearch("rating") + ": " + webcam.Title);
             list.Clear();
             for (int value = 0; value <= 5; value++)
@@ -2483,11 +2483,40 @@ namespace WorldPlaces
 
         private void SetRatingStars(int rating)
         {
+            if (rating < 0)
+            {
+                rating = 0;
+            }
+            if (rating > 5)
+            {
+                rating = 5;
+            }
             for (int star = 1; star <= 5; star++)
             {
-                Set("RatingStar" + star.ToString(CultureInfo.InvariantCulture),
-                    rating >= star ? "WorldPlaces_star_on.png" : "WorldPlaces_star_off.png");
+                bool on = rating >= star;
+                string number = star.ToString(CultureInfo.InvariantCulture);
+                Set("RatingStar" + number,
+                    on ? "WorldPlaces_star_on.png" : "WorldPlaces_star_off.png");
+                Set("RatingStar" + number + "Visible", on ? "true" : "false");
             }
+            Set("RatingStarCount", rating.ToString(CultureInfo.InvariantCulture));
+        }
+
+        // Stars follow the entry highlighted in the rating list, not the stored
+        // value: 0 / 5 shows no star, 4 / 5 four stars, No rating none.
+        private void UpdateRatingStarsFromSelection()
+        {
+            if (!ratingDialogOpen)
+            {
+                return;
+            }
+            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
+            if (list == null)
+            {
+                return;
+            }
+            int index = list.SelectedListItemIndex;
+            SetRatingStars(index >= 0 && index <= 5 ? index : 0);
         }
 
         private void CloseRatingDialog()
@@ -2853,6 +2882,7 @@ namespace WorldPlaces
                     return;
                 }
                 base.OnAction(action);
+                UpdateRatingStarsFromSelection();
                 return;
             }
 
