@@ -28,6 +28,8 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 4 | `button` | cycle the facade layout (thumbnail panel, filmstrip, cover flow) |
 | 5 | `button` | zoom the map one level further (levels 10 to 16, then back to 10) |
 | 9 | `button` | refresh |
+| 10 | `button` | search: opens the "Suchparameter" / "Search parameters" dialog (title, place, country, rating, no filter) |
+| 11 | `button` | rating: opens the 0-5 rating dialog for the selected webcam (also `F9`) |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
@@ -123,7 +125,53 @@ overlay to the enlarged map view.
 #WorldPlaces.OverlayMode
 #WorldPlaces.OverlayZoom
 #WorldPlaces.OverlayFooter
+#WorldPlaces.TranslationSearch
+#WorldPlaces.TranslationSearchParameters
+#WorldPlaces.TranslationSearchTitle
+#WorldPlaces.TranslationSearchPlace
+#WorldPlaces.TranslationSearchCountry
+#WorldPlaces.TranslationNoFilter
+#WorldPlaces.FilterActive
+#WorldPlaces.FilterField
+#WorldPlaces.FilterText
+#WorldPlaces.FilterStatus
 ```
+
+## Search and rating (2.1.26)
+
+Button `10` ("`#WorldPlaces.TranslationSearch`", "Suche nach" / "Search by") is
+the search button. The first press opens the dialog "Suchparameter" / "Search
+parameters" with the entries Title, Place, Country, Rating and No filter. For
+Title, Place and Country the MediaPortal virtual keyboard asks for the term; for
+Rating the dialog lists "at least 1" … "at least 5". The filter applies to the
+list that is currently shown (built-in catalog, own list or JSON endpoint) and
+matches a case-insensitive substring. It stays active across a refresh (`REC`)
+and is cleared when the window is opened from a menu; "No filter" or an empty
+term clears it at once.
+
+`#WorldPlaces.FilterActive` is `true`/`false`; `FilterField` and `FilterText`
+name the parameter and the term; `FilterStatus` and `Status` read like
+"Filter: Ort = Paris - 3 von 14 Webcams" / "Filter: Place = Paris - 3 of 14
+webcams". `#WorldPlaces.ListCount` stays the number of entries in the list,
+`#WorldPlaces.ItemCount` and `#WorldPlaces.Count` are the number of hits.
+
+Button `11` ("`#WorldPlaces.TranslationRating`", "Bewertung" / "Rating") and
+`F9` (keymap context menu / action menu) open the rating dialog for the selected
+webcam: 5 … 0 stars plus "Ohne Bewertung" / "No rating", which drops the user's
+rating again. The rating is stored per image URL (`ratings` in MediaPortal.xml,
+the same key as `viewCounts`) and overrides the `Rating` value of the list or
+JSON entry, so it works for the read-only catalogs as well.
+`#WorldPlaces.LocationItemRating` and the facade's third line show the stored
+value; an own list keeps its own `Rating` field as the fallback.
+
+All labels are properties in the MediaPortal languages (same tables as
+`TranslationZoomMap`): `TranslationSearch`, `TranslationSearchParameters`,
+`TranslationSearchTitle`, `TranslationSearchPlace`, `TranslationSearchCountry`,
+`TranslationRating` and `TranslationNoFilter`.
+
+The control ids 10 and 11 are free in every shipped template; a skin without
+them still has the features through `F9` (rating) — the search needs the
+button.
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are string properties with the
 value `true` or `false` (whichever applies is `true`, the other one `false`)

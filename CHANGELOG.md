@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.26 - 2026-12-27
+
+- Search in the GUI: new button `Suche nach` / `Search by` (control 10) opens the dialog `Suchparameter` / `Search parameters` with Title, Place, Country, Rating and No filter. For Title, Place and Country the MediaPortal virtual keyboard asks for the term; Rating offers "at least 1" to "at least 5". The filter applies to the active list (built-in catalog, own list or JSON endpoint), matches a case-insensitive substring and stays active across a refresh. The status line names the filter and the hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
+- New properties `#WorldPlaces.FilterActive`, `FilterField`, `FilterText` and `FilterStatus`; `#WorldPlaces.ListCount` stays the number of entries of the list while `#WorldPlaces.ItemCount` and `#WorldPlaces.Count` count the hits.
+- User rating 0-5 for a webcam: new button `Bewertung` / `Rating` (control 11) and `F9` (context/action menu) open a rating dialog (5 … 0 plus `Ohne Bewertung` / `No rating`). The rating is stored per image URL in MediaPortal.xml (`ratings`, same key as the view counters) and overrides the rating of the list or JSON entry, so it also works for the read-only catalogs. `#WorldPlaces.LocationItemRating` and the facade's third line show the stored value.
+- New translated label properties `TranslationSearch`, `TranslationSearchParameters`, `TranslationSearchTitle`, `TranslationSearchPlace`, `TranslationSearchCountry`, `TranslationNoFilter`; `TranslationRating` now uses the same language table.
+- Skin templates: all 26 per-skin layouts and the DefaultWideHD layout in `extras\DefaultWideHD` get the two buttons 10 and 11 (navigation chain updated); `SKINNING.md` documents controls, properties and storage.
+
 ## 2.1.25 - 2026-12-26
 
 - The view selection dialog (`Ansicht...` / `View`) now hides the dialog button of the skin's `DialogSelect.xml` (control id 5) instead of only disabling it. Several skins label that control `IMDB` or `TMDB/IMDB`; a disabled button still drew its label below the list.

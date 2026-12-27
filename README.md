@@ -92,6 +92,15 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
 - Settings in MediaPortal Configuration (Plugins → World Places → Config) for
   the active list, webcams, view counter, JSON source, refresh and map.
+- Search: the "Suche nach" / "Search by" button (control 10) opens the
+  "Suchparameter" / "Search parameters" dialog (title, place, country, rating,
+  no filter); the term is entered on the MediaPortal virtual keyboard. The
+  filter matches a case-insensitive substring in the active list, the status
+  line names filter and hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
+- Active rating: the "Bewertung" / "Rating" button (control 11) or `F9` opens
+  the rating dialog 5 … 0 plus "Ohne Bewertung" / "No rating". The rating is
+  stored per image URL in MediaPortal.xml (`ratings`), overrides the rating from
+  a list or JSON entry and works for the read-only catalogs too.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 

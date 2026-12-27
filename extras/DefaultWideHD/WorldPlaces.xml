@@ -516,6 +516,26 @@
           <id>5</id>
           <label>#WorldPlaces.TranslationZoomMap</label>
           <onup>9</onup>
+          <ondown>10</ondown>
+		  <onright>50</onright>
+		  <onleft>50</onleft>
+		</control>
+        <control>
+          <description>search button</description>
+          <type>button</type>
+          <id>10</id>
+          <label>#WorldPlaces.TranslationSearch</label>
+          <onup>5</onup>
+          <ondown>11</ondown>
+		  <onright>50</onright>
+		  <onleft>50</onleft>
+		</control>
+        <control>
+          <description>rating button</description>
+          <type>button</type>
+          <id>11</id>
+          <label>#WorldPlaces.TranslationRating</label>
+          <onup>10</onup>
           <ondown>2</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
