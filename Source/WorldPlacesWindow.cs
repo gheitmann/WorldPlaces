@@ -18,6 +18,8 @@ namespace WorldPlaces
         private const int ZoomButtonId = 5;
         private const int SearchButtonId = 10;
         private const int RatingButtonId = 11;
+        private const int RestoreButtonId = 12;
+        private const int RatingDialogListId = 60;
 
         [SkinControl(50)] protected GUIControl webcamControl = null;
 
@@ -44,6 +46,10 @@ namespace WorldPlaces
         private readonly List<GUIListItem> facadeItems = new List<GUIListItem>();
         private int loadGeneration;
         private readonly HashSet<WebcamInfo> pendingMaps = new HashSet<WebcamInfo>();
+        private bool ratingDialogOpen;
+        private WebcamInfo ratingDialogWebcam;
+        private int ratingReturnFocus;
+        private System.Windows.Forms.Timer focusTimer;
 
         public WorldPlacesWindow()
         {
@@ -68,6 +74,12 @@ namespace WorldPlaces
             destroyed = false;
             loading = false;
             facadeFocused = false;
+            ratingDialogOpen = false;
+            ratingDialogWebcam = null;
+            DisposeFocusTimer();
+            Set("RatingDialogActive", "false");
+            Set("ListEmpty", "false");
+            SetRatingStars(0);
             // Opening the window from a menu starts with the full list again;
             // returning from the overlay or a refresh keeps the active search.
             bool freshOpen = !ReferenceEquals(Current, this);
@@ -134,6 +146,9 @@ namespace WorldPlaces
 
         protected override void OnPageDestroy(int newWindowId)
         {
+            DisposeFocusTimer();
+            ratingDialogOpen = false;
+            ratingDialogWebcam = null;
             if (newWindowId == WorldPlacesOverlayWindow.OverlayId)
             {
                 // MediaPortal deinitialises this window while the overlay window
@@ -623,9 +638,10 @@ namespace WorldPlaces
                 WebcamInfo webcam = webcams[i];
                 GUIListItem item = new GUIListItem(webcam.Title);
                 item.ItemId = i;
-                item.Label2 = webcam.Place + (string.IsNullOrEmpty(webcam.Country) ? string.Empty : ", " + webcam.Country);
-                int labelRating = settings.GetRating(webcam);
-                item.Label3 = labelRating > 0 ? labelRating + " / 5" : string.Empty;
+                // The rating rides on the second label: a third label is drawn on the
+                // same line in the 1.39 list controls and overlapped the place text.
+                item.Label2 = BuildItemLabel2(webcam);
+                item.Label3 = string.Empty;
                 if (!string.IsNullOrEmpty(webcam.CurrentImage) && File.Exists(webcam.CurrentImage))
                 {
                     // Facade thumbs (thumbnail panel, filmstrip, cover flow) use the
@@ -637,6 +653,30 @@ namespace WorldPlaces
                 facadeItems.Add(item);
                 AddItem(item);
             }
+        }
+
+        private string BuildItemLabel2(WebcamInfo webcam)
+        {
+            string text = webcam.Place + (string.IsNullOrEmpty(webcam.Country) ? string.Empty : ", " + webcam.Country);
+            int rating = settings.GetRating(webcam);
+            if (rating > 0)
+            {
+                string ratingText = rating.ToString(CultureInfo.InvariantCulture) + " / 5";
+                text = text.Length == 0 ? ratingText : text + "  -  " + ratingText;
+            }
+            return text;
+        }
+
+        private void RefreshSelectedItemLabel()
+        {
+            if (webcams == null || selectedIndex < 0 || selectedIndex >= webcams.Count || selectedIndex >= facadeItems.Count)
+            {
+                return;
+            }
+            GUIListItem item = facadeItems[selectedIndex];
+            item.Label2 = BuildItemLabel2(webcams[selectedIndex]);
+            item.Label3 = string.Empty;
+            RefreshFacade();
         }
 
         private GUIFacadeControl Facade
@@ -1805,6 +1845,43 @@ namespace WorldPlaces
                 { "uk", "\u0411\u0435\u0437 \u043e\u0446\u0456\u043d\u043a\u0438" },
                 { "zh", "\u65e0\u8bc4\u5206" }
                 } },
+            { "restoreList", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Volle Liste wiederherstellen" },
+                { "en", "Restore full list" },
+                { "bg", "\u0412\u044a\u0437\u0441\u0442\u0430\u043d\u043e\u0432\u044f\u0432\u0430\u043d\u0435 \u043d\u0430 \u043f\u044a\u043b\u043d\u0438\u044f \u0441\u043f\u0438\u0441\u044a\u043a" },
+                { "ca", "Restaura la llista completa" },
+                { "cs", "Obnovit cel\u00fd seznam" },
+                { "cy", "Adfer y rhestr lawn" },
+                { "da", "Gendan hele listen" },
+                { "el", "\u0395\u03c0\u03b1\u03bd\u03b1\u03c6\u03bf\u03c1\u03ac \u03c0\u03bb\u03ae\u03c1\u03bf\u03c5\u03c2 \u03bb\u03af\u03c3\u03c4\u03b1\u03c2" },
+                { "es", "Restaurar lista completa" },
+                { "et", "Taasta kogu nimekiri" },
+                { "eu", "Zerrenda osoa berrezarri" },
+                { "fi", "Palauta koko luettelo" },
+                { "fo", "Endurstovna heila listan" },
+                { "fr", "R\u00e9tablir la liste compl\u00e8te" },
+                { "he", "\u05e9\u05d7\u05d6\u05e8 \u05d0\u05ea \u05d4\u05e8\u05e9\u05d9\u05de\u05d4 \u05d4\u05de\u05dc\u05d0\u05d4" },
+                { "hr", "Vrati cijeli popis" },
+                { "hu", "Teljes lista vissza\u00e1ll\u00edt\u00e1sa" },
+                { "id", "Pulihkan daftar lengkap" },
+                { "is", "Endurheimta allan listann" },
+                { "it", "Ripristina elenco completo" },
+                { "ko", "\uc804\uccb4 \ubaa9\ub85d \ubcf5\uc6d0" },
+                { "mk", "\u0412\u0440\u0430\u0442\u0438 \u0458\u0430 \u0446\u0435\u043b\u0430\u0442\u0430 \u043b\u0438\u0441\u0442\u0430" },
+                { "nl", "Volledige lijst herstellen" },
+                { "no", "Gjenopprett hele listen" },
+                { "pl", "Przywr\u00f3\u0107 pe\u0142n\u0105 list\u0119" },
+                { "pt", "Restaurar lista completa" },
+                { "ro", "Restabile\u0219te lista complet\u0103" },
+                { "ru", "\u0412\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u043f\u043e\u043b\u043d\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a" },
+                { "sk", "Obnovi\u0165 cel\u00fd zoznam" },
+                { "sl", "Obnovi celoten seznam" },
+                { "sv", "\u00c5terst\u00e4ll hela listan" },
+                { "tr", "Tam listeyi geri y\u00fckle" },
+                { "uk", "\u0412\u0456\u0434\u043d\u043e\u0432\u0438\u0442\u0438 \u043f\u043e\u0432\u043d\u0438\u0439 \u0441\u043f\u0438\u0441\u043e\u043a" },
+                { "zh", "\u6062\u590d\u5b8c\u6574\u5217\u8868" }
+                } },
             };
 
         internal static string TranslateSearch(string key, string culture)
@@ -2005,6 +2082,7 @@ namespace WorldPlaces
                 : string.Empty);
 
             Set("FilterStatus", BuildFilterStatus());
+            Set("ListEmpty", (active && webcams != null && webcams.Count == 0) ? "true" : "false");
 
         }
 
@@ -2094,7 +2172,7 @@ namespace WorldPlaces
 
                 DisplayWebcam(0);
 
-                FocusFacadeOnce();
+                GUIControl.FocusControl(GetID, 50);
 
                 StartMediaLoad(loadGeneration, false);
 
@@ -2119,6 +2197,8 @@ namespace WorldPlaces
                     ? T("Keine Webcams konfiguriert. Einstellungen in der MediaPortal-Konfiguration.", "No webcams configured. Settings are in MediaPortal Configuration.")
 
                     : T("Keine Webcam passt zum Filter.", "No webcam matches the filter."));
+
+                FocusLater(RestoreButtonId);
 
             }
 
@@ -2240,8 +2320,6 @@ namespace WorldPlaces
 
                 keyboard.Reset();
 
-                keyboard.Label = TranslateSearch("searchBy") + ": " + FilterFieldLabel(field);
-
                 keyboard.Text = value;
 
                 keyboard.DoModal(GetID);
@@ -2358,111 +2436,185 @@ namespace WorldPlaces
 
 
 
-        // Rating dialog (button 11 or F9): stores the user's rating 0-5 for the
-
-        // selected webcam, per image key in MediaPortal.xml like the view counts.
-
+        // Rating dialog (button 11 or F9): an in-window overlay with the current
+        // value as a row of five stars and a list from 0 / 5 to 5 / 5 plus
+        // "Ohne Bewertung". The stored value lives per image key in
+        // MediaPortal.xml, same key as the view counters.
         private void ShowRatingDialog()
-
         {
-
+            if (ratingDialogOpen)
+            {
+                return;
+            }
             if (webcams == null || webcams.Count == 0 || selectedIndex < 0 || selectedIndex >= webcams.Count)
-
             {
-
                 return;
-
             }
-
             WebcamInfo webcam = webcams[selectedIndex];
-
-            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
-
-            if (dialog == null)
-
+            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
+            if (list == null)
             {
-
+                ShowRatingDialogLegacy(webcam);
                 return;
-
             }
-
-            dialog.Reset();
-
-            dialog.SetHeading(TranslateSearch("rating") + ": " + webcam.Title);
-
-            // Index 0 is 5 stars, index 5 is 0 stars; the last entry removes the stored rating.
-
-            for (int value = 5; value >= 0; value--)
-
+            int effective = settings.GetRating(webcam);
+            int initial = settings.HasStoredRating(webcam) ? effective : 6;
+            ratingDialogWebcam = webcam;
+            ratingDialogOpen = true;
+            ratingReturnFocus = GetFocusControlId();
+            SetRatingStars(effective);
+            Set("RatingHeading", TranslateSearch("rating") + ": " + webcam.Title);
+            list.Clear();
+            for (int value = 0; value <= 5; value++)
             {
-
-                dialog.Add(value.ToString(CultureInfo.InvariantCulture) + " / 5");
-
+                GUIListItem item = new GUIListItem(value.ToString(CultureInfo.InvariantCulture) + " / 5");
+                item.ItemId = value;
+                list.Add(item);
             }
-
-            dialog.Add(TranslateSearch("noRating"));
-
-            GUIControl.HideControl(dialog.GetID, 5);
-
-            dialog.DoModal(GetID);
-
-            int selected = dialog.SelectedLabel;
-
-            if (selected < 0)
-
-            {
-
-                return;
-
-            }
-
-            if (selected == 6)
-
-            {
-
-                settings.ClearRating(webcam);
-
-            }
-
-            else
-
-            {
-
-                settings.SetRating(webcam, 5 - selected);
-
-            }
-
-            settings.Save();
-
-            Log.Info("WorldPlaces: rating " + (selected == 6 ? "cleared" : (5 - selected).ToString(CultureInfo.InvariantCulture)) +
-
-                     " for " + webcam.Title);
-
-            if (selectedIndex >= 0 && selectedIndex < facadeItems.Count)
-
-            {
-
-                int labelRating = settings.GetRating(webcam);
-
-                facadeItems[selectedIndex].Label3 = labelRating > 0 ? labelRating + " / 5" : string.Empty;
-
-            }
-
-            if (filterField == "rating")
-
-            {
-
-                ApplyFilterChange();
-
-                return;
-
-            }
-
-            DisplayWebcam(selectedIndex);
-
+            GUIListItem noRating = new GUIListItem(TranslateSearch("noRating"));
+            noRating.ItemId = -1;
+            list.Add(noRating);
+            list.SelectedListItemIndex = initial;
+            Set("RatingDialogActive", "true");
+            FocusLater(RatingDialogListId);
+            Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective +
+                ", selected=" + initial);
         }
 
+        private void SetRatingStars(int rating)
+        {
+            for (int star = 1; star <= 5; star++)
+            {
+                Set("RatingStar" + star.ToString(CultureInfo.InvariantCulture),
+                    rating >= star ? "WorldPlaces_star_on.png" : "WorldPlaces_star_off.png");
+            }
+        }
 
+        private void CloseRatingDialog()
+        {
+            if (!ratingDialogOpen)
+            {
+                return;
+            }
+            ratingDialogOpen = false;
+            ratingDialogWebcam = null;
+            DisposeFocusTimer();
+            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
+            if (list != null)
+            {
+                try
+                {
+                    list.Clear();
+                }
+                catch (Exception ex)
+                {
+                    Log.Info("WorldPlaces: could not clear the rating dialog list: " + ex.GetType().Name);
+                }
+            }
+            Set("RatingDialogActive", "false");
+            int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
+            ratingReturnFocus = 0;
+            GUIControl.FocusControl(GetID, returnFocus);
+        }
+
+        private void ApplyRating(int value)
+        {
+            WebcamInfo webcam = ratingDialogWebcam;
+            CloseRatingDialog();
+            if (webcam == null)
+            {
+                return;
+            }
+            if (value < 0)
+            {
+                settings.ClearRating(webcam);
+            }
+            else
+            {
+                settings.SetRating(webcam, value);
+            }
+            settings.Save();
+            Log.Info("WorldPlaces: rating " + (value < 0 ? "cleared" : value.ToString(CultureInfo.InvariantCulture)) +
+                " for " + webcam.Title);
+            RefreshSelectedItemLabel();
+            if (filterField == "rating")
+            {
+                ApplyFilterChange();
+                return;
+            }
+            DisplayWebcam(selectedIndex);
+        }
+
+        // Fallback for skin layouts without the rating overlay controls (60-65,
+        // 70, 71): the plain selection dialog, now ordered 0 / 5 to 5 / 5.
+        private void ShowRatingDialogLegacy(WebcamInfo webcam)
+        {
+            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.Reset();
+            dialog.SetHeading(TranslateSearch("rating") + ": " + webcam.Title);
+            for (int value = 0; value <= 5; value++)
+            {
+                dialog.Add(value.ToString(CultureInfo.InvariantCulture) + " / 5");
+            }
+            dialog.Add(TranslateSearch("noRating"));
+            GUIControl.HideControl(dialog.GetID, 5);
+            dialog.DoModal(GetID);
+            int selected = dialog.SelectedLabel;
+            if (selected < 0)
+            {
+                return;
+            }
+            int rating = selected <= 5 ? selected : -1;
+            if (rating < 0)
+            {
+                settings.ClearRating(webcam);
+            }
+            else
+            {
+                settings.SetRating(webcam, rating);
+            }
+            settings.Save();
+            Log.Info("WorldPlaces: rating " + (rating < 0 ? "cleared" : rating.ToString(CultureInfo.InvariantCulture)) +
+                " for " + webcam.Title);
+            RefreshSelectedItemLabel();
+            if (filterField == "rating")
+            {
+                ApplyFilterChange();
+                return;
+            }
+            DisplayWebcam(selectedIndex);
+        }
+
+        private void FocusLater(int controlId)
+        {
+            DisposeFocusTimer();
+            focusTimer = new System.Windows.Forms.Timer();
+            focusTimer.Interval = 150;
+            focusTimer.Tick += delegate
+            {
+                DisposeFocusTimer();
+                if (destroyed)
+                {
+                    return;
+                }
+                GUIControl.FocusControl(GetID, controlId);
+            };
+            focusTimer.Start();
+        }
+
+        private void DisposeFocusTimer()
+        {
+            if (focusTimer != null)
+            {
+                focusTimer.Stop();
+                focusTimer.Dispose();
+                focusTimer = null;
+            }
+        }
 
         private void SetTranslations()
         {
@@ -2479,6 +2631,7 @@ namespace WorldPlaces
             Set("TranslationSearchPlace", TranslateSearch("place"));
             Set("TranslationSearchCountry", TranslateSearch("country"));
             Set("TranslationNoFilter", TranslateSearch("noFilter"));
+            Set("TranslationRestoreList", TranslateSearch("restoreList"));
             string translationMap = T("Karte", "Map");
             Set("TranslationMap", translationMap);
             GUIPropertyManager.SetProperty("WorldPlacesTranslationMap", translationMap);
@@ -2688,6 +2841,21 @@ namespace WorldPlaces
 
         public override void OnAction(MediaPortal.GUI.Library.Action action)
         {
+            if (ratingDialogOpen)
+            {
+                MediaPortal.GUI.Library.Action.ActionType ratingAction = action.wID;
+                if (ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU ||
+                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_CLOSE_DIALOG ||
+                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
+                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
+                {
+                    CloseRatingDialog();
+                    return;
+                }
+                base.OnAction(action);
+                return;
+            }
+
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU)
             {
                 GUIWindowManager.ShowPreviousWindow();
@@ -2778,6 +2946,17 @@ namespace WorldPlaces
                     return;
                 case RatingButtonId:
                     ShowRatingDialog();
+                    return;
+                case RestoreButtonId:
+                    ClearFilter();
+                    return;
+                case RatingDialogListId:
+                    if (ratingDialogOpen && actionType == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM)
+                    {
+                        GUIListControl list = control as GUIListControl;
+                        int index = list != null ? list.SelectedListItemIndex : -1;
+                        ApplyRating(index >= 0 && index <= 5 ? index : -1);
+                    }
                     return;
             }
             base.OnClicked(controlId, control, actionType);

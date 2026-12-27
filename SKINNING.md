@@ -137,6 +137,37 @@ overlay to the enlarged map view.
 #WorldPlaces.FilterStatus
 ```
 
+## Rating overlay and restore button (2.1.27)
+
+The rating dialog is an in-window overlay so a skin does not need a second
+dialog file. It becomes visible while `#WorldPlaces.RatingDialogActive` is
+`true`; the plugin fills `#WorldPlaces.RatingHeading` (e.g. `Bewertung: Rotes
+Rathaus`) and the five textures `#WorldPlaces.RatingStar1` … `RatingStar5`
+(`WorldPlaces_star_on.png` / `WorldPlaces_star_off.png` in the skin's `media`
+folder), and puts the entries `0 / 5` … `5 / 5` plus `Ohne Bewertung` /
+`No rating` into the list control.
+
+Required controls (all visible only with
+`string.equals(#WorldPlaces.RatingDialogActive,true)`):
+
+| id | type | purpose |
+|---|---|---|
+| 70 | image | full-screen dim (`white.png`, `colordiffuse` `cc000000`) |
+| 71 | label | heading, label `#WorldPlaces.RatingHeading` |
+| 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
+| 60 | listcontrol | the rating list, x 560, y 350, 800x400 |
+
+The rating list is filled by the plugin; the skin provides fonts and colors
+like for any listcontrol. Without control 60 the plugin falls back to the
+standard `DialogSelect.xml` list (0 / 5 … 5 / 5, then No rating).
+
+`#WorldPlaces.ListEmpty` is `true` while an active filter has no hits. Control
+`12` (button, label `#WorldPlaces.TranslationRestoreList`, "Volle Liste
+wiederherstellen" / "Restore full list") is shown only then
+(`string.equals(#WorldPlaces.ListEmpty,true)`) and clears the filter on a
+press; the plugin moves the focus onto it after a filter leaves the list
+empty.
+
 ## Search and rating (2.1.26)
 
 Button `10` ("`#WorldPlaces.TranslationSearch`", "Suche nach" / "Search by") is

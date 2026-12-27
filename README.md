@@ -98,9 +98,14 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   filter matches a case-insensitive substring in the active list, the status
   line names filter and hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
 - Active rating: the "Bewertung" / "Rating" button (control 11) or `F9` opens
-  the rating dialog 5 … 0 plus "Ohne Bewertung" / "No rating". The rating is
-  stored per image URL in MediaPortal.xml (`ratings`), overrides the rating from
-  a list or JSON entry and works for the read-only catalogs too.
+  the rating overlay: the current value as a row of five stars and the list
+  0 / 5 … 5 / 5 plus "Ohne Bewertung" / "No rating" (the stored value is
+  preselected). The rating is stored per image URL in MediaPortal.xml
+  (`ratings`), overrides the rating from a list or JSON entry and works for
+  the read-only catalogs too. In the list the rating follows the place label
+  (`Berlin, Germany  -  3 / 5`) instead of a third label on the same line.
+- Search: when a filter leaves no entry, a `Volle Liste wiederherstellen` /
+  `Restore full list` button (control 12) appears and clears the filter.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 

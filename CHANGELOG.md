@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.27 - 2026-12-27
+
+- Rating dialog: the current value is drawn as a row of five stars (40 px, centre distance 60 px, textures `WorldPlaces_star_on.png` / `WorldPlaces_star_off.png`), the list runs 0 / 5 to 5 / 5 and ends with "Ohne Bewertung" / "No rating"; the stored value is preselected. The dialog is an in-window overlay (controls 60-65, 70, 71) driven by `#WorldPlaces.RatingDialogActive`, `RatingHeading` and `RatingStar1` … `RatingStar5`; layouts without those controls fall back to the plain selection dialog in the new order.
+- List rows: the rating is appended to the place label (`Berlin, Germany  -  3 / 5`) and the unused third label is cleared; it overlapped the place text on the same line in the 1.39 list controls.
+- Search: the virtual keyboard no longer sets a caption line above its input box (the "Suche nach …" text stayed over the input field in DefaultWideHD).
+- Search: with no hits a "Volle Liste wiederherstellen" / "Restore full list" button (control 12, `#WorldPlaces.TranslationRestoreList`, visible when `#WorldPlaces.ListEmpty` is `true`) clears the filter and returns to the facade.
+- Skin templates: all 27 layouts in `Skins\` and `extras\DefaultWideHD\WorldPlaces.xml` contain the new controls and the two star textures (`Media\WorldPlaces_star_on.png`, `WorldPlaces_star_off.png`); `SKINNING.md` documents them.
+
 ## 2.1.26 - 2026-12-27
 
 - Search in the GUI: new button `Suche nach` / `Search by` (control 10) opens the dialog `Suchparameter` / `Search parameters` with Title, Place, Country, Rating and No filter. For Title, Place and Country the MediaPortal virtual keyboard asks for the term; Rating offers "at least 1" to "at least 5". The filter applies to the active list (built-in catalog, own list or JSON endpoint), matches a case-insensitive substring and stays active across a refresh. The status line names the filter and the hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
