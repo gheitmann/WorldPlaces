@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.29 - 2026-12-28
+
+- Catalog `webcams-europe-capitals.json` expanded from 14 webcams in 5 capitals (Berlin, Vienna, Paris, Rome, London) to **53 live webcams in 32 European capitals**: Amsterdam, Athens, Belgrade, Berlin, Bern, Brussels, Bucharest, Budapest, Copenhagen, Dublin, Helsinki, Istanbul, Lisbon, Ljubljana, London, Luxembourg, Madrid, Monaco, Oslo, Paris, Podgorica, Prague, Riga, Rome, San Marino, Sarajevo, Stockholm, Tallinn, Valletta, Vienna, Warsaw and Zagreb.
+- Every capital has one live HD panorama (Windy webcam network, `current/full` 1280x720 to 1920x1080); landmark and inner-city cameras come from the sources already used or newly checked: Berlin (Rotes Rathaus, RBB), Vienna (Panomax Arsenal, Kronen Zeitung), Paris (Tour Eiffel, Saint-Germain-des-Pres, Seine Boulogne), Rome (Colosseo, Piazza Venezia), London (7 TfL cameras incl. Waterloo Bridge, Westminster Bridge, Kingsway), Prague (Prager Burg, Petrin, Wenzelsplatz, Altstadt), Athens (Akropolis, Syntagma), Madrid (Puerta del Sol, Calle de Alcala), Valletta (Grand Harbour) and San Marino (Altstadt).
+- Removed the Vienna KFV camera (image showed mostly sky); the upper-city location is covered by the Vienna panorama.
+- Fixed: `EnsureMap` could throw a `NullReferenceException` inside `HashSet<WebcamInfo>` when MediaPortal delivered an `ItemSelected` callback on a worker thread at the same time as the main thread requested a map (seen in the portable client right after loading the 53-entry catalog); the pending-map set is now guarded by a lock.
+- All 53 image URLs were fetched with the plugin's user agent when the catalog was built: HTTP 200, `image/jpeg`, 344x193 to 1920x1080, timestamps from the same night (except the two Panomax previews, which update on their own schedule).
+
 ## 2.1.28 - 2026-12-28
 
 - Rating dialog: the stars now follow the entry highlighted in the list (`0 / 5` shows no star, `4 / 5` four stars, `Ohne Bewertung` none) and update on every selection change. Besides `#WorldPlaces.RatingStar1` … `RatingStar5` the plugin sets `RatingStar1Visible` … `RatingStar5Visible` and `RatingStarCount`, so a layout with a static star texture (e.g. the DefaultWideHD `star.png`) can hide the unused stars with `string.equals(#WorldPlaces.RatingStar1Visible,true)`.

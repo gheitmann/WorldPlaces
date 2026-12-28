@@ -4,13 +4,13 @@
   "version": [
     2,
     1,
-    28,
+    29,
     0
   ],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldPlaces",
   "forum_page": "https://github.com/gheitmann/WorldPlaces",
-  "description": "Webcam viewer with manual webcams, a generic JSON source, OpenStreetMap tiles, search and rating.",
+  "description": "Webcam viewer with 32 European capitals (53 live webcams), manual webcams, a generic JSON source, OpenStreetMap tiles, search and rating.",
   "release_date": "2026-12-28T00:00:00",
   "files": [
     {

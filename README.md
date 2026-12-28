@@ -20,9 +20,15 @@ uses three open, user-controlled sources:
 1. **Built-in catalog** – the plugin ships curated JSON catalogs in
    `plugins\windows\Data\` and shows them as a selectable, read-only list. The
    first catalog is `webcams-europe-capitals.json` ("European Capitals" /
-   "Hauptstädte Europa") with city webcams of European capitals (Berlin,
-   Vienna, Paris, Rome, London). Each file is one catalog, so another region is
-   only a new JSON file with this shape:
+   "Hauptstädte Europa") with 53 live webcams in 32 European capitals
+   (Amsterdam, Athens, Belgrade, Berlin, Bern, Brussels, Bucharest, Budapest,
+   Copenhagen, Dublin, Helsinki, Istanbul, Lisbon, Ljubljana, London,
+   Luxembourg, Madrid, Monaco, Oslo, Paris, Podgorica, Prague, Riga, Rome,
+   San Marino, Sarajevo, Stockholm, Tallinn, Valletta, Vienna, Warsaw,
+   Zagreb). Every capital has at least one live panorama; Berlin, Vienna,
+   Paris, Rome, London, Prague, Athens, Madrid, Valletta and San Marino
+   additionally list landmark, inner-city or traffic cameras. Each file is one
+   catalog, so another region is only a new JSON file with this shape:
 
    ```json
    {

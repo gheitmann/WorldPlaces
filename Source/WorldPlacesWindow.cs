@@ -46,6 +46,9 @@ namespace WorldPlaces
         private readonly List<GUIListItem> facadeItems = new List<GUIListItem>();
         private int loadGeneration;
         private readonly HashSet<WebcamInfo> pendingMaps = new HashSet<WebcamInfo>();
+        // MediaPortal raises ItemSelected on a worker thread while the main
+        // thread may call EnsureMap as well; the HashSet is not thread-safe.
+        private readonly object mapSync = new object();
         private bool ratingDialogOpen;
         private WebcamInfo ratingDialogWebcam;
         private int ratingReturnFocus;
@@ -1136,11 +1139,14 @@ namespace WorldPlaces
                 Set("LocationItemMapImage", webcam.MapImage);
                 return;
             }
-            if (pendingMaps.Contains(webcam))
+            lock (mapSync)
             {
-                return;
+                if (pendingMaps.Contains(webcam))
+                {
+                    return;
+                }
+                pendingMaps.Add(webcam);
             }
-            pendingMaps.Add(webcam);
             WebcamInfo target = webcam;
             int zoom = settings.MapZoom;
             System.Threading.ThreadPool.QueueUserWorkItem(delegate
@@ -1178,7 +1184,10 @@ namespace WorldPlaces
             {
                 return 0;
             }
-            pendingMaps.Remove(result.Webcam);
+            lock (mapSync)
+            {
+                pendingMaps.Remove(result.Webcam);
+            }
             if (destroyed || webcams == null || string.IsNullOrEmpty(result.Path) || !File.Exists(result.Path))
             {
                 return 0;
