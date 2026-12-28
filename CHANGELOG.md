@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.36 - 2026-12-28
+
+- List rows no longer append the rating to the place label. The 2.1.27 suffix (`Berlin, Germany  -  3 / 5`) cluttered the row; the rating stays in the detail block (`#WorldPlaces.LocationItemRating`, `Bewertung: 3 / 5`).
+- Webcam thumbnails in the plain list view: the plugin also sets the list item's `IconImage` (besides `ThumbnailImage`/`IconImageBig` for thumbnail panel, filmstrip and coverflow) and keeps it in sync when a new image arrives. A `listcontrol` draws it at `itemWidth` x `itemHeight`; both DefaultWideHD layouts use 62x44 (row height stays the skin's `textureHeight` from `references.xml`).
+- `extras\DefaultWideHD\WorldPlaces.xml` syncs with the layout file sent by High_Five: map zoom label `#WorldPlaces.ZoomFactor`, rating detail with `/5`, restore-list button 12 in the action menu, 62x44 list icons, footer `INFO: Overlay   REC: Refresh`.
+- Rating dialog overlay: MediaPortal drew the facade list labels and the detail block above the in-window dialog background. The plugin now sends `GUIControl.HideControl(GetID, 50)` when the dialog opens and `ShowControl` when it closes (`GUIFacadeControl` forwards the message to the layout; its own `Visible` is ignored by `Render`).
+- All 27 skin layouts hide the detail labels (title, location, time, rating, webcam image, map) while the dialog is open via `+!string.equals(#WorldPlaces.RatingDialogActive,true)`.
+- The rating dialog in that file failed because of two XML errors in the copy: the background control had `<visible>string.equals(#WorldPlaces.RatingDialogActive,true</visible>` (missing closing parenthesis, background never drawn) and the heading was `<label>-</label> #WorldPlaces.RatingHeading` (text outside the label, heading empty). Both fixed in the repository copy; the `black.png` base below `context_background.png` is active again so the background list cannot show through the rounded corners.
+
 ## 2.1.35 - 2026-12-28
 
 - DefaultWideHD rating dialog: the background now uses the stock catalog background `context_background.png` at x 419, y 140, 1048x710 (the same control rect as `DialogSelect.xml`) on top of a `black.png` base of the same size. The previous `dialog_background.png` has much larger transparent margins (opaque frame only x 479..1409, y 206..755 at that rect), so the underlying webcam list stayed visible around it. The base closes the remaining transparent corners.

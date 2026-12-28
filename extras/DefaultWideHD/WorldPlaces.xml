@@ -106,9 +106,9 @@
           <ProgressBarXOffset>45</ProgressBarXOffset>
           <ProgressBarYOffset>46</ProgressBarYOffset>
           <SelectedProgressOnly>Yes</SelectedProgressOnly>
-		  <itemWidth>0</itemWidth>
-          <itemHeight>0</itemHeight>
-          <onleft>2</onleft>
+		  <itemWidth>62</itemWidth>
+          <itemHeight>44</itemHeight>
+		  <onleft>2</onleft>
           <onright>51</onright>
         </control>
       <control>
@@ -277,7 +277,7 @@
       <height>400</height> 
       <keepaspectratio>yes</keepaspectratio>
       <texture mask="picturecase_mask.png">#WorldPlaces.LocationItemCurrentImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )+facadeview.list</visible>  
+      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>  
     </control>
 	<control>
       <description>map image</description>
@@ -291,7 +291,23 @@
       <texture>#WorldPlaces.LocationItemMapImage</texture> 
 	  <animation effect="slide" start="600,0" end="0,0" time="200" delay="2000" condition="!string.equals(#WorldPlaces.LocationItemMapImage, )">conditional</animation>
       <animation effect="fade" start="100" end="0" time="200" delay="10000" condition="!string.equals(#WorldPlaces.LocationItemMapImage, )+!control.hasfocus(5)">conditional</animation>  <!--If you want the map to remain visible permanently after it appears, delete this line or comment it out!-->
-	  <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )+facadeview.list</visible>
+	  <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+    </control> 
+	 <control>
+      <description>map zoom factor</description>
+      <type>fadelabel</type>
+      <id>0</id>
+      <posX>1490</posX>
+      <posY>290</posY> 
+      <width>450</width>
+      <height>18</height>
+      <font>font12</font>
+      <textcolor>ff000000</textcolor>
+	  <align>left</align>
+      <label>#WorldPlaces.ZoomFactor</label>
+	  <animation effect="fade" end="100" time="200" delay="2000" condition="!string.equals(#WorldPlaces.LocationItemMapImage, )">conditional</animation>
+	  <animation effect="fade" start="100" end="0" time="200" delay="10000" condition="!string.equals(#WorldPlaces.LocationItemMapImage, )+!control.hasfocus(5)">conditional</animation>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
     <!--  Webcam Infos-->
     <control>
@@ -309,7 +325,7 @@
       <shadowColor>ff000000</shadowColor>
 	  <align>left</align>
       <label>#WorldPlaces.LocationItemTitle</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+facadeview.list</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
     <control>
       <description>location</description>
@@ -326,7 +342,7 @@
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
       <label>#WorldPlaces.TranslationLocation: #WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry), #WorldPlaces.TranslationLongitude: #WorldPlaces.LocationItemLongitude, #WorldPlaces.TranslationLatitude: #WorldPlaces.LocationItemLatitude</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+facadeview.list</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
     <control>
       <description>time</description>
@@ -343,11 +359,12 @@
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
       <label>#WorldPlaces.TranslationDate/#WorldPlaces.TranslationTime: #WorldPlaces.LocationItemDate #WorldPlaces.LocationItemTime (#WorldPlaces.LocationItemTimezone)</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+facadeview.list</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+facadeview.list+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
 	<control>
       <description>Views - Rating</description>
       <type>group</type>
+      <visible>!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
       <layout>StackLayout(7, Horizontal, true)</layout>
 	  <posX>1180</posX>
       <posY>860</posY> 
@@ -388,7 +405,7 @@
       <id>0</id>
       <width>10</width>
       <maxWidth>190</maxWidth>
-	  <label>#WorldPlaces.TranslationRating:</label>    
+	  <label>  #WorldPlaces.TranslationRating:</label>    
       <font>font11</font>
       <textcolor>fff2f2f2</textcolor>
 	  <shadowAngle>10</shadowAngle>
@@ -402,7 +419,7 @@
       <id>0</id>
       <width>10</width>
       <maxWidth>190</maxWidth>
-	  <label>#WorldPlaces.LocationItemRating</label>    
+	  <label>#WorldPlaces.LocationItemRating/5</label>    
       <font>font11</font>
       <textcolor>fff2f2f2</textcolor>
 	  <shadowAngle>10</shadowAngle>
@@ -520,32 +537,42 @@
 		  <onright>50</onright>
 		  <onleft>50</onleft>
 		</control>
-        <control>
+		<control>
           <description>search button</description>
           <type>button</type>
           <id>10</id>
           <label>#WorldPlaces.TranslationSearch</label>
-          <onup>5</onup>
+          <onup>9</onup>
           <ondown>11</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
 		</control>
-        <control>
+		<control>
           <description>rating button</description>
           <type>button</type>
           <id>11</id>
           <label>#WorldPlaces.TranslationRating</label>
           <onup>10</onup>
+          <ondown>12</ondown>
+		  <onright>50</onright>
+		  <onleft>50</onleft>
+		</control>
+		<control>
+          <description>restore full list button</description>
+          <type>button</type>
+          <id>12</id>
+          <label>#WorldPlaces.TranslationRestoreList</label>
+          <onup>11</onup>
           <ondown>13</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
 		</control>
-        <control>
+		<control>
           <description>catalog button</description>
           <type>button</type>
           <id>13</id>
           <label>#WorldPlaces.TranslationCatalog</label>
-          <onup>11</onup>
+          <onup>12</onup>
           <ondown>2</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
@@ -566,10 +593,10 @@
       <shadowDistance>3</shadowDistance>
       <shadowColor>ff000000</shadowColor>
       <align>left</align>
-      <label>INFO: Overlay</label>
+      <label>INFO: Overlay   REC: Refresh</label>
 	  <visible>!Player.HasVideo+!player.hasaudio</visible>
     </control>
-    <!-- rating dialog overlay and restore button (since 2.1.27) -->
+	<!-- rating dialog overlay and restore button  -->
     <control>
       <description>rating dialog dim</description>
       <type>image</type>
@@ -582,7 +609,7 @@
       <colordiffuse>cc000000</colordiffuse>
       <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
-    <control>
+	<control>
       <description>rating dialog background base</description>
       <type>image</type>
       <id>0</id>
@@ -593,7 +620,7 @@
       <texture>black.png</texture>
       <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
-    <control>
+	<control>
       <description>rating dialog background</description>
       <type>image</type>
       <id>0</id>
@@ -603,7 +630,7 @@
       <height>710</height>
       <texture>context_background.png</texture>
       <colordiffuse>ffffffff</colordiffuse>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible> 
     </control>
     <control>
       <description>rating dialog heading</description>
@@ -685,29 +712,13 @@
       <font>font12</font>
       <font2>font10</font2>
       <textcolor>ffffffff</textcolor>
-      <selectedColor>ffffffff</selectedColor>
+	  <selectedColor>ffffffff</selectedColor>
       <dimColor>80ffffff</dimColor>
       <onleft>60</onleft>
       <onright>60</onright>
       <onup>60</onup>
       <ondown>60</ondown>
       <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
-    </control>
-    <control>
-      <description>restore full list button</description>
-      <type>button</type>
-      <id>12</id>
-      <posX>80</posX>
-      <posY>380</posY>
-      <width>400</width>
-      <height>44</height>
-      <textureFocus>black.png</textureFocus>
-      <textureNoFocus>black.png</textureNoFocus>
-      <label>#WorldPlaces.TranslationRestoreList</label>
-      <font>font12</font>
-      <textcolor>ffffffff</textcolor>
-      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <visible>string.equals(#WorldPlaces.ListEmpty,true)</visible>
     </control>
   </controls>
 </window>
