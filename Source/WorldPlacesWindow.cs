@@ -84,7 +84,6 @@ namespace WorldPlaces
             Set("RatingDialogActive", "false");
             Set("ListEmpty", "false");
             SetRatingStars(0);
-            HideFacadeBehindDialog(false);
             // Opening the window from a menu starts with the full list again;
             // returning from the overlay or a refresh keeps the active search.
             bool freshOpen = !ReferenceEquals(Current, this);
@@ -575,8 +574,7 @@ namespace WorldPlaces
                 return false;
             }
             string previousImage = item.ThumbnailImage;
-            if (previousImage == webcam.CurrentImage && item.IconImageBig == webcam.CurrentImage &&
-                item.IconImage == webcam.CurrentImage)
+            if (previousImage == webcam.CurrentImage && item.IconImageBig == webcam.CurrentImage)
             {
                 return false;
             }
@@ -584,7 +582,6 @@ namespace WorldPlaces
             {
                 item.ThumbnailImage = webcam.CurrentImage;
                 item.IconImageBig = webcam.CurrentImage;
-                item.IconImage = webcam.CurrentImage;
             }
             catch (Exception ex)
             {
@@ -669,11 +666,9 @@ namespace WorldPlaces
                 if (!string.IsNullOrEmpty(webcam.CurrentImage) && File.Exists(webcam.CurrentImage))
                 {
                     // Facade thumbs (thumbnail panel, filmstrip, cover flow) use the
-                    // downloaded webcam image; the plain list draws IconImage in
-                    // its itemWidth x itemHeight box.
+                    // downloaded webcam image instead of a text-only list.
                     item.ThumbnailImage = webcam.CurrentImage;
                     item.IconImageBig = webcam.CurrentImage;
-                    item.IconImage = webcam.CurrentImage;
                 }
                 item.OnItemSelected += OnItemSelected;
                 facadeItems.Add(item);
@@ -2665,7 +2660,6 @@ namespace WorldPlaces
             list.Add(noRating);
             list.SelectedListItemIndex = initial;
             Set("RatingDialogActive", "true");
-            HideFacadeBehindDialog(true);
             FocusLater(RatingDialogListId);
             Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective +
                 ", selected=" + initial);
@@ -2731,33 +2725,9 @@ namespace WorldPlaces
                 }
             }
             Set("RatingDialogActive", "false");
-            HideFacadeBehindDialog(false);
             int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
             ratingReturnFocus = 0;
             GUIControl.FocusControl(GetID, returnFocus);
-        }
-
-        // The rating overlay covers the list and the detail block. The facade
-        // control renders its active layout even when its own Visible is false,
-        // so the layout has to receive GUI_MSG_HIDDEN (GUIFacadeControl forwards
-        // messages to the layout control).
-        private void HideFacadeBehindDialog(bool hide)
-        {
-            try
-            {
-                if (hide)
-                {
-                    GUIControl.HideControl(GetID, 50);
-                }
-                else
-                {
-                    GUIControl.ShowControl(GetID, 50);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Info("WorldPlaces: could not toggle the facade behind the rating dialog: " + ex.GetType().Name);
-            }
         }
 
         private void ApplyRating(int value)

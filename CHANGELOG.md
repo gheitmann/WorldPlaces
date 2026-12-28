@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.37 - 2026-12-28
+
+- Rollback of the facade and rating-dialog changes from 2.1.34 to 2.1.36. The 2.1.33 behaviour is restored.
+- `WorldPlacesWindow`: no longer sets `IconImage` on facade items and no longer hides the facade while the rating dialog is open (`HideControl`/`ShowControl` removed). Both changed how third-party skins rendered the list and the facade; the plain thumbnail/filmstrip/coverflow items match 2.1.33 again.
+- All shipped skin layouts (`Skins\\*`) and `extras\\DefaultWideHD\\WorldPlaces.xml` are back at the 2.1.33 files (no rating-dialog background controls, no `RatingDialogActive` visibility conditions).
+- Kept from 2.1.34/2.1.36: the settings dialog layout (full-width `Count views ...` checkbox, `Reset all views` / `Reset all ratings` on their own row, taller form) and list rows without the appended rating suffix (the rating stays in the detail block).
+
 ## 2.1.36 - 2026-12-28
 
 - List rows no longer append the rating to the place label. The 2.1.27 suffix (`Berlin, Germany  -  3 / 5`) cluttered the row; the rating stays in the detail block (`#WorldPlaces.LocationItemRating`, `Bewertung: 3 / 5`).

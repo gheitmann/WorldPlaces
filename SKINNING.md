@@ -48,11 +48,8 @@ on the window; the plugin handles the zoom steps.
 
 Use a `facadeview` with `listcontrol`, `thumbnailpanel`, `filmstrip` and
 `coverflow` children, all with id 50. The plugin fills
-`ThumbnailImage`/`IconImageBig` (thumbnail panel, filmstrip, coverflow) and
-`IconImage` (plain list) with the downloaded webcam image, so the layouts show
-previews instead of text only. The list control draws `IconImage` at
-`itemWidth` x `itemHeight`; the shipped DefaultWideHD layouts use 62x44, the
-row height still comes from the skin's `references.xml` (`textureHeight`).
+`ThumbnailImage`/`IconImageBig` with the downloaded webcam image, so the
+layouts show previews instead of text only.
 
 The plugin switches the layout for button 4 / "Ansicht..." (List, Thumbnail
 panel, Filmstrip, Cover flow) and remembers the last one. A single press or
@@ -62,8 +59,7 @@ does **not** bind left/right to webcam switching: give every facade child
 facade and reach the buttons, like the original WorldPlaces skin did.
 
 A plain `listcontrol` on id 50 (outside a facadeview) still works as view and
-shows the title, the place line and the webcam thumbnail (set `itemWidth` and
-`itemHeight` in the layout, e.g. 62x44).
+shows titles only.
 
 ## Controls – WorldPlacesOverlay.xml (79810)
 
@@ -175,12 +171,9 @@ Required controls (all visible only with
 | id | type | purpose |
 |---|---|---|
 | 70 | image | full-screen dim (`white.png`, `colordiffuse` `cc000000`) |
-| 0 | image | optional opaque background panel behind heading, stars and list; the DefaultWideHD layouts place a `black.png` base and `context_background.png` (the catalog/select dialog background) at x 419, y 140, 1048x710, drawn after the dim and **before** the heading (a background control placed after the heading covers the heading text) |
 | 71 | label | heading, label `#WorldPlaces.RatingHeading` |
 | 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5` or any static texture plus `string.equals(#WorldPlaces.RatingStar1Visible,true)` … `RatingStar5Visible`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
 | 60 | listcontrol | the rating list, x 560, y 350, 800x400 |
-
-While the dialog is open the plugin hides the facade layout (it sends `GUI_MSG_HIDDEN` to control 50; `GUIFacadeControl.Render` ignores the facade's own `Visible`). Detail labels and the webcam/map images also have to hide: MediaPortal renders labels from controls in front of the background panel above it, so give their `<visible>` condition the extra part `+!string.equals(#WorldPlaces.RatingDialogActive,true)` (all shipped layouts do).
 
 The rating list is filled by the plugin; the skin provides fonts and colors
 like for any listcontrol. Without control 60 the plugin falls back to the
@@ -217,9 +210,8 @@ webcam: 5 … 0 stars plus "Ohne Bewertung" / "No rating", which drops the user'
 rating again. The rating is stored per image URL (`ratings` in MediaPortal.xml,
 the same key as `viewCounts`) and overrides the `Rating` value of the list or
 JSON entry, so it works for the read-only catalogs as well.
-`#WorldPlaces.LocationItemRating` shows the stored value in the detail block;
-the list rows carry the place only (the rating suffix from 2.1.27 is gone
-again). An own list keeps its own `Rating` field as the fallback.
+`#WorldPlaces.LocationItemRating` and the facade's third line show the stored
+value; an own list keeps its own `Rating` field as the fallback.
 
 All labels are properties in the MediaPortal languages (same tables as
 `TranslationZoomMap`): `TranslationSearch`, `TranslationSearchParameters`,

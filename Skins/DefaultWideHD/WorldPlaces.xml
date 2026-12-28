@@ -62,8 +62,6 @@
         <onright>2</onright>
         <onup>2</onup>
         <ondown>2</ondown>
-        <itemWidth>62</itemWidth>
-        <itemHeight>44</itemHeight>
       </control>
       <control>
         <description>Thumbnail panel</description>
@@ -182,7 +180,7 @@
       <height>560</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#WorldPlaces.LocationItemCurrentImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )</visible>
     </control>
     <control>
       <description>map image</description>
@@ -194,7 +192,7 @@
       <height>300</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#WorldPlaces.LocationItemMapImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )</visible>
     </control>
 
     <control>
@@ -209,7 +207,7 @@
       <textcolor>ffffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.LocationItemTitle</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
     </control>
     <control>
       <description>location</description>
@@ -223,7 +221,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationLocation: #WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry), #WorldPlaces.TranslationLongitude: #WorldPlaces.LocationItemLongitude, #WorldPlaces.TranslationLatitude: #WorldPlaces.LocationItemLatitude</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
     </control>
     <control>
       <description>time</description>
@@ -237,7 +235,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationDate/#WorldPlaces.TranslationTime: #WorldPlaces.LocationItemDate #WorldPlaces.LocationItemTime (#WorldPlaces.LocationItemTimezone)</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
     </control>
     <control>
       <description>rating</description>
@@ -251,7 +249,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationRating: #WorldPlaces.LocationItemRating, #WorldPlaces.TranslationViews: #WorldPlaces.LocationItemViews</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
     </control>
 
     <control>
@@ -416,29 +414,6 @@
       <height>1080</height>
       <texture>white.png</texture>
       <colordiffuse>cc000000</colordiffuse>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
-    </control>
-    <control>
-      <description>rating dialog background base</description>
-      <type>image</type>
-      <id>0</id>
-      <posX>419</posX>
-      <posY>140</posY>
-      <width>1048</width>
-      <height>710</height>
-      <texture>black.png</texture>
-      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
-    </control>
-    <control>
-      <description>rating dialog background</description>
-      <type>image</type>
-      <id>0</id>
-      <posX>419</posX>
-      <posY>140</posY>
-      <width>1048</width>
-      <height>710</height>
-      <texture>context_background.png</texture>
-      <colordiffuse>ffffffff</colordiffuse>
       <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
     <control>

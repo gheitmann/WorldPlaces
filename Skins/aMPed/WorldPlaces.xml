@@ -181,7 +181,7 @@
       <height>560</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#WorldPlaces.LocationItemCurrentImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemCurrentImage, )</visible>
     </control>
     <control>
       <description>map image</description>
@@ -193,7 +193,7 @@
       <height>300</height>
       <keepaspectratio>yes</keepaspectratio>
       <texture>#WorldPlaces.LocationItemMapImage</texture>
-      <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemMapImage, )</visible>
     </control>
 
     <control>
@@ -208,7 +208,7 @@
       <textcolor>ffffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.LocationItemTitle</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
     </control>
     <control>
       <description>location</description>
@@ -222,7 +222,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationLocation: #WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry), #WorldPlaces.TranslationLongitude: #WorldPlaces.LocationItemLongitude, #WorldPlaces.TranslationLatitude: #WorldPlaces.LocationItemLatitude</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
     </control>
     <control>
       <description>time</description>
@@ -236,7 +236,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationDate/#WorldPlaces.TranslationTime: #WorldPlaces.LocationItemDate #WorldPlaces.LocationItemTime (#WorldPlaces.LocationItemTimezone)</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemPlace, )</visible>
     </control>
     <control>
       <description>rating</description>
@@ -250,7 +250,7 @@
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.TranslationRating: #WorldPlaces.LocationItemRating, #WorldPlaces.TranslationViews: #WorldPlaces.LocationItemViews</label>
-      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )+!string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+      <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
     </control>
 
     <control>
