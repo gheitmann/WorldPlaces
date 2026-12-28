@@ -121,6 +121,8 @@ overlay to the enlarged map view.
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
 #WorldPlaces.MapZoomStep
+#WorldPlaces.ZoomFactor
+#WorldPlaces.TranslationZoomFactor
 #WorldPlaces.TranslationZoomMap
 #WorldPlaces.OverlayImage
 #WorldPlaces.OverlayMode
@@ -256,7 +258,10 @@ button (control 3): "Karte ein" / "Karte aus" when the map is shown and
 use it as the label of control 3.
 `#WorldPlaces.TranslationZoomMap` holds the translated label for the map zoom
 button (control 5; "Kartenzoom" / "Map zoom" and the other MediaPortal
-languages). `#WorldPlaces.ItemIndex` is the 1-based position of the selected
+languages). `#WorldPlaces.ZoomFactor` shows the current zoom factor with the
+level ("Zoom-Faktor 12x" / "Zoom factor 12x") and
+`#WorldPlaces.TranslationZoomFactor` the translated prefix without the number.
+`#WorldPlaces.ItemIndex` is the 1-based position of the selected
 webcam in the active list and `#WorldPlaces.ItemCount` the number of entries
 (same value as `#WorldPlaces.ListCount`), so a label can show `3/14`.
 

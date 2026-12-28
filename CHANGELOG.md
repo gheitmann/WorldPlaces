@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.33 - 2026-12-28
+
+- New translated label property `#WorldPlaces.ZoomFactor` with the current map zoom level, e.g. `Zoom-Faktor 12x` / `Zoom factor 12x` (34 MediaPortal languages). It is set when the window opens and refreshed on every zoom step, and it stays valid while the overlay shows the map.
+- New translated prefix property `#WorldPlaces.TranslationZoomFactor` (`Zoom-Faktor` / `Zoom factor`) without the level, so a skin can compose its own text with `#WorldPlaces.MapZoom`.
+- Existing properties are unchanged: `#WorldPlaces.MapZoom` (level 10 to 16), `#WorldPlaces.MapZoomStep` (`3 / 7`), `#WorldPlaces.OverlayZoom` (`Zoom 12`).
+
 ## 2.1.32 - 2026-12-28
 
 - New `Katalog...` / `Catalog...` button (control 13) in the window: opens a selection dialog with all built-in catalogs, the configured own lists and (when an API key is set) `Windy Webcams (windy.com)`. The active entry is marked; choosing another entry stores the choice in MediaPortal.xml (same fields as the configuration dialog), clears an active filter, adjusts the refresh interval for Windy and reloads the list without leaving the window.

@@ -232,6 +232,8 @@ installation.
 #WorldPlaces.FooterText
 #WorldPlaces.MapZoom
 #WorldPlaces.MapZoomStep
+#WorldPlaces.ZoomFactor
+#WorldPlaces.TranslationZoomFactor
 #WorldPlaces.TranslationZoomMap
 #WorldPlaces.OverlayImage
 #WorldPlaces.OverlayMode
@@ -251,6 +253,9 @@ skins that omit the dot in the property name.
 `#WorldPlaces.TranslationZoomMap` the translated label for the map zoom
 ("Kartenzoom" / "Map zoom", in the MediaPortal languages). The former name
 `#WorldPlaces.TranslationZoom` is still published as an alias.
+`#WorldPlaces.ZoomFactor` is the translated current zoom factor with the level
+("Zoom-Faktor 12x" / "Zoom factor 12x") and `#WorldPlaces.TranslationZoomFactor`
+the translated prefix without the number ("Zoom-Faktor" / "Zoom factor").
 `#WorldPlaces.ItemIndex` is the 1-based position of the selected webcam in the
 active list, `#WorldPlaces.ItemCount` the number of entries (same value as
 `#WorldPlaces.ListCount`); together they show a counter such as `3/14`.

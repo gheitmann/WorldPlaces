@@ -1211,6 +1211,7 @@ namespace WorldPlaces
             Set("MapZoom", zoom.ToString(CultureInfo.InvariantCulture));
             Set("MapZoomStep", step.ToString(CultureInfo.InvariantCulture) + " / " +
                 ZoomCount.ToString(CultureInfo.InvariantCulture));
+            Set("ZoomFactor", FormatZoomFactor(CurrentLanguageCode(), zoom));
         }
 
         // The map property carries the latest downloaded map image of the
@@ -2855,6 +2856,7 @@ namespace WorldPlaces
             GUIPropertyManager.SetProperty("WorldPlacesTranslationMap", translationMap);
             string translationZoomMap = TranslateZoomMap();
             Set("TranslationZoomMap", translationZoomMap);
+            Set("TranslationZoomFactor", TranslateZoomFactor());
             // Legacy name, kept for skins that have not been updated yet.
             Set("TranslationZoom", translationZoomMap);
             Set("FooterText", T("INFO: Overlay   REC: Aktualisieren   ANSICHT: Ansicht   ZOOM: Zoom   BACK: zurück",
@@ -2909,6 +2911,64 @@ namespace WorldPlaces
         {
             return TranslateLabel(ZoomMapLabels, culture);
         }
+
+        private static string TranslateZoomFactor()
+        {
+            return TranslateZoomFactor(CurrentLanguageCode());
+        }
+
+        internal static string TranslateZoomFactor(string culture)
+        {
+            return TranslateLabel(ZoomFactorLabels, culture);
+        }
+
+        // Current zoom level as a readable label, e.g. "Zoom-Faktor 12x".
+        internal static string FormatZoomFactor(string culture, int zoom)
+        {
+            return TranslateZoomFactor(culture) + " " +
+                zoom.ToString(CultureInfo.InvariantCulture) + "x";
+        }
+
+        // Labels for the zoom factor (#WorldPlaces.ZoomFactor /
+        // #WorldPlaces.TranslationZoomFactor), one per MediaPortal language.
+        private static readonly Dictionary<string, string> ZoomFactorLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u0424\u0430\u043a\u0442\u043e\u0440 \u043d\u0430 \u0443\u0432\u0435\u043b\u0438\u0447\u0435\u043d\u0438\u0435" },
+                { "ca", "Factor de zoom" },
+                { "cs", "Faktor p\u0159ibl\u00ed\u017een\u00ed" },
+                { "cy", "Ffactor chwyddo" },
+                { "da", "Zoomfaktor" },
+                { "de", "Zoom-Faktor" },
+                { "el", "\u03a3\u03c5\u03bd\u03c4\u03b5\u03bb\u03b5\u03c3\u03c4\u03ae\u03c2 \u03b6\u03bf\u03c5\u03bc" },
+                { "en", "Zoom factor" },
+                { "es", "Factor de zoom" },
+                { "et", "Suurendustegur" },
+                { "eu", "Zoom faktorea" },
+                { "fi", "Zoomaustekij\u00e4" },
+                { "fo", "Zoomfaktor" },
+                { "fr", "Facteur de zoom" },
+                { "he", "\u05d2\u05d5\u05e8\u05dd \u05d6\u05d5\u05dd" },
+                { "hr", "Faktor pove\u0107anja" },
+                { "hu", "Nagy\u00edt\u00e1si t\u00e9nyez\u0151" },
+                { "id", "Faktor zoom" },
+                { "is", "A\u00f0dr\u00e1ttarstu\u00f0ull" },
+                { "it", "Fattore di zoom" },
+                { "ko", "\uc90c \ubc30\uc728" },
+                { "mk", "\u0424\u0430\u043a\u0442\u043e\u0440 \u043d\u0430 \u0437\u0443\u043c\u0438\u0440\u0430\u045a\u0435" },
+                { "nl", "Zoomfactor" },
+                { "no", "Zoomfaktor" },
+                { "pl", "Wsp\u00f3\u0142czynnik powi\u0119kszenia" },
+                { "pt", "Fator de zoom" },
+                { "ro", "Factor de zoom" },
+                { "ru", "\u041a\u043e\u044d\u0444\u0444\u0438\u0446\u0438\u0435\u043d\u0442 \u043c\u0430\u0441\u0448\u0442\u0430\u0431\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f" },
+                { "sk", "Faktor pribl\u00ed\u017eenia" },
+                { "sl", "Faktor pove\u010dave" },
+                { "sv", "Zoomfaktor" },
+                { "tr", "Yak\u0131nla\u015ft\u0131rma fakt\u00f6r\u00fc" },
+                { "uk", "\u041a\u043e\u0435\u0444\u0456\u0446\u0456\u0454\u043d\u0442 \u043c\u0430\u0441\u0448\u0442\u0430\u0431\u0443\u0432\u0430\u043d\u043d\u044f" },
+                { "zh", "\u7f29\u653e\u7cfb\u6570" }
+            };
 
         private static string TranslateMapStatus(bool showMap)
         {
