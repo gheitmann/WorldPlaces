@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.34 - 2026-12-28
+
+- DefaultWideHD rating dialog: the layout now has an opaque background panel (`dialog_background.png`, control id 0, x 419, y 140, 1048x710, the size of the `Katalog / Liste wählen` select dialog) between the dim layer and the heading. Stars, heading and rating list no longer sit directly on the dimmed webcam list.
+- Settings dialog: the `Count views when an image is shown in the overlay` checkbox is full width and on one line; the `Reset all views` / `Reset all ratings` buttons moved to the row below, the form grew by 34 pixels so the Windy fields stay visible.
+- Both DefaultWideHD layouts (`Skins\DefaultWideHD` and `extras\DefaultWideHD`) carry the new background control; `SKINNING.md` documents it.
+
 ## 2.1.33 - 2026-12-28
 
 - New translated label property `#WorldPlaces.ZoomFactor` with the current map zoom level, e.g. `Zoom-Faktor 12x` / `Zoom factor 12x` (34 MediaPortal languages). It is set when the window opens and refreshed on every zoom step, and it stays valid while the overlay shows the map.

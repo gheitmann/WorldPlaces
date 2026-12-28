@@ -417,6 +417,18 @@
       <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
     </control>
     <control>
+      <description>rating dialog background</description>
+      <type>image</type>
+      <id>0</id>
+      <posX>419</posX>
+      <posY>140</posY>
+      <width>1048</width>
+      <height>710</height>
+      <texture>dialog_background.png</texture>
+      <colordiffuse>ffffffff</colordiffuse>
+      <visible>string.equals(#WorldPlaces.RatingDialogActive,true)</visible>
+    </control>
+    <control>
       <description>rating dialog heading</description>
       <type>label</type>
       <id>71</id>

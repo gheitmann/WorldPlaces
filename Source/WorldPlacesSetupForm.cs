@@ -119,7 +119,7 @@ namespace WorldPlaces
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(820, 726);
+            ClientSize = new Size(820, 760);
 
             GroupBox listGroup = new GroupBox();
             listGroup.Text = "Webcams";
@@ -315,7 +315,7 @@ namespace WorldPlaces
 
             GroupBox sourceGroup = new GroupBox();
             sourceGroup.Text = "Sources and options";
-            sourceGroup.SetBounds(264, 380, 544, 300);
+            sourceGroup.SetBounds(264, 380, 544, 336);
             Controls.Add(sourceGroup);
 
             Label endpointLabel = new Label();
@@ -355,72 +355,72 @@ namespace WorldPlaces
 
             countViewsBox = new CheckBox();
             countViewsBox.Text = "Count views when an image is shown in the overlay";
-            countViewsBox.SetBounds(14, 120, 250, 24);
+            countViewsBox.SetBounds(14, 120, 516, 24);
             sourceGroup.Controls.Add(countViewsBox);
 
             resetViewsButton = new Button();
             resetViewsButton.Text = "Reset all views";
-            resetViewsButton.SetBounds(270, 118, 120, 26);
+            resetViewsButton.SetBounds(14, 148, 120, 26);
             resetViewsButton.Click += delegate { ResetAllViews(); };
             sourceGroup.Controls.Add(resetViewsButton);
 
             resetRatingsButton = new Button();
             resetRatingsButton.Text = "Reset all ratings";
-            resetRatingsButton.SetBounds(400, 118, 135, 26);
+            resetRatingsButton.SetBounds(140, 148, 135, 26);
             resetRatingsButton.Click += delegate { ResetAllRatings(); };
             sourceGroup.Controls.Add(resetRatingsButton);
 
             Label schema = new Label();
             schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
-            schema.SetBounds(14, 152, 516, 30);
+            schema.SetBounds(14, 182, 516, 30);
             schema.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(schema);
 
             Label windyHint = new Label();
             windyHint.Text = "Windy Webcams API (free key at api.windy.com, list entry \"Windy Webcams\" above). Images are served with tokens that expire after about 10 minutes, so the list is reloaded on every window open.";
-            windyHint.SetBounds(14, 182, 516, 30);
+            windyHint.SetBounds(14, 212, 516, 30);
             windyHint.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(windyHint);
 
             Label windyKeyLabel = new Label();
             windyKeyLabel.Text = "Windy API key:";
-            windyKeyLabel.SetBounds(14, 220, 90, 22);
+            windyKeyLabel.SetBounds(14, 250, 90, 22);
             sourceGroup.Controls.Add(windyKeyLabel);
 
             windyKeyBox = new TextBox();
-            windyKeyBox.SetBounds(104, 217, 400, 24);
+            windyKeyBox.SetBounds(104, 247, 400, 24);
             windyKeyBox.UseSystemPasswordChar = true;
             sourceGroup.Controls.Add(windyKeyBox);
 
             Label windyCountriesLabel = new Label();
             windyCountriesLabel.Text = "Countries:";
-            windyCountriesLabel.SetBounds(14, 250, 90, 22);
+            windyCountriesLabel.SetBounds(14, 280, 90, 22);
             sourceGroup.Controls.Add(windyCountriesLabel);
 
             windyCountriesBox = new TextBox();
-            windyCountriesBox.SetBounds(104, 247, 120, 24);
+            windyCountriesBox.SetBounds(104, 277, 120, 24);
             sourceGroup.Controls.Add(windyCountriesBox);
 
             Label windyCountriesHint = new Label();
             windyCountriesHint.Text = "ISO codes, e.g. DE,AT,CH; empty = worldwide";
-            windyCountriesHint.SetBounds(232, 250, 280, 22);
+            windyCountriesHint.SetBounds(232, 280, 280, 22);
             windyCountriesHint.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(windyCountriesHint);
 
             Label windyLimitLabel = new Label();
             windyLimitLabel.Text = "Limit:";
-            windyLimitLabel.SetBounds(14, 278, 90, 22);
+            windyLimitLabel.SetBounds(14, 308, 90, 22);
             sourceGroup.Controls.Add(windyLimitLabel);
 
             windyLimitBox = new NumericUpDown();
             windyLimitBox.Minimum = 1;
             windyLimitBox.Maximum = 50;
-            windyLimitBox.SetBounds(104, 275, 60, 24);
+            windyLimitBox.SetBounds(104, 305, 60, 24);
             sourceGroup.Controls.Add(windyLimitBox);
 
             Label windyLimitHint = new Label();
             windyLimitHint.Text = "webcams per load (1-50)";
-            windyLimitHint.SetBounds(172, 278, 200, 22);
+            windyLimitHint.SetBounds(172, 308, 200, 22);
             windyLimitHint.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(windyLimitHint);
 
@@ -430,13 +430,13 @@ namespace WorldPlaces
 
             Button ok = new Button();
             ok.Text = "OK";
-            ok.SetBounds(612, 688, 90, 28);
+            ok.SetBounds(612, 722, 90, 28);
             ok.Click += delegate { CommitAndClose(); };
             Controls.Add(ok);
 
             Button cancel = new Button();
             cancel.Text = "Cancel";
-            cancel.SetBounds(712, 688, 90, 28);
+            cancel.SetBounds(712, 722, 90, 28);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
 
