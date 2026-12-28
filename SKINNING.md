@@ -171,7 +171,7 @@ Required controls (all visible only with
 | id | type | purpose |
 |---|---|---|
 | 70 | image | full-screen dim (`white.png`, `colordiffuse` `cc000000`) |
-| 0 | image | optional opaque background panel behind heading, stars and list; the DefaultWideHD layouts use `dialog_background.png` at x 419, y 140, 1048x710 (the size of the select dialog), drawn after the dim |
+| 0 | image | optional opaque background panel behind heading, stars and list; the DefaultWideHD layouts place a `black.png` base and `context_background.png` (the catalog/select dialog background) at x 419, y 140, 1048x710, drawn after the dim and **before** the heading (a background control placed after the heading covers the heading text) |
 | 71 | label | heading, label `#WorldPlaces.RatingHeading` |
 | 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5` or any static texture plus `string.equals(#WorldPlaces.RatingStar1Visible,true)` … `RatingStar5Visible`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
 | 60 | listcontrol | the rating list, x 560, y 350, 800x400 |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.35 - 2026-12-28
+
+- DefaultWideHD rating dialog: the background now uses the stock catalog background `context_background.png` at x 419, y 140, 1048x710 (the same control rect as `DialogSelect.xml`) on top of a `black.png` base of the same size. The previous `dialog_background.png` has much larger transparent margins (opaque frame only x 479..1409, y 206..755 at that rect), so the underlying webcam list stayed visible around it. The base closes the remaining transparent corners.
+- The background controls stay **before** the heading (`#WorldPlaces.RatingHeading`), stars and rating list in `<controls>`; a background placed after the heading covers the title (`Bewertung: Rotes Rathaus` / `Rating: ...`), which is why the title was missing in the screenshot.
+- Catalog background geometry (DefaultWideHD `DialogSelect.xml`, window 2000): image control x 419, y 140, 1048x710 with `context_background.png`; the visible blue frame is about x 442, y 161, 998x662 because the texture has a 12/11 px transparent margin.
+- Both DefaultWideHD layouts (`Skins\\DefaultWideHD` and `extras\\DefaultWideHD`) updated; `SKINNING.md` documents the texture and order.
+
 ## 2.1.34 - 2026-12-28
 
 - DefaultWideHD rating dialog: the layout now has an opaque background panel (`dialog_background.png`, control id 0, x 419, y 140, 1048x710, the size of the `Katalog / Liste wählen` select dialog) between the dim layer and the heading. Stars, heading and rating list no longer sit directly on the dimmed webcam list.
