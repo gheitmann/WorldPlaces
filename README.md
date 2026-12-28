@@ -20,15 +20,19 @@ uses three open, user-controlled sources:
 1. **Built-in catalog** – the plugin ships curated JSON catalogs in
    `plugins\windows\Data\` and shows them as a selectable, read-only list. The
    first catalog is `webcams-europe-capitals.json` ("European Capitals" /
-   "Hauptstädte Europa") with 53 live webcams in 32 European capitals
-   (Amsterdam, Athens, Belgrade, Berlin, Bern, Brussels, Bucharest, Budapest,
-   Copenhagen, Dublin, Helsinki, Istanbul, Lisbon, Ljubljana, London,
-   Luxembourg, Madrid, Monaco, Oslo, Paris, Podgorica, Prague, Riga, Rome,
-   San Marino, Sarajevo, Stockholm, Tallinn, Valletta, Vienna, Warsaw,
-   Zagreb). Every capital has at least one live panorama; Berlin, Vienna,
-   Paris, Rome, London, Prague, Athens, Madrid, Valletta and San Marino
-   additionally list landmark, inner-city or traffic cameras. Each file is one
-   catalog, so another region is only a new JSON file with this shape:
+   "Hauptstädte Europa") with 39 free live webcams in 16 European capitals
+   (Athens, Berlin, Budapest, Helsinki, Ljubljana, London, Madrid, Paris,
+   Prague, Riga, Rome, San Marino, Stockholm, Valletta, Vienna, Zagreb). All
+   entries point to free, directly usable image sources of city operators,
+   tourism organisations, transport agencies or open-data services: Berlin
+   (berlin.de), Vienna (Panomax), Paris (SkylineWebcams embed, webcam-hd.fr),
+   Rome (Vedetta), London (TfL JamCam), Prague (worldcamera.net,
+   SkylineWebcams), Athens, Madrid, Valletta and San Marino (SkylineWebcams),
+   Stockholm (Trafikverket), Helsinki (Fintraffic Digitraffic), Riga
+   (webcam.riga.lv), Ljubljana (DARS) and Zagreb (livecamcroatia.com). No
+   entry uses the inofficial Windy image CDN; worldwide coverage comes from the
+   optional Windy Webcams API source below. Each file is one catalog, so
+   another region is only a new JSON file with this shape:
 
    ```json
    {
@@ -92,6 +96,10 @@ An optional API key is sent as `Authorization: Bearer <key>` and
    windy.com` while this source is active. The key is not part of the package;
    without a key the list stays empty and the status line reports the missing
    key.
+
+   The built-in catalog does not use this network: its entries are free direct
+   image sources. Use the Windy source when you want a worldwide list without
+   maintaining catalogs.
 
 ## Features
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.31 - 2026-12-28
+
+- Catalog `webcams-europe-capitals.json` switched to free direct image sources: all 27 entries that used the inofficial Windy image CDN (`images-webcams.windy.com`) were removed or replaced. The catalog now lists 39 webcams in 16 capitals: Athens, Berlin, Budapest, Helsinki, Ljubljana, London, Madrid, Paris, Prague, Riga, Rome, San Marino, Stockholm, Valletta, Vienna and Zagreb.
+- New free sources in the catalog: Stockholm (Trafikverket inner-city cameras, 1280x720 to 1920x1080), Helsinki (Fintraffic Digitraffic Ruoholahti, Munkkiniemi, Pakila), Riga (webcam.riga.lv Ratslaukums), Ljubljana (DARS Šentvid and Povodje), Zagreb (livecamcroatia.com Ban Jelačić Square) and Budapest (BME Danube waterfront, 3840x2160). Vienna and Paris keep their existing free cameras.
+- Capitals whose only source was the Windy network (Amsterdam, Belgrade, Bern, Brussels, Bucharest, Copenhagen, Dublin, Istanbul, Lisbon, Luxembourg, Monaco, Oslo, Podgorica, Sarajevo, Tallinn, Warsaw) were left out; the optional Windy Webcams API source from 2.1.30 covers them with a free API key.
+- Catalog description and README updated; all 39 image URLs verified with the plugin user agent (HTTP 200, image/jpeg, 344x193 to 3840x2160, timestamps from the same night; only the two Panomax previews refresh on their own schedule).
+
 ## 2.1.30 - 2026-12-28
 
 - New optional list source **Windy Webcams (windy.com)**: loads the list from the Windy Webcams API v3 (`/webcams/api/v3/webcams`, `x-windy-api-key` header) on every window open, so no catalog has to be maintained. Settings: API key (free key from api.windy.com), countries (up to ten ISO codes, empty = worldwide), limit 1–50, sorted by popularity.

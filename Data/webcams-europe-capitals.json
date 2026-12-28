@@ -1,18 +1,8 @@
 {
   "Name": "European Capitals",
   "NameDe": "Hauptstädte Europa",
-  "Description": "City webcams of 32 European capitals: landmarks, squares, traffic cameras and one live panorama per city.",
+  "Description": "Free live webcams in 16 European capitals: landmarks, squares, inner-city and traffic cameras (direct image sources only).",
   "Webcams": [
-    {
-      "Title": "Panorama",
-      "Place": "Amsterdam",
-      "Country": "Netherlands",
-      "Latitude": 52.374,
-      "Longitude": 4.89,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/61/1508623861/current/full/1508623861.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1508623861"
-    },
     {
       "Title": "Akropolis",
       "Place": "Athens",
@@ -32,26 +22,6 @@
       "Timezone": "GTB Standard Time",
       "ImageUrl": "https://cdn.skylinewebcams.com/live552.jpg",
       "SourceUrl": "https://www.skylinewebcams.com/en/webcam/ellada/atiki/athina/ermou-street-syntagma-square.html"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Belgrade",
-      "Country": "Serbia",
-      "Latitude": 44.8125,
-      "Longitude": 20.4612,
-      "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/81/1357750681/current/full/1357750681.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1357750681"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Berlin",
-      "Country": "Germany",
-      "Latitude": 52.52,
-      "Longitude": 13.405,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/29/1230040329/current/full/1230040329.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1230040329"
     },
     {
       "Title": "RBB-Fernsehzentrum",
@@ -74,104 +44,74 @@
       "SourceUrl": "https://www.berlin.de/webcams/4350944-4350835-webcam-am-rotes-rathaus.html"
     },
     {
-      "Title": "Panorama",
-      "Place": "Bern",
-      "Country": "Switzerland",
-      "Latitude": 46.948,
-      "Longitude": 7.4474,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/12/1697035112/current/full/1697035112.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1697035112"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Brussels",
-      "Country": "Belgium",
-      "Latitude": 50.8503,
-      "Longitude": 4.3517,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/05/1667999005/current/full/1667999005.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1667999005"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Bucharest",
-      "Country": "Romania",
-      "Latitude": 44.4268,
-      "Longitude": 26.1025,
-      "Timezone": "GTB Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/97/1793902097/current/full/1793902097.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1793902097"
-    },
-    {
-      "Title": "Panorama",
+      "Title": "Donauufer (BME)",
       "Place": "Budapest",
       "Country": "Hungary",
-      "Latitude": 47.4979,
-      "Longitude": 19.0402,
+      "Latitude": 47.479,
+      "Longitude": 19.0556,
       "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/64/1294221464/current/full/1294221464.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1294221464"
+      "ImageUrl": "http://speed.eik.bme.hu/livecam/jpeg/00000001.jpg",
+      "SourceUrl": "http://speed.eik.bme.hu/livecam/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Copenhagen",
-      "Country": "Denmark",
-      "Latitude": 55.6761,
-      "Longitude": 12.5683,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/21/1523939321/current/full/1523939321.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1523939321"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Dublin",
-      "Country": "Ireland",
-      "Latitude": 53.3498,
-      "Longitude": -6.2603,
-      "Timezone": "GMT Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/87/1605575587/current/full/1605575587.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1605575587"
-    },
-    {
-      "Title": "Panorama",
+      "Title": "Munkkiniemi",
       "Place": "Helsinki",
       "Country": "Finland",
-      "Latitude": 60.1699,
-      "Longitude": 24.9384,
+      "Latitude": 60.20231,
+      "Longitude": 24.86416,
       "Timezone": "FLE Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/62/1508248462/current/full/1508248462.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1508248462"
+      "ImageUrl": "https://weathercam.digitraffic.fi/C0170602.jpg",
+      "SourceUrl": "https://www.digitraffic.fi/en/road-traffic/weathercameras/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Istanbul",
-      "Country": "Turkey",
-      "Latitude": 41.0082,
-      "Longitude": 28.9784,
-      "Timezone": "Turkey Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/37/1361788337/current/full/1361788337.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1361788337"
+      "Title": "Pakila",
+      "Place": "Helsinki",
+      "Country": "Finland",
+      "Latitude": 60.24445,
+      "Longitude": 24.94843,
+      "Timezone": "FLE Standard Time",
+      "ImageUrl": "https://weathercam.digitraffic.fi/C0151301.jpg",
+      "SourceUrl": "https://www.digitraffic.fi/en/road-traffic/weathercameras/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Lisbon",
-      "Country": "Portugal",
-      "Latitude": 38.7223,
-      "Longitude": -9.1393,
-      "Timezone": "GMT Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/56/1537250856/current/full/1537250856.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1537250856"
+      "Title": "Ruoholahti",
+      "Place": "Helsinki",
+      "Country": "Finland",
+      "Latitude": 60.16591,
+      "Longitude": 24.91096,
+      "Timezone": "FLE Standard Time",
+      "ImageUrl": "https://weathercam.digitraffic.fi/C0167400.jpg",
+      "SourceUrl": "https://www.digitraffic.fi/en/road-traffic/weathercameras/"
     },
     {
-      "Title": "Panorama",
+      "Title": "Povodje (Ringstraße)",
       "Place": "Ljubljana",
       "Country": "Slovenia",
-      "Latitude": 46.0569,
-      "Longitude": 14.5058,
+      "Latitude": 46.1157,
+      "Longitude": 14.545,
       "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/28/1483190028/current/full/1483190028.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1483190028"
+      "ImageUrl": "https://kamere.dars.si/kamere/ljubljana/K16_Povodje.jpg",
+      "SourceUrl": "https://www.dars.si/interaktivni_zemljevid/2/kamere"
+    },
+    {
+      "Title": "Šentvid (Norden)",
+      "Place": "Ljubljana",
+      "Country": "Slovenia",
+      "Latitude": 46.077,
+      "Longitude": 14.462,
+      "Timezone": "Central Europe Standard Time",
+      "ImageUrl": "https://kamere.dars.si/kamere/Sentvid_Sever/cam0.jpg",
+      "SourceUrl": "https://www.dars.si/interaktivni_zemljevid/2/kamere"
+    },
+    {
+      "Title": "Šentvid (Süden)",
+      "Place": "Ljubljana",
+      "Country": "Slovenia",
+      "Latitude": 46.0745,
+      "Longitude": 14.464,
+      "Timezone": "Central Europe Standard Time",
+      "ImageUrl": "https://kamere.dars.si/kamere/Sentvid_Jug/cam0.jpg",
+      "SourceUrl": "https://www.dars.si/interaktivni_zemljevid/2/kamere"
     },
     {
       "Title": "Kingsway / High Holborn",
@@ -244,16 +184,6 @@
       "SourceUrl": "https://tfl.gov.uk/traffic/status/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Luxembourg",
-      "Country": "Luxembourg",
-      "Latitude": 49.6116,
-      "Longitude": 6.1319,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/74/1363012274/current/full/1363012274.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1363012274"
-    },
-    {
       "Title": "Calle de Alcala",
       "Place": "Madrid",
       "Country": "Spain",
@@ -272,36 +202,6 @@
       "Timezone": "W. Europe Standard Time",
       "ImageUrl": "https://cdn.skylinewebcams.com/live6111.jpg",
       "SourceUrl": "https://www.skylinewebcams.com/en/webcam/espana/comunidad-de-madrid/madrid/puerta-del-sol-calle-mayor.html"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Monaco",
-      "Country": "Monaco",
-      "Latitude": 43.7384,
-      "Longitude": 7.4246,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/65/1678619765/current/full/1678619765.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1678619765"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Oslo",
-      "Country": "Norway",
-      "Latitude": 59.9139,
-      "Longitude": 10.7522,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/16/1337867816/current/full/1337867816.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1337867816"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Paris",
-      "Country": "France",
-      "Latitude": 48.8566,
-      "Longitude": 2.3522,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/29/1706118429/current/full/1706118429.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1706118429"
     },
     {
       "Title": "Saint-Germain-des-Pres",
@@ -334,16 +234,6 @@
       "SourceUrl": "https://meteo-paris.com/ile-de-france/webcams"
     },
     {
-      "Title": "Panorama",
-      "Place": "Podgorica",
-      "Country": "Montenegro",
-      "Latitude": 42.4304,
-      "Longitude": 19.2594,
-      "Timezone": "Central European Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/11/1793905711/current/full/1793905711.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1793905711"
-    },
-    {
       "Title": "Altstadt",
       "Place": "Prague",
       "Country": "Czechia",
@@ -352,16 +242,6 @@
       "Timezone": "Central Europe Standard Time",
       "ImageUrl": "https://cdn.skylinewebcams.com/live3537.jpg",
       "SourceUrl": "https://www.skylinewebcams.com/en/webcam/czech-republic/prague/prague/old-town.html"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Prague",
-      "Country": "Czechia",
-      "Latitude": 50.0755,
-      "Longitude": 14.4378,
-      "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/51/1206745451/current/full/1206745451.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1206745451"
     },
     {
       "Title": "Petrin-Aussichtsturm",
@@ -394,14 +274,14 @@
       "SourceUrl": "https://praguewebcam.cz/"
     },
     {
-      "Title": "Panorama",
+      "Title": "Ratslaukums (Altstadt)",
       "Place": "Riga",
       "Country": "Latvia",
       "Latitude": 56.9496,
-      "Longitude": 24.1052,
+      "Longitude": 24.1072,
       "Timezone": "FLE Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/20/1492577620/current/full/1492577620.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1492577620"
+      "ImageUrl": "https://webcam.riga.lv/webcam/skaties.jpg",
+      "SourceUrl": "https://webkameras.lv/ratslaukums-riga/"
     },
     {
       "Title": "Colosseo",
@@ -412,16 +292,6 @@
       "Timezone": "W. Europe Standard Time",
       "ImageUrl": "https://vedetta.org/image-client/colosseo/image.jpg",
       "SourceUrl": "https://vedetta.org/webcam/italia/lazio/roma/colosseo/"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Rome",
-      "Country": "Italy",
-      "Latitude": 41.9028,
-      "Longitude": 12.4964,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/70/1673269970/current/full/1673269970.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1673269970"
     },
     {
       "Title": "Piazza Venezia",
@@ -444,34 +314,44 @@
       "SourceUrl": "https://skylinewebcams.com/webcam/repubblica-di-san-marino/citta-di-san-marino/citta-di-san-marino/san-marino.html"
     },
     {
-      "Title": "Panorama",
-      "Place": "Sarajevo",
-      "Country": "Bosnia and Herzegovina",
-      "Latitude": 43.8563,
-      "Longitude": 18.4131,
-      "Timezone": "Central European Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/55/1487933655/current/full/1487933655.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1487933655"
-    },
-    {
-      "Title": "Panorama",
+      "Title": "Centralbron (Süden)",
       "Place": "Stockholm",
       "Country": "Sweden",
-      "Latitude": 59.3293,
-      "Longitude": 18.0686,
+      "Latitude": 59.321265,
+      "Longitude": 18.068247,
       "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/70/1562271770/current/full/1562271770.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1562271770"
+      "ImageUrl": "https://api.trafikinfo.trafikverket.se/v2/Images/data/road.infrastructure.camera/TrafficFlowCamera_39636183.jpg?maxage=15&type=fullsize",
+      "SourceUrl": "https://trafiken.nu/stockholm/kameror/stockholms-innerstad/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Tallinn",
-      "Country": "Estonia",
-      "Latitude": 59.437,
-      "Longitude": 24.7536,
-      "Timezone": "FLE Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/54/1736713054/current/full/1736713054.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1736713054"
+      "Title": "Götgatan / Ringvägen",
+      "Place": "Stockholm",
+      "Country": "Sweden",
+      "Latitude": 59.3076,
+      "Longitude": 18.0768,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://api.trafikinfo.trafikverket.se/v2/Images/data/road.infrastructure.camera/TrafficFlowCamera_39626451.jpg?maxage=15",
+      "SourceUrl": "https://trafiken.nu/stockholm/kameror/stockholms-innerstad/"
+    },
+    {
+      "Title": "Sveavägen (nordwärts)",
+      "Place": "Stockholm",
+      "Country": "Sweden",
+      "Latitude": 59.343908,
+      "Longitude": 18.05525,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://api.trafikinfo.trafikverket.se/v2/Images/data/road.infrastructure.camera/TrafficFlowCamera_39626726.jpg?maxage=15&type=fullsize",
+      "SourceUrl": "https://trafiken.nu/stockholm/kameror/stockholms-innerstad/"
+    },
+    {
+      "Title": "Trafikplats Karlberg",
+      "Place": "Stockholm",
+      "Country": "Sweden",
+      "Latitude": 59.344392,
+      "Longitude": 18.026174,
+      "Timezone": "W. Europe Standard Time",
+      "ImageUrl": "https://api.trafikinfo.trafikverket.se/v2/Images/data/road.infrastructure.camera/TrafficFlowCamera_39635988.jpg?maxage=15&type=fullsize",
+      "SourceUrl": "https://trafiken.nu/stockholm/kameror/stockholms-innerstad/"
     },
     {
       "Title": "Grand Harbour",
@@ -504,34 +384,14 @@
       "SourceUrl": "https://kronen-zeitung.panomax.com/"
     },
     {
-      "Title": "Panorama",
-      "Place": "Vienna",
-      "Country": "Austria",
-      "Latitude": 48.2082,
-      "Longitude": 16.3738,
-      "Timezone": "W. Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/94/1230041594/current/full/1230041594.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1230041594"
-    },
-    {
-      "Title": "Panorama",
-      "Place": "Warsaw",
-      "Country": "Poland",
-      "Latitude": 52.2297,
-      "Longitude": 21.0122,
-      "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/07/1793876407/current/full/1793876407.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1793876407"
-    },
-    {
-      "Title": "Panorama",
+      "Title": "Ban-Jelačić-Platz",
       "Place": "Zagreb",
       "Country": "Croatia",
-      "Latitude": 45.815,
-      "Longitude": 15.9819,
+      "Latitude": 45.814,
+      "Longitude": 15.978,
       "Timezone": "Central Europe Standard Time",
-      "ImageUrl": "https://images-webcams.windy.com/09/1599596709/current/full/1599596709.jpg",
-      "SourceUrl": "https://www.windy.com/webcams/1599596709"
+      "ImageUrl": "https://www.livecamcroatia.com/data/public/kamere_api/hr_zagreb7.jpg",
+      "SourceUrl": "https://www.livecamcroatia.com/en/camera/zagreb-main-square-and-cathedral"
     }
   ]
 }
