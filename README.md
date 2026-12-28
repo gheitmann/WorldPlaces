@@ -148,6 +148,11 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   configuration deletes all stored ratings.
 - Search: when a filter leaves no entry, a `Volle Liste wiederherstellen` /
   `Restore full list` button (control 12) appears and clears the filter.
+- Catalog switch in the window: the `Katalog...` / `Catalog...` button (control
+  13) opens a dialog to switch between the built-in catalogs, the own lists and
+  (when an API key is set) Windy Webcams without going back to MediaPortal
+  Configuration; the active entry is marked. The choice is saved immediately
+  and the list reloads.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 

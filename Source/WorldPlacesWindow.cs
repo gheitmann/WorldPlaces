@@ -19,6 +19,7 @@ namespace WorldPlaces
         private const int SearchButtonId = 10;
         private const int RatingButtonId = 11;
         private const int RestoreButtonId = 12;
+        private const int CatalogButtonId = 13;
         private const int RatingDialogListId = 60;
 
         [SkinControl(50)] protected GUIControl webcamControl = null;
@@ -123,15 +124,7 @@ namespace WorldPlaces
             if (settings.RefreshSeconds > 0)
             {
                 refreshTimer = new System.Windows.Forms.Timer();
-                int refreshInterval = Math.Max(30000, settings.RefreshSeconds * 1000);
-                if (settings.IsWindySource)
-                {
-                    // Free Windy image tokens last about ten minutes; reloading
-                    // sooner would only re-download the same images under new
-                    // URLs and grow the image cache.
-                    refreshInterval = Math.Max(refreshInterval, 540000);
-                }
-                refreshTimer.Interval = refreshInterval;
+                ApplyRefreshInterval();
                 refreshTimer.Tick += delegate
                 {
                     // Do not reload the webcam list behind the map overlay.
@@ -143,6 +136,23 @@ namespace WorldPlaces
                 };
                 refreshTimer.Start();
             }
+        }
+
+        private void ApplyRefreshInterval()
+        {
+            if (refreshTimer == null || settings == null)
+            {
+                return;
+            }
+            int refreshInterval = Math.Max(30000, settings.RefreshSeconds * 1000);
+            if (settings.IsWindySource)
+            {
+                // Free Windy image tokens last about ten minutes; reloading
+                // sooner would only re-download the same images under new
+                // URLs and grow the image cache.
+                refreshInterval = Math.Max(refreshInterval, 540000);
+            }
+            refreshTimer.Interval = refreshInterval;
         }
 
         private void DisposeRefreshTimer()
@@ -1022,6 +1032,130 @@ namespace WorldPlaces
             }
         }
 
+        private sealed class ListChoice
+        {
+            internal string Source;
+            internal string Id;
+            internal string Label;
+        }
+
+        // "Katalog..." / "Catalog...": switches the active source (built-in
+        // catalog, own list or Windy) without going back to the configuration.
+        private void ShowListDialog()
+        {
+            if (settings == null)
+            {
+                return;
+            }
+            List<ListChoice> choices = new List<ListChoice>();
+            foreach (WebcamCatalog catalog in WorldPlacesCatalogStore.LoadAll())
+            {
+                ListChoice choice = new ListChoice();
+                choice.Source = "catalog";
+                choice.Id = catalog.Id;
+                choice.Label = catalog.DisplayName(german) + " (" +
+                    (catalog.Webcams != null ? catalog.Webcams.Count : 0) + ")";
+                choices.Add(choice);
+            }
+            if (!string.IsNullOrEmpty(settings.WindyApiKey))
+            {
+                ListChoice windy = new ListChoice();
+                windy.Source = "windy";
+                windy.Id = string.Empty;
+                windy.Label = "Windy Webcams (windy.com)";
+                choices.Add(windy);
+            }
+            foreach (WebcamList list in settings.OwnLists)
+            {
+                if (list == null)
+                {
+                    continue;
+                }
+                ListChoice choice = new ListChoice();
+                choice.Source = "own";
+                choice.Id = list.Id;
+                choice.Label = list.DisplayName(german) + " (" +
+                    (list.Webcams != null ? list.Webcams.Count : 0) + ")";
+                choices.Add(choice);
+            }
+            if (choices.Count == 0)
+            {
+                return;
+            }
+
+            int current = -1;
+            for (int i = 0; i < choices.Count; i++)
+            {
+                if (IsActiveChoice(choices[i]))
+                {
+                    current = i;
+                    choices[i].Label += T(" (aktiv)", " (active)");
+                    break;
+                }
+            }
+
+            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow(
+                (int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.Reset();
+            dialog.SetHeading(T("Katalog / Liste wählen", "Select catalog / list"));
+            foreach (ListChoice choice in choices)
+            {
+                dialog.Add(choice.Label);
+            }
+            GUIControl.HideControl(dialog.GetID, 5);
+            dialog.DoModal(GetID);
+            int selected = dialog.SelectedLabel;
+            if (selected < 0 || selected >= choices.Count || selected == current)
+            {
+                return;
+            }
+
+            ListChoice target = choices[selected];
+            settings.ListSource = target.Source;
+            settings.Catalog = target.Source == "catalog" ? target.Id : string.Empty;
+            if (target.Source == "own")
+            {
+                settings.OwnListId = target.Id;
+            }
+            settings.Save();
+            ApplyRefreshInterval();
+            filterField = string.Empty;
+            filterText = string.Empty;
+            filterRating = 0;
+            loadGeneration++;
+            loading = false;
+            allWebcams = null;
+            webcams = null;
+            Log.Info("WorldPlaces: list switched to " + settings.ListSource +
+                (settings.IsCatalogSource ? ":" + settings.Catalog : string.Empty) +
+                (settings.IsOwnSource ? ":" + settings.OwnListId : string.Empty));
+            LoadWebcams(false);
+        }
+
+        private bool IsActiveChoice(ListChoice choice)
+        {
+            if (choice.Source == "catalog")
+            {
+                return settings.IsCatalogSource &&
+                    string.Equals(settings.Catalog, choice.Id, StringComparison.OrdinalIgnoreCase);
+            }
+            if (choice.Source == "windy")
+            {
+                return settings.IsWindySource;
+            }
+            if (choice.Source == "own")
+            {
+                WebcamList active = settings.ActiveOwnList;
+                return settings.IsOwnSource && active != null &&
+                    string.Equals(active.Id, choice.Id, StringComparison.OrdinalIgnoreCase);
+            }
+            return false;
+        }
+
         // Map state for skins: true/false flags plus the translated label. Some
         // skin examples omit the dot in the property name, so both spellings
         // are published.
@@ -1899,6 +2033,43 @@ namespace WorldPlaces
                 { "uk", "\u0412\u0456\u0434\u043d\u043e\u0432\u0438\u0442\u0438 \u043f\u043e\u0432\u043d\u0438\u0439 \u0441\u043f\u0438\u0441\u043e\u043a" },
                 { "zh", "\u6062\u590d\u5b8c\u6574\u5217\u8868" }
                 } },
+            { "catalog", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Katalog..." },
+                { "en", "Catalog..." },
+                { "bg", "\u041a\u0430\u0442\u0430\u043b\u043e\u0433..." },
+                { "ca", "Cat\u00e0leg..." },
+                { "cs", "Katalog..." },
+                { "cy", "Catalog..." },
+                { "da", "Katalog..." },
+                { "el", "\u039a\u03b1\u03c4\u03ac\u03bb\u03bf\u03b3\u03bf\u03c2..." },
+                { "es", "Cat\u00e1logo..." },
+                { "et", "Kataloog..." },
+                { "eu", "Katalogoa..." },
+                { "fi", "Luettelo..." },
+                { "fo", "Katal\u00f3g..." },
+                { "fr", "Catalogue..." },
+                { "he", "\u05e7\u05d8\u05dc\u05d5\u05d2..." },
+                { "hr", "Katalog..." },
+                { "hu", "Katal\u00f3gus..." },
+                { "id", "Katalog..." },
+                { "is", "Skr\u00e1..." },
+                { "it", "Catalogo..." },
+                { "ko", "\uce74\ud0c8\ub85c\uadf8..." },
+                { "mk", "\u041a\u0430\u0442\u0430\u043b\u043e\u0433..." },
+                { "nl", "Catalogus..." },
+                { "no", "Katalog..." },
+                { "pl", "Katalog..." },
+                { "pt", "Cat\u00e1logo..." },
+                { "ro", "Catalog..." },
+                { "ru", "\u041a\u0430\u0442\u0430\u043b\u043e\u0433..." },
+                { "sk", "Katal\u00f3g..." },
+                { "sl", "Katalog..." },
+                { "sv", "Katalog..." },
+                { "tr", "Katalog..." },
+                { "uk", "\u041a\u0430\u0442\u0430\u043b\u043e\u0433..." },
+                { "zh", "\u76ee\u5f55..." }
+                } },
             };
 
         internal static string TranslateSearch(string key, string culture)
@@ -2678,6 +2849,7 @@ namespace WorldPlaces
             Set("TranslationSearchCountry", TranslateSearch("country"));
             Set("TranslationNoFilter", TranslateSearch("noFilter"));
             Set("TranslationRestoreList", TranslateSearch("restoreList"));
+            Set("TranslationCatalog", TranslateSearch("catalog"));
             string translationMap = T("Karte", "Map");
             Set("TranslationMap", translationMap);
             GUIPropertyManager.SetProperty("WorldPlacesTranslationMap", translationMap);
@@ -2996,6 +3168,9 @@ namespace WorldPlaces
                     return;
                 case RestoreButtonId:
                     ClearFilter();
+                    return;
+                case CatalogButtonId:
+                    ShowListDialog();
                     return;
                 case RatingDialogListId:
                     if (ratingDialogOpen && actionType == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM)

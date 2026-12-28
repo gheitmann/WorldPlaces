@@ -30,6 +30,7 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 9 | `button` | refresh |
 | 10 | `button` | search: opens the "Suchparameter" / "Search parameters" dialog (title, place, country, rating, no filter) |
 | 11 | `button` | rating: opens the 0-5 rating dialog for the selected webcam (also `F9`) |
+| 13 | `button` | catalog: opens the list selection dialog (built-in catalogs, own lists, Windy when an API key is set) |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
@@ -215,9 +216,17 @@ All labels are properties in the MediaPortal languages (same tables as
 `TranslationSearchTitle`, `TranslationSearchPlace`, `TranslationSearchCountry`,
 `TranslationRating` and `TranslationNoFilter`.
 
-The control ids 10 and 11 are free in every shipped template; a skin without
-them still has the features through `F9` (rating) — the search needs the
-button.
+The control ids 10, 11 and 13 are free in every shipped template; a skin
+without them still has the features through `F9` (rating) — the search needs
+the button, and the catalog switch is otherwise available in the configuration.
+
+Button `13` ("`#WorldPlaces.TranslationCatalog`", "Katalog..." / "Catalog...")
+opens the list selection dialog: all built-in catalogs, the own lists and —
+when an API key is stored — `Windy Webcams (windy.com)`. The active entry is
+marked "(aktiv)" / "(active)". Picking another entry stores the choice in
+MediaPortal.xml (the same values the configuration dialog writes), resets an
+active filter and reloads the window at once; the refresh interval follows the
+new source (Windy is limited to nine minutes).
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are string properties with the
 value `true` or `false` (whichever applies is `true`, the other one `false`)

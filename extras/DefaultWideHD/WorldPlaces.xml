@@ -536,6 +536,16 @@
           <id>11</id>
           <label>#WorldPlaces.TranslationRating</label>
           <onup>10</onup>
+          <ondown>13</ondown>
+		  <onright>50</onright>
+		  <onleft>50</onleft>
+		</control>
+        <control>
+          <description>catalog button</description>
+          <type>button</type>
+          <id>13</id>
+          <label>#WorldPlaces.TranslationCatalog</label>
+          <onup>11</onup>
           <ondown>2</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>

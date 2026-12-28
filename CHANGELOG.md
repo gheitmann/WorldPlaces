@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.32 - 2026-12-28
+
+- New `Katalog...` / `Catalog...` button (control 13) in the window: opens a selection dialog with all built-in catalogs, the configured own lists and (when an API key is set) `Windy Webcams (windy.com)`. The active entry is marked; choosing another entry stores the choice in MediaPortal.xml (same fields as the configuration dialog), clears an active filter, adjusts the refresh interval for Windy and reloads the list without leaving the window.
+- New translated label property `#WorldPlaces.TranslationCatalog` (31 languages).
+- Skin templates: all 27 layouts in `Skins\` and `extras\DefaultWideHD\WorldPlaces.xml` place button 13 below the button row and include it in the focus chain; `SKINNING.md` and README document the control.
+
 ## 2.1.31 - 2026-12-28
 
 - Catalog `webcams-europe-capitals.json` switched to free direct image sources: all 27 entries that used the inofficial Windy image CDN (`images-webcams.windy.com`) were removed or replaced. The catalog now lists 39 webcams in 16 capitals: Athens, Berlin, Budapest, Helsinki, Ljubljana, London, Madrid, Paris, Prague, Riga, Rome, San Marino, Stockholm, Valletta, Vienna and Zagreb.

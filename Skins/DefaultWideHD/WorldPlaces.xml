@@ -267,7 +267,7 @@
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
       <onright>3</onright>
-      <onleft>5</onleft>
+      <onleft>13</onleft>
     </control>
     <control>
       <description>map button</description>
@@ -368,9 +368,27 @@
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <onright>2</onright>
+      <onright>13</onright>
       <onleft>10</onleft>
     </control>
+    <control>
+      <description>catalog button</description>
+      <type>button</type>
+      <id>13</id>
+      <posX>80</posX>
+      <posY>905</posY>
+      <width>400</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>#WorldPlaces.TranslationCatalog</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>2</onright>
+      <onleft>11</onleft>
+    </control>
+
 
     <control>
       <description>footer</description>
