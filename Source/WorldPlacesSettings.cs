@@ -140,6 +140,9 @@ namespace WorldPlaces
         public string OwnListId { get; set; }
         public string ListSource { get; set; }
         public string Catalog { get; set; }
+        public string WindyApiKey { get; set; }
+        public string WindyCountries { get; set; }
+        public int WindyLimit { get; set; }
         public int RefreshSeconds { get; set; }
         public bool ShowMap { get; set; }
         public string ViewMode { get; set; }
@@ -157,6 +160,9 @@ namespace WorldPlaces
             OwnListId = string.Empty;
             ListSource = string.Empty;
             Catalog = string.Empty;
+            WindyApiKey = string.Empty;
+            WindyCountries = string.Empty;
+            WindyLimit = 50;
             RefreshSeconds = 300;
             ShowMap = true;
             ViewMode = "Images";
@@ -175,6 +181,11 @@ namespace WorldPlaces
         internal bool IsOwnSource
         {
             get { return string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase); }
+        }
+
+        internal bool IsWindySource
+        {
+            get { return string.Equals(ListSource, "windy", StringComparison.OrdinalIgnoreCase); }
         }
 
         internal WebcamList FindOwnList(string id)
@@ -412,6 +423,11 @@ namespace WorldPlaces
 
         internal string ActiveListName(bool german)
         {
+            if (IsWindySource)
+            {
+                // Courtesy line requested by the Windy Webcams API terms.
+                return "Webcams provided by windy.com";
+            }
             if (IsCatalogSource)
             {
                 WebcamCatalog catalog = WorldPlacesCatalogStore.Find(Catalog);
@@ -457,6 +473,9 @@ namespace WorldPlaces
                     settings.OwnListId = reader.GetValueAsString(Section, "ownListId", string.Empty);
                     settings.ListSource = reader.GetValueAsString(Section, "listSource", string.Empty);
                     settings.Catalog = reader.GetValueAsString(Section, "catalog", string.Empty);
+                    settings.WindyApiKey = reader.GetValueAsString(Section, "windyApiKey", string.Empty);
+                    settings.WindyCountries = reader.GetValueAsString(Section, "windyCountries", string.Empty);
+                    settings.WindyLimit = reader.GetValueAsInt(Section, "windyLimit", settings.WindyLimit);
                     settings.RefreshSeconds = reader.GetValueAsInt(Section, "refreshSeconds", settings.RefreshSeconds);
                     settings.ShowMap = reader.GetValueAsBool(Section, "showMap", settings.ShowMap);
                     settings.ViewMode = reader.GetValueAsString(Section, "viewMode", settings.ViewMode);
@@ -562,6 +581,36 @@ namespace WorldPlaces
             }
         }
 
+        /// <summary>
+        /// Sanitises the comma separated ISO country list of the Windy source:
+        /// upper case two letter codes, no duplicates, at most 10 (API limit).
+        /// </summary>
+        internal static string NormalizeCountries(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return string.Empty;
+            }
+            List<string> codes = new List<string>();
+            foreach (string part in value.Split(new char[] { ',', ';', ' ' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string code = part.Trim().ToUpperInvariant();
+                if (code.Length != 2 || !char.IsLetter(code[0]) || !char.IsLetter(code[1]))
+                {
+                    continue;
+                }
+                if (!codes.Contains(code))
+                {
+                    codes.Add(code);
+                }
+                if (codes.Count >= 10)
+                {
+                    break;
+                }
+            }
+            return string.Join(",", codes.ToArray());
+        }
+
         internal void Normalize()
         {
             if (OwnLists == null)
@@ -632,6 +681,16 @@ namespace WorldPlaces
             }
             bool catalog = string.Equals(ListSource, "catalog", StringComparison.OrdinalIgnoreCase);
             bool own = string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase);
+            bool windy = string.Equals(ListSource, "windy", StringComparison.OrdinalIgnoreCase);
+            if (WindyApiKey == null)
+            {
+                WindyApiKey = string.Empty;
+            }
+            WindyCountries = NormalizeCountries(WindyCountries);
+            if (WindyLimit < 1 || WindyLimit > 50)
+            {
+                WindyLimit = 50;
+            }
             if (catalog)
             {
                 if (WorldPlacesCatalogStore.Find(Catalog) == null)
@@ -648,6 +707,10 @@ namespace WorldPlaces
                         Catalog = string.Empty;
                     }
                 }
+            }
+            else if (windy)
+            {
+                Catalog = string.Empty;
             }
             else if (!own)
             {
@@ -695,6 +758,9 @@ namespace WorldPlaces
                 writer.SetValue(Section, "ownListId", OwnListId);
                 writer.SetValue(Section, "listSource", ListSource);
                 writer.SetValue(Section, "catalog", Catalog);
+                writer.SetValue(Section, "windyApiKey", WindyApiKey ?? string.Empty);
+                writer.SetValue(Section, "windyCountries", WindyCountries ?? string.Empty);
+                writer.SetValue(Section, "windyLimit", WindyLimit);
                 writer.SetValue(Section, "refreshSeconds", RefreshSeconds);
                 writer.SetValueAsBool(Section, "showMap", ShowMap);
                 writer.SetValue(Section, "viewMode", ViewMode);

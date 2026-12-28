@@ -123,7 +123,15 @@ namespace WorldPlaces
             if (settings.RefreshSeconds > 0)
             {
                 refreshTimer = new System.Windows.Forms.Timer();
-                refreshTimer.Interval = Math.Max(30000, settings.RefreshSeconds * 1000);
+                int refreshInterval = Math.Max(30000, settings.RefreshSeconds * 1000);
+                if (settings.IsWindySource)
+                {
+                    // Free Windy image tokens last about ten minutes; reloading
+                    // sooner would only re-download the same images under new
+                    // URLs and grow the image cache.
+                    refreshInterval = Math.Max(refreshInterval, 540000);
+                }
+                refreshTimer.Interval = refreshInterval;
                 refreshTimer.Tick += delegate
                 {
                     // Do not reload the webcam list behind the map overlay.

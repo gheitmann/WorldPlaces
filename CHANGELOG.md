@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.30 - 2026-12-28
+
+- New optional list source **Windy Webcams (windy.com)**: loads the list from the Windy Webcams API v3 (`/webcams/api/v3/webcams`, `x-windy-api-key` header) on every window open, so no catalog has to be maintained. Settings: API key (free key from api.windy.com), countries (up to ten ISO codes, empty = worldwide), limit 1–50, sorted by popularity.
+- Entry mapping: title, city (region fallback), country, coordinates, best available image size (preview, full, thumbnail, icon), source URL `https://www.windy.com/webcams/<id>`; inactive webcams and entries without an image are skipped; API errors are shown in the status line.
+- Free-tier handling: the list is re-fetched on every window open and at most every nine minutes on the refresh timer (tokens expire after about ten minutes); `#WorldPlaces.ListName` / status line show the required courtesy line `Webcams provided by windy.com`.
+- Settings dialog: list entry `Windy Webcams (windy.com)`, fields for the Windy API key, countries and limit; dialog height adjusted.
+- Verified: reflection probe ALL PASS (URL builder, JSON parser with sample payload, error payload, invalid JSON, settings normalization, missing key, live 401 from api.windy.com, settings dialog controls); portable client 1.39 loaded the plugin as 2.1.30.0 with `source=windy:Webcams provided by windy.com`, empty list and a clean error line for an invalid key, 0 exceptions; catalog source still loads 53 entries.
+
 ## 2.1.29 - 2026-12-28
 
 - Catalog `webcams-europe-capitals.json` expanded from 14 webcams in 5 capitals (Berlin, Vienna, Paris, Rome, London) to **53 live webcams in 32 European capitals**: Amsterdam, Athens, Belgrade, Berlin, Bern, Brussels, Bucharest, Budapest, Copenhagen, Dublin, Helsinki, Istanbul, Lisbon, Ljubljana, London, Luxembourg, Madrid, Monaco, Oslo, Paris, Podgorica, Prague, Riga, Rome, San Marino, Sarajevo, Stockholm, Tallinn, Valletta, Vienna, Warsaw and Zagreb.

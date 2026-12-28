@@ -7,6 +7,7 @@ using System.Globalization;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Text;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
@@ -106,7 +107,11 @@ namespace WorldPlaces
             errors = new List<string>();
             List<WebcamInfo> result = new List<WebcamInfo>();
 
-            if (settings.IsCatalogSource)
+            if (settings.IsWindySource)
+            {
+                result = LoadWindy(settings, out errors);
+            }
+            else if (settings.IsCatalogSource)
             {
                 WebcamCatalog catalog = WorldPlacesCatalogStore.Find(settings.Catalog);
                 if (catalog == null)
@@ -251,6 +256,223 @@ namespace WorldPlaces
                 errors.Add(webcam.Title + ": " + error.Message);
             }
             return errors;
+        }
+
+        internal const string WindyApiBase = "https://api.windy.com/webcams/api/v3/webcams";
+
+        /// <summary>
+        /// Request URL for the Windy Webcams API v3 list endpoint. The API key
+        /// is sent in the x-windy-api-key header, never in the URL.
+        /// </summary>
+        internal static string BuildWindyUrl(WorldPlacesSettings settings)
+        {
+            StringBuilder url = new StringBuilder(WindyApiBase);
+            int limit = Math.Max(1, Math.Min(50, settings.WindyLimit));
+            url.Append("?limit=").Append(limit.ToString(CultureInfo.InvariantCulture));
+            url.Append("&include=images,location,urls");
+            url.Append("&lang=en");
+            url.Append("&sortKey=popularity&sortDirection=desc");
+            string countries = WorldPlacesSettings.NormalizeCountries(settings.WindyCountries);
+            if (countries.Length > 0)
+            {
+                url.Append("&countries=").Append(Uri.EscapeDataString(countries));
+            }
+            return url.ToString();
+        }
+
+        /// <summary>
+        /// Loads the webcam list from the Windy Webcams API (webcams.travel).
+        /// The list is fetched on every window open, because the image URLs of
+        /// the free tier carry tokens that expire after about ten minutes.
+        /// </summary>
+        internal List<WebcamInfo> LoadWindy(WorldPlacesSettings settings, out List<string> errors)
+        {
+            errors = new List<string>();
+            List<WebcamInfo> result = new List<WebcamInfo>();
+            string key = (settings.WindyApiKey ?? string.Empty).Trim();
+            if (key.Length == 0)
+            {
+                errors.Add("Windy API key missing (plugin configuration).");
+                return result;
+            }
+            try
+            {
+                client.Headers["Accept"] = "application/json";
+                client.Headers["x-windy-api-key"] = key;
+                client.Headers.Remove("Authorization");
+                client.Headers.Remove("X-Api-Key");
+                string json = client.DownloadString(BuildWindyUrl(settings));
+                result = ParseWindy(json, errors);
+            }
+            catch (Exception error)
+            {
+                errors.Add("windy.com: " + error.Message);
+            }
+            finally
+            {
+                try
+                {
+                    client.Headers.Remove("x-windy-api-key");
+                }
+                catch
+                {
+                }
+            }
+            return result;
+        }
+
+        private static Dictionary<string, object> AsDict(object value)
+        {
+            return value as Dictionary<string, object>;
+        }
+
+        private static string AsString(object value)
+        {
+            return value == null ? string.Empty : Convert.ToString(value, CultureInfo.InvariantCulture);
+        }
+
+        private static double AsDouble(object value)
+        {
+            double parsed;
+            if (value != null && double.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture),
+                NumberStyles.Float, CultureInfo.InvariantCulture, out parsed))
+            {
+                return parsed;
+            }
+            return 0;
+        }
+
+        private static string WindyImage(Dictionary<string, object> webcam)
+        {
+            Dictionary<string, object> images = AsDict(GetValue(webcam, "images"));
+            if (images == null)
+            {
+                return string.Empty;
+            }
+            Dictionary<string, object> current = AsDict(GetValue(images, "current"));
+            if (current == null)
+            {
+                return string.Empty;
+            }
+            // The free tier only returns the smaller sizes; take the best one
+            // that is present, whatever the tier.
+            string[] order = new string[] { "preview", "full", "thumbnail", "icon", "large", "medium", "small" };
+            foreach (string size in order)
+            {
+                string url = AsString(GetValue(current, size));
+                if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                {
+                    return url;
+                }
+            }
+            foreach (KeyValuePair<string, object> pair in current)
+            {
+                string url = AsString(pair.Value);
+                if (url.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                {
+                    return url;
+                }
+            }
+            return string.Empty;
+        }
+
+        private static object GetValue(Dictionary<string, object> map, string key)
+        {
+            object value;
+            if (map != null && map.TryGetValue(key, out value))
+            {
+                return value;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Converts the JSON of the Windy Webcams API v3 list endpoint into
+        /// webcam entries. Inactive webcams and entries without an image are
+        /// skipped; the source URL is the windy.com detail page of the webcam.
+        /// </summary>
+        internal static List<WebcamInfo> ParseWindy(string json, List<string> errors)
+        {
+            List<WebcamInfo> list = new List<WebcamInfo>();
+            Dictionary<string, object> root = null;
+            try
+            {
+                root = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(json);
+            }
+            catch (Exception error)
+            {
+                if (errors != null)
+                {
+                    errors.Add("windy.com: " + error.Message);
+                }
+                return list;
+            }
+            if (root == null)
+            {
+                return list;
+            }
+            object raw = GetValue(root, "webcams");
+            // JavaScriptSerializer returns JSON arrays as ArrayList when the
+            // target is Dictionary<string, object>.
+            System.Collections.IEnumerable webcams = raw as System.Collections.IEnumerable;
+            if (webcams == null || raw is string || raw is Dictionary<string, object>)
+            {
+                if (errors != null)
+                {
+                    string message = AsString(GetValue(root, "message"));
+                    if (message.Length == 0)
+                    {
+                        message = AsString(GetValue(root, "error"));
+                    }
+                    errors.Add("windy.com: " + (message.Length > 0 ? message : "unexpected response"));
+                }
+                return list;
+            }
+            foreach (object item in webcams)
+            {
+                Dictionary<string, object> map = item as Dictionary<string, object>;
+                if (map == null)
+                {
+                    continue;
+                }
+                string status = AsString(GetValue(map, "status"));
+                if (status.Length > 0 && !string.Equals(status, "active", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                string image = WindyImage(map);
+                if (image.Length == 0)
+                {
+                    continue;
+                }
+                Dictionary<string, object> location = AsDict(GetValue(map, "location"));
+                Dictionary<string, object> urls = AsDict(GetValue(map, "urls"));
+                WebcamInfo webcam = new WebcamInfo();
+                webcam.Title = AsString(GetValue(map, "title")).Trim();
+                webcam.Place = AsString(GetValue(location, "city")).Trim();
+                if (webcam.Place.Length == 0)
+                {
+                    webcam.Place = AsString(GetValue(location, "region")).Trim();
+                }
+                webcam.Country = AsString(GetValue(location, "country")).Trim();
+                webcam.Latitude = AsDouble(GetValue(location, "latitude"));
+                webcam.Longitude = AsDouble(GetValue(location, "longitude"));
+                webcam.Timezone = AsString(GetValue(location, "timezone")).Trim();
+                webcam.ImageUrl = image;
+                webcam.SourceUrl = AsString(GetValue(urls, "detail")).Trim();
+                if (webcam.SourceUrl.Length == 0)
+                {
+                    webcam.SourceUrl = "https://www.windy.com/webcams/" + AsString(GetValue(map, "webcamId"));
+                }
+                webcam.Updated = AsString(GetValue(map, "lastUpdatedOn")).Trim();
+                webcam.Normalize();
+                if (string.IsNullOrEmpty(webcam.Place) && !string.IsNullOrEmpty(webcam.Country))
+                {
+                    webcam.Place = webcam.Country;
+                }
+                list.Add(webcam);
+            }
+            return list;
         }
 
         private static List<WebcamInfo> ParseJson(string json)

@@ -70,6 +70,29 @@ uses three open, user-controlled sources:
 An optional API key is sent as `Authorization: Bearer <key>` and
 `X-Api-Key: <key>`.
 
+4. **Windy Webcams API (optional)** – the list entry `Windy Webcams
+   (windy.com)` loads its webcams from the Windy Webcams API v3
+   (`https://api.windy.com/webcams/api/v3/webcams`, the webcams.travel
+   network, the largest curated webcam repository). It needs a free API key
+   from https://api.windy.com/webcams (create a key in the Windy API key
+   manager and paste it into *Windy API key* in the plugin configuration); the
+   key is sent in the `x-windy-api-key` header and stored in MediaPortal.xml
+   like the other settings. Optional filters: *Countries* takes up to ten ISO
+   codes (for example `DE,AT,CH`; empty = worldwide) and *Limit* sets 1–50
+   webcams per load (sorted by popularity).
+
+   Free-tier rules of the provider: image URLs carry tokens that expire after
+   about ten minutes, only the smaller image sizes are returned, and a visible
+   courtesy line plus a link to the webcam detail page is required. The plugin
+   therefore fetches the list again on every window open (and at most every
+   nine minutes on the refresh timer, whatever `RefreshSeconds` says), uses the
+   best image size the response contains (preview, full, thumbnail, icon) and
+   keeps `https://www.windy.com/webcams/<id>` as the source URL of each entry.
+   The status line and `#WorldPlaces.ListName` show `Webcams provided by
+   windy.com` while this source is active. The key is not part of the package;
+   without a key the list stays empty and the status line reports the missing
+   key.
+
 ## Features
 
 - Built-in read-only webcam catalogs (selectable in the settings; copy entries
@@ -86,6 +109,9 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   the read-only catalogs) in the settings, and `Reset all views` sets all
   counters back to 0.
 - Generic JSON source with optional API key.
+- Optional Windy Webcams API source (free key, country filter, 1–50 webcams
+  per load, refresh of the tokenized image URLs, Windy courtesy line as list
+  name).
 - Webcam image download and cache.
 - OpenStreetMap map as a 3x3 tile grid (768x768 pixels) centered on the webcam
   with a marker pin on the position; seven zoom levels (10 to 16), cycled with
@@ -121,8 +147,9 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 
 - The original Micropolis webcam repository and its personal API key.
 - A bundled catalogue of 50,000 webcams. The plugin is source-agnostic: it
-  ships small curated catalogs and the operator can supply own webcam URLs or
-  a JSON endpoint.
+  ships small curated catalogs and can pull the worldwide list at runtime from
+  the Windy Webcams API with the user's own free key; a commercial Windy
+  professional key (full list, 24 h tokens) is not required.
 
 ## Install
 
@@ -139,7 +166,8 @@ installation.
 4. Enable **World Places** in the MediaPortal plugins list and open it from the
    home or plugins menu.
 5. Open **MediaPortal Configuration → Plugins → World Places → Config** and
-   pick a list (built-in catalog, own list or JSON endpoint).
+   pick a list (built-in catalog, own list, JSON endpoint or `Windy Webcams
+   (windy.com)`; the Windy source needs the free API key in the same dialog).
 
 ## Keys
 

@@ -47,6 +47,9 @@ namespace WorldPlaces
         private readonly NumericUpDown viewsBox;
         private readonly TextBox endpointBox;
         private readonly TextBox apiKeyBox;
+        private readonly TextBox windyKeyBox;
+        private readonly TextBox windyCountriesBox;
+        private readonly NumericUpDown windyLimitBox;
         private readonly NumericUpDown refreshBox;
         private readonly CheckBox mapBox;
         private readonly CheckBox countViewsBox;
@@ -54,6 +57,7 @@ namespace WorldPlaces
         private readonly Button resetRatingsButton;
         private WebcamCatalog activeCatalog;
         private WebcamList activeList;
+        private bool activeWindy;
         private int currentIndex;
         private bool loading;
 
@@ -115,7 +119,7 @@ namespace WorldPlaces
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
             MinimizeBox = false;
-            ClientSize = new Size(820, 640);
+            ClientSize = new Size(820, 726);
 
             GroupBox listGroup = new GroupBox();
             listGroup.Text = "Webcams";
@@ -310,8 +314,8 @@ namespace WorldPlaces
             editorGroup.Controls.Add(hint);
 
             GroupBox sourceGroup = new GroupBox();
-            sourceGroup.Text = "JSON source for the selected own list (optional)";
-            sourceGroup.SetBounds(264, 380, 544, 198);
+            sourceGroup.Text = "Sources and options";
+            sourceGroup.SetBounds(264, 380, 544, 300);
             Controls.Add(sourceGroup);
 
             Label endpointLabel = new Label();
@@ -368,19 +372,71 @@ namespace WorldPlaces
 
             Label schema = new Label();
             schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
-            schema.SetBounds(14, 152, 516, 36);
+            schema.SetBounds(14, 152, 516, 30);
             schema.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(schema);
 
+            Label windyHint = new Label();
+            windyHint.Text = "Windy Webcams API (free key at api.windy.com, list entry \"Windy Webcams\" above). Images are served with tokens that expire after about 10 minutes, so the list is reloaded on every window open.";
+            windyHint.SetBounds(14, 182, 516, 30);
+            windyHint.ForeColor = Color.DimGray;
+            sourceGroup.Controls.Add(windyHint);
+
+            Label windyKeyLabel = new Label();
+            windyKeyLabel.Text = "Windy API key:";
+            windyKeyLabel.SetBounds(14, 220, 90, 22);
+            sourceGroup.Controls.Add(windyKeyLabel);
+
+            windyKeyBox = new TextBox();
+            windyKeyBox.SetBounds(104, 217, 400, 24);
+            windyKeyBox.UseSystemPasswordChar = true;
+            sourceGroup.Controls.Add(windyKeyBox);
+
+            Label windyCountriesLabel = new Label();
+            windyCountriesLabel.Text = "Countries:";
+            windyCountriesLabel.SetBounds(14, 250, 90, 22);
+            sourceGroup.Controls.Add(windyCountriesLabel);
+
+            windyCountriesBox = new TextBox();
+            windyCountriesBox.SetBounds(104, 247, 120, 24);
+            sourceGroup.Controls.Add(windyCountriesBox);
+
+            Label windyCountriesHint = new Label();
+            windyCountriesHint.Text = "ISO codes, e.g. DE,AT,CH; empty = worldwide";
+            windyCountriesHint.SetBounds(232, 250, 280, 22);
+            windyCountriesHint.ForeColor = Color.DimGray;
+            sourceGroup.Controls.Add(windyCountriesHint);
+
+            Label windyLimitLabel = new Label();
+            windyLimitLabel.Text = "Limit:";
+            windyLimitLabel.SetBounds(14, 278, 90, 22);
+            sourceGroup.Controls.Add(windyLimitLabel);
+
+            windyLimitBox = new NumericUpDown();
+            windyLimitBox.Minimum = 1;
+            windyLimitBox.Maximum = 50;
+            windyLimitBox.SetBounds(104, 275, 60, 24);
+            sourceGroup.Controls.Add(windyLimitBox);
+
+            Label windyLimitHint = new Label();
+            windyLimitHint.Text = "webcams per load (1-50)";
+            windyLimitHint.SetBounds(172, 278, 200, 22);
+            windyLimitHint.ForeColor = Color.DimGray;
+            sourceGroup.Controls.Add(windyLimitHint);
+
+            windyKeyBox.Text = settings.WindyApiKey ?? string.Empty;
+            windyCountriesBox.Text = settings.WindyCountries ?? string.Empty;
+            windyLimitBox.Value = Math.Max(1, Math.Min(50, settings.WindyLimit));
+
             Button ok = new Button();
             ok.Text = "OK";
-            ok.SetBounds(612, 590, 90, 28);
+            ok.SetBounds(612, 688, 90, 28);
             ok.Click += delegate { CommitAndClose(); };
             Controls.Add(ok);
 
             Button cancel = new Button();
             cancel.Text = "Cancel";
-            cancel.SetBounds(712, 590, 90, 28);
+            cancel.SetBounds(712, 688, 90, 28);
             cancel.DialogResult = DialogResult.Cancel;
             Controls.Add(cancel);
 
@@ -397,6 +453,12 @@ namespace WorldPlaces
                 if (activeCatalog != null)
                 {
                     return activeCatalog.Webcams;
+                }
+                if (activeWindy)
+                {
+                    // The Windy list is fetched fresh in the main window, not
+                    // editable here.
+                    return new List<WebcamInfo>();
                 }
                 if (activeList != null)
                 {
@@ -442,8 +504,16 @@ namespace WorldPlaces
             string wantedId = preferredId;
             if (string.IsNullOrEmpty(wantedKind))
             {
-                wantedKind = settings.IsCatalogSource ? "catalog" : "own";
-                wantedId = settings.IsCatalogSource ? settings.Catalog : settings.OwnListId;
+                if (settings.IsWindySource)
+                {
+                    wantedKind = "windy";
+                    wantedId = "windy";
+                }
+                else
+                {
+                    wantedKind = settings.IsCatalogSource ? "catalog" : "own";
+                    wantedId = settings.IsCatalogSource ? settings.Catalog : settings.OwnListId;
+                }
             }
             foreach (WebcamCatalog catalog in catalogs)
             {
@@ -457,6 +527,15 @@ namespace WorldPlaces
                 {
                     selectedChoice = choice;
                 }
+            }
+            ListChoice windy = new ListChoice();
+            windy.Kind = "windy";
+            windy.ListId = "windy";
+            windy.Label = "Windy Webcams (windy.com)";
+            listBox.Items.Add(windy);
+            if (wantedKind == "windy")
+            {
+                selectedChoice = windy;
             }
             foreach (WebcamList list in settings.OwnLists)
             {
@@ -501,6 +580,7 @@ namespace WorldPlaces
             ListChoice choice = listBox.SelectedItem as ListChoice;
             activeCatalog = null;
             activeList = null;
+            activeWindy = false;
             loading = true;
             if (choice != null && choice.Kind == "catalog")
             {
@@ -513,12 +593,16 @@ namespace WorldPlaces
                     }
                 }
             }
+            else if (choice != null && choice.Kind == "windy")
+            {
+                activeWindy = true;
+            }
             else
             {
                 string listId = choice != null ? choice.ListId : settings.OwnListId;
                 activeList = settings.FindOwnList(listId) ?? settings.ActiveOwnList;
             }
-            bool readOnly = activeCatalog != null;
+            bool readOnly = activeCatalog != null || activeWindy;
             ApplyEditorReadOnly(readOnly);
             newListButton.Enabled = true;
             renameListButton.Enabled = activeList != null;
@@ -526,8 +610,8 @@ namespace WorldPlaces
             addButton.Enabled = !readOnly;
             removeButton.Enabled = !readOnly;
             duplicateButton.Enabled = !readOnly;
-            copyButton.Enabled = readOnly;
-            copyAllButton.Enabled = readOnly;
+            copyButton.Enabled = activeCatalog != null;
+            copyAllButton.Enabled = activeCatalog != null;
             endpointBox.Enabled = activeList != null;
             apiKeyBox.Enabled = activeList != null;
             endpointBox.Text = activeList != null ? activeList.JsonEndpoint : string.Empty;
@@ -952,12 +1036,20 @@ namespace WorldPlaces
                 settings.ListSource = "catalog";
                 settings.Catalog = activeCatalog.Id;
             }
+            else if (choice != null && choice.Kind == "windy")
+            {
+                settings.ListSource = "windy";
+                settings.Catalog = string.Empty;
+            }
             else if (activeList != null)
             {
                 settings.ListSource = "own";
                 settings.OwnListId = activeList.Id;
                 settings.Catalog = string.Empty;
             }
+            settings.WindyApiKey = windyKeyBox.Text.Trim();
+            settings.WindyCountries = WorldPlacesSettings.NormalizeCountries(windyCountriesBox.Text);
+            settings.WindyLimit = (int)windyLimitBox.Value;
             settings.RefreshSeconds = (int)refreshBox.Value;
             settings.ShowMap = mapBox.Checked;
             settings.CountViews = countViewsBox.Checked;
