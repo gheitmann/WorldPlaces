@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.39 - 2026-12-29
+
+- Skin review fix: the aMPed and StreamedMP layouts (`Skins\aMPed\WorldPlaces.xml`, `Skins\aMPed\WorldPlacesOverlay.xml`, `Skins\StreamedMP\WorldPlaces.xml`, `Skins\StreamedMP\WorldPlacesOverlay.xml`) referenced fonts that those skins do not define in `fonts.xml` (`font10`, `font11`; also as list `font2`/`font3`), so MediaPortal silently used the default font instead. aMPed now uses its smallest defined font `font12`; StreamedMP uses its own `mediastream10` and `mediastream11` (same sizes as the former names). No C# changes; the MPE1 only carries fresh version metadata, the corrected layouts are in the AnyCPU ZIP (`Skins\`).
+
 ## 2.1.38 - 2026-12-29
 
 - Rating dialog moved out of the main window into its own MediaPortal dialog window (`WorldPlacesRatingDialog`, window ID 79811), derived from the MediaPortal rating dialog and loading the stock `dialogRating.xml` of the active skin. MediaPortal renders the dialog layer after the main window, so the facade labels and thumbnails of `WorldPlaces.xml` stay below the dialog; an image control inside the same window can never cover them (2.1.33 to 2.1.37 tried that). No skin needs a plugin rating layout; all stock `dialogRating.xml` layouts are used unchanged.

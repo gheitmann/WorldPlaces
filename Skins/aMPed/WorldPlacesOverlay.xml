@@ -49,7 +49,7 @@
       <posY>970</posY>
       <width>1760</width>
       <height>30</height>
-      <font>font11</font>
+      <font>font12</font>
       <textcolor>b0ffffff</textcolor>
       <align>center</align>
       <label>#WorldPlaces.LocationItemPlace (#WorldPlaces.LocationItemCountry)   #WorldPlaces.LocationItemDate #WorldPlaces.LocationItemTime</label>
@@ -63,7 +63,7 @@
       <posY>1010</posY>
       <width>1760</width>
       <height>36</height>
-      <font>font10</font>
+      <font>font12</font>
       <textcolor>80ffffff</textcolor>
       <align>left</align>
       <label>#WorldPlaces.OverlayFooter</label>
