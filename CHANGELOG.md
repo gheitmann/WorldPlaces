@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.38 - 2026-12-29
+
+- Rating dialog moved out of the main window into its own MediaPortal dialog window (`WorldPlacesRatingDialog`, window ID 79811, layout `WorldPlacesRating.xml`). MediaPortal renders the dialog layer after the main window, so the facade labels and thumbnails of `WorldPlaces.xml` stay below the dialog; an image control inside the same window can never cover them (2.1.33 to 2.1.37 tried that).
+- New source file `Source/WorldPlacesRatingDialog.cs`: `GUIDialogWindow` subclass with the rating list (0 / 5 … 5 / 5, No rating), heading and the star properties. Opens from button 11 and F9 via `DoModal`; OK applies the row, Back cancels. Without `WorldPlacesRating.xml` the plugin falls back to its built-in menu dialog.
+- All 27 shipped skin layouts and `extras\DefaultWideHD` now carry `WorldPlacesRating.xml`; the rating-dialog controls (70 dim, 71 heading, 61-65 stars, 60 list) moved from `WorldPlaces.xml` into that file, unchanged in ID and property name. Both DefaultWideHD layouts add the opaque `black.png` + `context_background.png` panel (x 419, y 140, 1048x710).
+- `tools/migrate_rating_dialog.py` performs the layout split; `SKINNING.md` documents the dialog window.
+
 ## 2.1.37 - 2026-12-28
 
 - Rollback of the facade and rating-dialog changes from 2.1.34 to 2.1.36. The 2.1.33 behaviour is restored.

@@ -20,7 +20,6 @@ namespace WorldPlaces
         private const int RatingButtonId = 11;
         private const int RestoreButtonId = 12;
         private const int CatalogButtonId = 13;
-        private const int RatingDialogListId = 60;
 
         [SkinControl(50)] protected GUIControl webcamControl = null;
 
@@ -51,7 +50,6 @@ namespace WorldPlaces
         // thread may call EnsureMap as well; the HashSet is not thread-safe.
         private readonly object mapSync = new object();
         private bool ratingDialogOpen;
-        private WebcamInfo ratingDialogWebcam;
         private int ratingReturnFocus;
         private System.Windows.Forms.Timer focusTimer;
 
@@ -79,7 +77,6 @@ namespace WorldPlaces
             loading = false;
             facadeFocused = false;
             ratingDialogOpen = false;
-            ratingDialogWebcam = null;
             DisposeFocusTimer();
             Set("RatingDialogActive", "false");
             Set("ListEmpty", "false");
@@ -169,7 +166,6 @@ namespace WorldPlaces
         {
             DisposeFocusTimer();
             ratingDialogOpen = false;
-            ratingDialogWebcam = null;
             if (newWindowId == WorldPlacesOverlayWindow.OverlayId)
             {
                 // MediaPortal deinitialises this window while the overlay window
@@ -2620,10 +2616,13 @@ namespace WorldPlaces
 
 
 
-        // Rating dialog (button 11 or F9): an in-window overlay with the current
-        // value as a row of five stars and a list from 0 / 5 to 5 / 5 plus
-        // "Ohne Bewertung". The stored value lives per image key in
-        // MediaPortal.xml, same key as the view counters.
+        // Rating dialog (button 11 or F9): a modal dialog window on the
+        // MediaPortal dialog layer (window 79811, WorldPlacesRating.xml) with
+        // the current value as a row of five stars and a list from 0 / 5 to
+        // 5 / 5 plus "Ohne Bewertung". The dialog layer renders after the
+        // main window, so facade labels cannot draw over the dialog. The
+        // stored value lives per image key in MediaPortal.xml, same key as
+        // the view counters.
         private void ShowRatingDialog()
         {
             if (ratingDialogOpen)
@@ -2635,37 +2634,35 @@ namespace WorldPlaces
                 return;
             }
             WebcamInfo webcam = webcams[selectedIndex];
-            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
-            if (list == null)
+            WorldPlacesRatingDialog dialog = GUIWindowManager.GetWindow(WorldPlacesRatingDialog.RatingWindowId)
+                as WorldPlacesRatingDialog;
+            if (dialog == null || !GUIWindowManager.CanLoad(WorldPlacesRatingDialog.RatingWindowId))
             {
                 ShowRatingDialogLegacy(webcam);
                 return;
             }
             int effective = settings.GetRating(webcam);
             int initial = settings.HasStoredRating(webcam) ? effective : 6;
-            ratingDialogWebcam = webcam;
             ratingDialogOpen = true;
             ratingReturnFocus = GetFocusControlId();
             SetRatingStars(initial >= 0 && initial <= 5 ? initial : 0);
             Set("RatingHeading", TranslateSearch("rating") + ": " + webcam.Title);
-            list.Clear();
-            for (int value = 0; value <= 5; value++)
-            {
-                GUIListItem item = new GUIListItem(value.ToString(CultureInfo.InvariantCulture) + " / 5");
-                item.ItemId = value;
-                list.Add(item);
-            }
-            GUIListItem noRating = new GUIListItem(TranslateSearch("noRating"));
-            noRating.ItemId = -1;
-            list.Add(noRating);
-            list.SelectedListItemIndex = initial;
             Set("RatingDialogActive", "true");
-            FocusLater(RatingDialogListId);
             Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective +
                 ", selected=" + initial);
+            dialog.Prepare(TranslateSearch("rating") + ": " + webcam.Title, TranslateSearch("noRating"), initial);
+            dialog.DoModal(GetID);
+            int selected = dialog.SelectedLabel;
+            CloseRatingDialog();
+            if (selected < 0)
+            {
+                Log.Info("WorldPlaces: rating dialog cancelled for " + webcam.Title);
+                return;
+            }
+            ApplyRating(webcam, selected <= 5 ? selected : -1);
         }
 
-        private void SetRatingStars(int rating)
+        internal void SetRatingStars(int rating)
         {
             if (rating < 0)
             {
@@ -2686,23 +2683,6 @@ namespace WorldPlaces
             Set("RatingStarCount", rating.ToString(CultureInfo.InvariantCulture));
         }
 
-        // Stars follow the entry highlighted in the rating list, not the stored
-        // value: 0 / 5 shows no star, 4 / 5 four stars, No rating none.
-        private void UpdateRatingStarsFromSelection()
-        {
-            if (!ratingDialogOpen)
-            {
-                return;
-            }
-            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
-            if (list == null)
-            {
-                return;
-            }
-            int index = list.SelectedListItemIndex;
-            SetRatingStars(index >= 0 && index <= 5 ? index : 0);
-        }
-
         private void CloseRatingDialog()
         {
             if (!ratingDialogOpen)
@@ -2710,30 +2690,15 @@ namespace WorldPlaces
                 return;
             }
             ratingDialogOpen = false;
-            ratingDialogWebcam = null;
             DisposeFocusTimer();
-            GUIListControl list = GetControl(RatingDialogListId) as GUIListControl;
-            if (list != null)
-            {
-                try
-                {
-                    list.Clear();
-                }
-                catch (Exception ex)
-                {
-                    Log.Info("WorldPlaces: could not clear the rating dialog list: " + ex.GetType().Name);
-                }
-            }
             Set("RatingDialogActive", "false");
             int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
             ratingReturnFocus = 0;
             GUIControl.FocusControl(GetID, returnFocus);
         }
 
-        private void ApplyRating(int value)
+        private void ApplyRating(WebcamInfo webcam, int value)
         {
-            WebcamInfo webcam = ratingDialogWebcam;
-            CloseRatingDialog();
             if (webcam == null)
             {
                 return;
@@ -3114,22 +3079,6 @@ namespace WorldPlaces
 
         public override void OnAction(MediaPortal.GUI.Library.Action action)
         {
-            if (ratingDialogOpen)
-            {
-                MediaPortal.GUI.Library.Action.ActionType ratingAction = action.wID;
-                if (ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU ||
-                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_CLOSE_DIALOG ||
-                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
-                    ratingAction == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
-                {
-                    CloseRatingDialog();
-                    return;
-                }
-                base.OnAction(action);
-                UpdateRatingStarsFromSelection();
-                return;
-            }
-
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU)
             {
                 GUIWindowManager.ShowPreviousWindow();
@@ -3226,14 +3175,6 @@ namespace WorldPlaces
                     return;
                 case CatalogButtonId:
                     ShowListDialog();
-                    return;
-                case RatingDialogListId:
-                    if (ratingDialogOpen && actionType == MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM)
-                    {
-                        GUIListControl list = control as GUIListControl;
-                        int index = list != null ? list.SelectedListItemIndex : -1;
-                        ApplyRating(index >= 0 && index <= 5 ? index : -1);
-                    }
                     return;
             }
             base.OnClicked(controlId, control, actionType);

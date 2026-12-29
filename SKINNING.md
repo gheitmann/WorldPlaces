@@ -1,9 +1,10 @@
 # Skinning WorldPlaces
 
-WorldPlaces uses two windows:
+WorldPlaces uses three windows:
 
 - `WorldPlaces.xml` – window ID `7981` (webcam list and image)
 - `WorldPlacesOverlay.xml` – window ID `79810` (full-screen image overlay)
+- `WorldPlacesRating.xml` – dialog window ID `79811` (rating dialog, 2.1.38)
 
 The plugin publishes all data as `#WorldPlaces.*` properties, so a skin only
 has to place a listcontrol, labels, images and the action buttons.
@@ -140,48 +141,61 @@ overlay to the enlarged map view.
 #WorldPlaces.FilterStatus
 ```
 
-## Rating overlay and restore button (2.1.27)
+## Rating dialog and restore button (2.1.38)
 
-The rating dialog is an in-window overlay so a skin does not need a second
-dialog file. It becomes visible while `#WorldPlaces.RatingDialogActive` is
-`true`; the plugin fills `#WorldPlaces.RatingHeading` (e.g. `Bewertung: Rotes
-Rathaus`) and the five textures `#WorldPlaces.RatingStar1` … `RatingStar5`
-(`WorldPlaces_star_on.png` / `WorldPlaces_star_off.png` in the skin's `media`
-folder), and puts the entries `0 / 5` … `5 / 5` plus `Ohne Bewertung` /
-`No rating` into the list control.
+Since 2.1.38 the rating dialog is a MediaPortal dialog window of its own
+(`WorldPlacesRating.xml`, window ID `79811`) instead of an in-window overlay of
+`WorldPlaces.xml`. MediaPortal renders the dialog layer after the active window,
+so the facade labels and thumbnails of `WorldPlaces.xml` stay below the dialog
+and cannot draw over its background (which an image control inside the same
+window never could prevent). The plugin opens it with `DoModal` when button `11`
+or `F9` is pressed; the in-window controls 60 to 71 are gone from
+`WorldPlaces.xml`. A skin without `WorldPlacesRating.xml` gets the plugin's
+built-in menu dialog as fallback.
 
-The stars follow the entry highlighted in the rating list (0 / 5 shows no
-star, 4 / 5 four stars, `Ohne Bewertung` none), not the stored value. Besides
-the textures the plugin sets `#WorldPlaces.RatingStar1Visible` …
-`RatingStar5Visible` (`true`/`false`) and `#WorldPlaces.RatingStarCount`
-(`0` … `5`) on every selection change, so a skin can also use one static star
-texture and gate each control:
+`WorldPlacesRating.xml` is a normal dialog layout:
 
 ```xml
-<texture>star.png</texture>
-<visible>string.equals(#WorldPlaces.RatingDialogActive,true)+string.equals(#WorldPlaces.RatingStar1Visible,true)</visible>
+<window>
+  <id>79811</id>
+  <defaultcontrol>60</defaultcontrol>
+  <allowoverlay>no</allowoverlay>
+  <controls>
+    ...
+  </controls>
+</window>
 ```
 
-The DefaultWideHD layout in `extras\DefaultWideHD` uses this form with the
-skin's own `star.png`; the other layouts keep the on/off textures.
-
-Required controls (all visible only with
-`string.equals(#WorldPlaces.RatingDialogActive,true)`):
+The dialog controls are the former in-window controls, unchanged in ID and
+property name (and without `#WorldPlaces.RatingDialogActive` conditions, the
+dialog window itself is only open while the rating runs):
 
 | id | type | purpose |
 |---|---|---|
 | 70 | image | full-screen dim (`white.png`, `colordiffuse` `cc000000`) |
-| 71 | label | heading, label `#WorldPlaces.RatingHeading` |
-| 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5` or any static texture plus `string.equals(#WorldPlaces.RatingStar1Visible,true)` … `RatingStar5Visible`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
+| 71 | label | heading, label `#WorldPlaces.RatingHeading` (e.g. `Bewertung: Rotes Rathaus`) |
+| 61-65 | image | the five stars, texture `#WorldPlaces.RatingStar1` … `5` (`WorldPlaces_star_on.png` / `WorldPlaces_star_off.png` in the skin's `media` folder), or any static texture plus `string.equals(#WorldPlaces.RatingStar1Visible,true)` … `RatingStar5Visible`; the shipped layouts use 40x40 at x 560/620/680/740/800, y 272 |
 | 60 | listcontrol | the rating list, x 560, y 350, 800x400 |
 
-The rating list is filled by the plugin; the skin provides fonts and colors
-like for any listcontrol. Without control 60 the plugin falls back to the
-standard `DialogSelect.xml` list (0 / 5 … 5 / 5, then No rating).
+The plugin fills the list with `0 / 5` … `5 / 5` plus `Ohne Bewertung` /
+`No rating` (translated) and sets the skin's fonts and colors through the
+listcontrol as usual. The stars follow the entry highlighted in the list
+(0 / 5 shows no star, 4 / 5 four stars, `Ohne Bewertung` none), not the stored
+value. Besides the textures the plugin sets `#WorldPlaces.RatingStar1Visible` …
+`RatingStar5Visible` (`true`/`false`) and `#WorldPlaces.RatingStarCount`
+(`0` … `5`) on every selection change. `#WorldPlaces.RatingDialogActive` stays
+`true` while the dialog is open and the heading is also available as
+`#WorldPlaces.RatingHeading`.
+
+`DefaultWideHD` adds an opaque dialog panel between the dim layer and the
+heading, the same geometry as the stock `DialogSelect.xml`: a `black.png` base
+(control 0, x 419, y 140, 1048x710) plus `context_background.png` (control 1,
+same rect). Both shipped DefaultWideHD layouts (`Skins\DefaultWideHD` and
+`extras\DefaultWideHD`) carry it.
 
 `#WorldPlaces.ListEmpty` is `true` while an active filter has no hits. Control
 `12` (button, label `#WorldPlaces.TranslationRestoreList`, "Volle Liste
-wiederherstellen" / "Restore full list") is shown only then
+wiederherstellen" / "Restore full list") in `WorldPlaces.xml` is shown only then
 (`string.equals(#WorldPlaces.ListEmpty,true)`) and clears the filter on a
 press; the plugin moves the focus onto it after a filter leaves the list
 empty.
