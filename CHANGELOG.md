@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 2.1.44 - 2026-12-29
+
+- Rating dialog no longer logs `[Error] No translation found for id 179811`: `GUIDialogWindow` (`GUIInternalWindow.GetModuleName`) fills `#currentmodule` from the core language files with `100000 + window id`, and 179811 (79811) does not exist. `WorldPlacesRatingDialog` now overrides `GetModuleName()` and returns `World Places`.
+- `WorldPlacesWindow` and `WorldPlacesOverlayWindow` override `GetModuleName()` the same way, so `#currentmodule` is `World Places` instead of an empty string while the plugin is open. No skin change needed.
+- Verified: csc build 2.1.44.0 (127,488 bytes), reflection probe 3/3 (`GetModuleName` on all three window classes), `test_skin_tools.py` 61 checks 0 failures, `verify_mpe1.py` OK; client log check queued as gui-0004.
+
 ## 2.1.43 - 2026-12-29
 
 - Rating restored as a configurable feature: rating dialog (`WorldPlacesRatingDialog`, window 79811), `ratings` map in MediaPortal.xml, per-entry `Rating` field, rating field and `Reset all ratings` in the settings dialog. Search and the filter logic stay removed. New switch `EnableRating` (default on); when off, the rating button is hidden, the dialog does not open and the rating part is dropped from the detail line.

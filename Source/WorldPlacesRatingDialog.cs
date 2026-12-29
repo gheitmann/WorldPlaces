@@ -51,6 +51,15 @@ namespace WorldPlaces
             return skinLoaded;
         }
 
+        // GUIDialogWindow (via GUIInternalWindow) fills #currentmodule from the
+        // core language files with id 100000 + window id; 179811 does not exist,
+        // so every open logged "No translation found for id 179811". The dialog
+        // belongs to this plugin, so return its name instead of the lookup.
+        public override string GetModuleName()
+        {
+            return "World Places";
+        }
+
         // GUIDialogWindow defaults to delayed load: Load() only stores the file
         // name and no controls exist until OnMessage(WINDOW_INIT) triggers
         // LoadSkin (MediaPortal logs "Missing or invalid file" instead). The

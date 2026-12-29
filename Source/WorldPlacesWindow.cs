@@ -63,6 +63,13 @@ namespace WorldPlaces
             return Load(GUIGraphicsContext.Skin + @"\WorldPlaces.xml");
         }
 
+        // MediaPortal sets #currentmodule from this name on window open; the
+        // GUIWindow default returns an empty string.
+        public override string GetModuleName()
+        {
+            return "World Places";
+        }
+
         protected override void OnPageLoad()
         {
             base.OnPageLoad();
@@ -2699,6 +2706,11 @@ namespace WorldPlaces
         public override bool Init()
         {
             return Load(GUIGraphicsContext.Skin + @"\WorldPlacesOverlay.xml");
+        }
+
+        public override string GetModuleName()
+        {
+            return "World Places";
         }
 
         protected override void OnPageLoad()

@@ -264,3 +264,11 @@ Afterwards `#WorldPlaces.Status` reads like `Hauptstädte Europa, 14 Webcams` /
 is the bare list name and `#WorldPlaces.ListCount` the number of webcams.
 `LocationItem*` properties therefore become valid a moment after the window
 opens, so a label bound to them should not require a value to render.
+
+## Module name (2.1.44)
+
+The main window, the overlay and the rating dialog return `World Places` as
+their module name, so `#currentmodule` carries it while the plugin is open
+(`GUIWindow` returns an empty string by default). Before 2.1.44 the rating
+dialog logged `No translation found for id 179811` because MediaPortal
+looked up `100000 + 79811` in the core language files.
