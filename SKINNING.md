@@ -153,23 +153,30 @@ thumbnails of `WorldPlaces.xml` stay below the dialog and cannot draw over its
 background (which an image control inside the same window never could
 prevent). The plugin opens the dialog with `DoModal` when button `11` or `F9`
 is pressed; the in-window controls 60 to 71 are gone from `WorldPlaces.xml`.
-If a skin lacks `dialogRating.xml`, the plugin falls back to its built-in menu
-dialog.
+If a skin lacks `dialogRating.xml`, lacks the controls below or references star
+textures it does not carry (DefaultWideHD in MediaPortal 1.39 names
+`star_middle.png` and `starbad_middle.png`, which the skin does not ship), the
+plugin falls back to its built-in selection dialog with the entries `0 / 5` to
+`5 / 5` and `No rating`.
 
 The dialog uses the controls of the stock `dialogRating.xml`:
 
 | id | purpose |
 |---|---|
-| 2 | heading (`WorldPlaces` sets "<Rating label>: <webcam title>") |
+| 2 | heading (rating label, translated "Bewertung" / "Rating") |
 | 4 | webcam title |
 | 10 / 11 | plus / minus button, one star per press |
 | 12 | OK, applies the selected rating |
 | 100-104 | the five star images (rating 0-5) |
 
 The buttons `13` (next item), `14` (Play) and `15` (previous item) of the stock
-dialog have no meaning here; the plugin hides them. Rating `0` removes the
-personal rating, so the catalog value applies again. `BACK` closes the dialog
-without changing the stored rating.
+dialog have no meaning here; the plugin hides them and wires Up/Down/Left/Right
+of minus, plus and OK directly, because the stock links run through the hidden
+buttons on some skins. The plugin also inserts an opaque black full-screen
+image as first child of the dialog window, so the skin's translucent dim image
+cannot let labels of the active window show through behind the dialog. Rating
+`0` removes the personal rating, so the catalog value applies again. `BACK`
+closes the dialog without changing the stored rating.
 
 `#WorldPlaces.ListEmpty` is `true` while an active filter has no hits. Control
 `12` (button, label `#WorldPlaces.TranslationRestoreList`, "Volle Liste

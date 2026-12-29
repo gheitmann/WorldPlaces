@@ -78,9 +78,7 @@ namespace WorldPlaces
             facadeFocused = false;
             ratingDialogOpen = false;
             DisposeFocusTimer();
-            Set("RatingDialogActive", "false");
             Set("ListEmpty", "false");
-            SetRatingStars(0);
             // Opening the window from a menu starts with the full list again;
             // returning from the overlay or a refresh keeps the active search.
             bool freshOpen = !ReferenceEquals(Current, this);
@@ -2637,7 +2635,7 @@ namespace WorldPlaces
             WebcamInfo webcam = webcams[selectedIndex];
             WorldPlacesRatingDialog dialog = GUIWindowManager.GetWindow(WorldPlacesRatingDialog.RatingWindowId)
                 as WorldPlacesRatingDialog;
-            if (dialog == null || !GUIWindowManager.CanLoad(WorldPlacesRatingDialog.RatingWindowId))
+            if (dialog == null || !dialog.CanShow())
             {
                 ShowRatingDialogLegacy(webcam);
                 return;
@@ -2646,7 +2644,7 @@ namespace WorldPlaces
             ratingDialogOpen = true;
             ratingReturnFocus = GetFocusControlId();
             Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective);
-            dialog.Prepare(TranslateSearch("rating") + ": " + webcam.Title, webcam.Title, effective);
+            dialog.Prepare(TranslateSearch("rating"), webcam.Title, effective);
             dialog.DoModal(GetID);
             CloseRatingDialog();
             if (!dialog.Accepted)
@@ -2663,27 +2661,6 @@ namespace WorldPlaces
             ApplyRating(webcam, selected > 0 ? selected : -1);
         }
 
-        internal void SetRatingStars(int rating)
-        {
-            if (rating < 0)
-            {
-                rating = 0;
-            }
-            if (rating > 5)
-            {
-                rating = 5;
-            }
-            for (int star = 1; star <= 5; star++)
-            {
-                bool on = rating >= star;
-                string number = star.ToString(CultureInfo.InvariantCulture);
-                Set("RatingStar" + number,
-                    on ? "WorldPlaces_star_on.png" : "WorldPlaces_star_off.png");
-                Set("RatingStar" + number + "Visible", on ? "true" : "false");
-            }
-            Set("RatingStarCount", rating.ToString(CultureInfo.InvariantCulture));
-        }
-
         private void CloseRatingDialog()
         {
             if (!ratingDialogOpen)
@@ -2692,7 +2669,6 @@ namespace WorldPlaces
             }
             ratingDialogOpen = false;
             DisposeFocusTimer();
-            Set("RatingDialogActive", "false");
             int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
             ratingReturnFocus = 0;
             GUIControl.FocusControl(GetID, returnFocus);
@@ -2724,8 +2700,9 @@ namespace WorldPlaces
             DisplayWebcam(selectedIndex);
         }
 
-        // Fallback for skin layouts without the rating overlay controls (60-65,
-        // 70, 71): the plain selection dialog, now ordered 0 / 5 to 5 / 5.
+        // Fallback for skins without a usable stock dialogRating.xml (missing
+        // file, controls or star textures): the plain MediaPortal selection
+        // dialog, ordered 0 / 5 to 5 / 5 and no rating.
         private void ShowRatingDialogLegacy(WebcamInfo webcam)
         {
             GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
