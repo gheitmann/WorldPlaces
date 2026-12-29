@@ -93,7 +93,7 @@ namespace WorldPlaces
                 webcams = null;
             }
             settings = WorldPlacesSettings.Load();
-            german = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("de", StringComparison.OrdinalIgnoreCase);
+            german = CurrentLanguageCode().StartsWith("de", StringComparison.OrdinalIgnoreCase);
             SetTranslations();
             SetZoomProperties();
             if (Facade != null)
@@ -2077,6 +2077,99 @@ namespace WorldPlaces
             return TranslateSearch(key, CurrentLanguageCode());
         }
 
+        private static string TranslateLocationMenu()
+        {
+            return TranslateSearch("place") + "...";
+        }
+
+        private static string TranslateView()
+        {
+            return TranslateLabel(ViewLabels, CurrentLanguageCode());
+        }
+
+        private static string TranslateRefresh()
+        {
+            return TranslateLabel(RefreshLabels, CurrentLanguageCode());
+        }
+
+        private static readonly Dictionary<string, string> ViewLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u0418\u0437\u0433\u043b\u0435\u0434..." },
+                { "ca", "Vista..." },
+                { "cs", "Zobrazen\u00ed..." },
+                { "cy", "Golwg..." },
+                { "da", "Visning..." },
+                { "de", "Ansicht..." },
+                { "el", "\u03a0\u03c1\u03bf\u03b2\u03bf\u03bb\u03ae..." },
+                { "en", "View..." },
+                { "es", "Vista..." },
+                { "et", "Vaade..." },
+                { "eu", "Ikuspegia..." },
+                { "fi", "N\u00e4kym\u00e4..." },
+                { "fo", "S\u00fdn..." },
+                { "fr", "Affichage..." },
+                { "he", "\u05ea\u05e6\u05d5\u05d2\u05d4..." },
+                { "hr", "Prikaz..." },
+                { "hu", "N\u00e9zet..." },
+                { "id", "Tampilan..." },
+                { "is", "Sko\u00f0un..." },
+                { "it", "Vista..." },
+                { "ko", "\ubcf4\uae30..." },
+                { "mk", "\u041f\u0440\u0438\u043a\u0430\u0437..." },
+                { "nl", "Weergave..." },
+                { "no", "Visning..." },
+                { "pl", "Widok..." },
+                { "pt", "Vista..." },
+                { "ro", "Vizualizare..." },
+                { "ru", "\u041f\u0440\u043e\u0441\u043c\u043e\u0442\u0440..." },
+                { "sk", "Zobrazenie..." },
+                { "sl", "Prikaz..." },
+                { "sv", "Visning..." },
+                { "tr", "G\u00f6r\u00fcn\u00fcm..." },
+                { "uk", "\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u0434..." },
+                { "zh", "\u89c6\u56fe..." }
+            };
+
+        private static readonly Dictionary<string, string> RefreshLabels =
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "bg", "\u041e\u043f\u0440\u0435\u0441\u043d\u0438" },
+                { "ca", "Actualitza" },
+                { "cs", "Obnovit" },
+                { "cy", "Adnewyddu" },
+                { "da", "Opdat\u00e9r" },
+                { "de", "Aktualisieren" },
+                { "el", "\u0391\u03bd\u03b1\u03bd\u03ad\u03c9\u03c3\u03b7" },
+                { "en", "Refresh" },
+                { "es", "Actualizar" },
+                { "et", "V\u00e4rskenda" },
+                { "eu", "Berirakurri" },
+                { "fi", "P\u00e4ivit\u00e4" },
+                { "fo", "Dagf\u00f8ra" },
+                { "fr", "Actualiser" },
+                { "he", "\u05e8\u05e2\u05e0\u05d5\u05df" },
+                { "hr", "Osvje\u017ei" },
+                { "hu", "Friss\u00edt\u00e9s" },
+                { "id", "Segarkan" },
+                { "is", "Gl\u00e6\u00f0a" },
+                { "it", "Aggiorna" },
+                { "ko", "\uc0c8\ub85c \uace0\uce68" },
+                { "mk", "\u041e\u0441\u0432\u0435\u0436\u0438" },
+                { "nl", "Verversen" },
+                { "no", "Oppfrisk" },
+                { "pl", "Od\u015bwie\u017c" },
+                { "pt", "Atualizar" },
+                { "ro", "Actualizare" },
+                { "ru", "\u041e\u0431\u043d\u043e\u0432\u0438\u0442\u044c" },
+                { "sk", "Obnovi\u0165" },
+                { "sl", "Osve\u017ei" },
+                { "sv", "Uppdatera" },
+                { "tr", "Yenile" },
+                { "uk", "\u041e\u043d\u043e\u0432\u0438\u0442\u0438" },
+                { "zh", "\u5237\u65b0" }
+            };
+
         // ----- search filter -------------------------------------------------
 
 
@@ -2777,6 +2870,9 @@ namespace WorldPlaces
             Set("TranslationDate", T("Datum", "Date"));
             Set("TranslationTime", T("Zeit", "Time"));
             Set("TranslationLocation", T("Ort", "Location"));
+            Set("TranslationLocationMenu", TranslateLocationMenu());
+            Set("TranslationView", TranslateView());
+            Set("TranslationRefresh", TranslateRefresh());
             Set("TranslationLatitude", T("Breite", "Latitude"));
             Set("TranslationLongitude", T("Länge", "Longitude"));
             Set("TranslationRating", TranslateSearch("rating"));

@@ -102,6 +102,9 @@ overlay to the enlarged map view.
 #WorldPlaces.TranslationDate
 #WorldPlaces.TranslationTime
 #WorldPlaces.TranslationLocation
+#WorldPlaces.TranslationLocationMenu
+#WorldPlaces.TranslationView
+#WorldPlaces.TranslationRefresh
 #WorldPlaces.TranslationLatitude
 #WorldPlaces.TranslationLongitude
 #WorldPlaces.TranslationRating
@@ -257,6 +260,11 @@ downloads HTTP images and OpenStreetMap tiles into the temp cache.
 button (control 3): "Karte ein" / "Karte aus" when the map is shown and
 "Map on" / "Map off" in the other MediaPortal languages. The skin templates
 use it as the label of control 3.
+`#WorldPlaces.TranslationLocationMenu`, `#WorldPlaces.TranslationView` and
+`#WorldPlaces.TranslationRefresh` hold the labels for controls 2 ("Ort..." /
+"Place..."), 4 ("Ansicht..." / "View...") and 9 ("Aktualisieren" / "Refresh")
+in the MediaPortal languages. The shipped templates use these properties
+instead of fixed text, so the button row follows the selected language.
 `#WorldPlaces.TranslationZoomMap` holds the translated label for the map zoom
 button (control 5; "Kartenzoom" / "Map zoom" and the other MediaPortal
 languages). `#WorldPlaces.ZoomFactor` shows the current zoom factor with the

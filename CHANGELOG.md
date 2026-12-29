@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.41 - 2026-12-29
+
+- Localization fix for the main button row in all 27 shipped skin layouts and in the plugin: the fixed German labels for controls 2 (`Ort...`), 4 (`Ansicht...`) and 9 (`Aktualisieren`) are replaced with the new translated properties `#WorldPlaces.TranslationLocationMenu`, `#WorldPlaces.TranslationView` and `#WorldPlaces.TranslationRefresh`. All three properties are provided for the 34 MediaPortal languages; English now shows `Place...`, `View...` and `Refresh` instead of German text. No layout geometry changed in this release.
+- The plugin language flag now follows the selected MediaPortal language instead of the Windows UI language. On an English MediaPortal with a German Windows, the date/time, views, rating, report and dialog texts no longer show German (`Datum/Zeit`, `Aufrufe`) but English (`Date/Time`, `Views`).
+
 ## 2.1.40 - 2026-12-29
 
 - Skin layout fix in all 27 shipped `Skins\<name>\WorldPlaces.xml`: the `Aktualisieren` refresh button (id 9) was 220 px wide and clipped its label on the right in the default button style (label width 220 px minus 2 x `textXOff`; the full label did not fit). The refresh button is now 260 px wide, and the following buttons zoom (id 5), search (id 10) and rating (id 11) moved right by 40 px each (posX 1040, 1270, 1500) to keep the 10 px gaps. No C# changes; the MPE1 only carries fresh version metadata, the corrected layouts are in the AnyCPU ZIP (`Skins\`).

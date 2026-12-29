@@ -263,7 +263,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>Ort...</label>
+      <label>#WorldPlaces.TranslationLocationMenu</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
@@ -297,7 +297,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>Ansicht...</label>
+      <label>#WorldPlaces.TranslationView</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
@@ -314,7 +314,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>Aktualisieren</label>
+      <label>#WorldPlaces.TranslationRefresh</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
