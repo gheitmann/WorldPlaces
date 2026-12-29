@@ -1,4 +1,4 @@
-# WorldPlaces for MediaPortal 1.39
+﻿# WorldPlaces for MediaPortal 1.39
 
 Per-skin layout templates for all 26 selectable MediaPortal 1.39 skins are
 included in `Skins\` (repository and ZIP). The MPE1 installs only the plugin
@@ -65,7 +65,6 @@ uses three open, user-controlled sources:
     "Timezone": "W. Europe Standard Time",
     "ImageUrl": "https://example.org/cam.jpg",
     "SourceUrl": "https://example.org/cam",
-    "Rating": 4,
     "Views": 1200
   }
 ]
@@ -109,7 +108,7 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   each list has its own webcam entries and an optional JSON endpoint with its
   own API key.
 - Manual webcam list with title, place, country, coordinates, timezone, image
-  URL, source URL, rating and views.
+  URL, source URL and views.
 - View counter: with `Count views when an image is shown in the overlay`
   enabled (default), every opened webcam image in the overlay adds one view to
   that image. The counter is stored per image URL, survives reloads from a
@@ -132,25 +131,17 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
 - Settings in MediaPortal Configuration (Plugins → World Places → Config) for
   the active list, webcams, view counter, JSON source, refresh and map.
-- Search: the "Suche nach" / "Search by" button (control 10) opens the
-  "Suchparameter" / "Search parameters" dialog (title, place, country, rating,
-  no filter); the term is entered on the MediaPortal virtual keyboard. The
-  filter matches a case-insensitive substring in the active list, the status
-  line names filter and hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
-- Active rating: the "Bewertung" / "Rating" button (control 11) or `F9` opens
-  the MediaPortal rating dialog (`dialogRating.xml` of the active skin, window
-  ID 79811) for the selected webcam; 0 stars removes the personal rating again.
-  The rating is stored per image URL in MediaPortal.xml (`ratings`), overrides
-  the rating from a list or JSON entry and works for the read-only catalogs
-  too. "Reset all ratings" in the plugin configuration deletes all stored
-  ratings.
-- Search: when a filter leaves no entry, a `Volle Liste wiederherstellen` /
-  `Restore full list` button (control 12) appears and clears the filter.
+- Favorites: the `Favoriten` / `Favorites` button (control 10) adds or removes
+  the selected webcam. Favorites are stored as the list `favorites.json` in the
+  catalog folder (`Data\`, else `ProgramData\Team MediaPortal\MediaPortal\
+  WorldPlaces\`) and appear as the read-only `Favoriten` / `Favorites` list in
+  the catalog dialog and in the configuration. The button label follows the
+  selection (`Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`).
 - Catalog switch in the window: the `Katalog...` / `Catalog...` button (control
-  13) opens a dialog to switch between the built-in catalogs, the own lists and
-  (when an API key is set) Windy Webcams without going back to MediaPortal
-  Configuration; the active entry is marked. The choice is saved immediately
-  and the list reloads.
+  13) opens a dialog to switch between the favorites list, the built-in
+  catalogs, the own lists and (when an API key is set) Windy Webcams without
+  going back to MediaPortal Configuration; the active entry is marked. The
+  choice is saved immediately and the list reloads.
 - Status line and `#WorldPlaces.ListName` / `#WorldPlaces.ListCount` show the
   active list and its webcam count.
 
@@ -201,7 +192,6 @@ installation.
 #WorldPlaces.LocationItemTimezone
 #WorldPlaces.LocationItemDate
 #WorldPlaces.LocationItemTime
-#WorldPlaces.LocationItemRating
 #WorldPlaces.LocationItemViews
 #WorldPlaces.LocationItemCurrentImage
 #WorldPlaces.LocationItemMapImage
@@ -212,7 +202,10 @@ installation.
 #WorldPlaces.TranslationLocation
 #WorldPlaces.TranslationLatitude
 #WorldPlaces.TranslationLongitude
-#WorldPlaces.TranslationRating
+#WorldPlaces.TranslationFavorite
+#WorldPlaces.TranslationFavorites
+#WorldPlaces.FavoriteSelected
+#WorldPlaces.FavoriteCount
 #WorldPlaces.TranslationViews
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count

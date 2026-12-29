@@ -86,6 +86,10 @@ namespace WorldPlaces
             Array.Sort(files, StringComparer.OrdinalIgnoreCase);
             foreach (string file in files)
             {
+                if (WorldPlacesFavoritesStore.IsFavoritesFile(file))
+                {
+                    continue;
+                }
                 WebcamCatalog catalog = LoadFile(file);
                 if (catalog != null)
                 {
@@ -100,6 +104,10 @@ namespace WorldPlaces
             if (string.IsNullOrEmpty(id))
             {
                 return null;
+            }
+            if (WorldPlacesFavoritesStore.IsFavoritesId(id))
+            {
+                return WorldPlacesFavoritesStore.Load();
             }
             foreach (WebcamCatalog catalog in LoadAll())
             {

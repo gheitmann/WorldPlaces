@@ -1,4 +1,12 @@
-# Changelog
+﻿# Changelog
+
+## 2.1.42 - 2026-12-29
+
+- Removed all search and rating code: the search dialog, filter logic and filter properties (`Filter*`, `ListEmpty`), the rating dialog (`WorldPlacesRatingDialog`), `ratings` persistence, rating overrides, rating UI in the settings dialog and the rating fields of the model are gone. The settings section no longer reads or writes `ratings`; old values stay untouched in MediaPortal.xml.
+- New favorites button (control 10, `#WorldPlaces.TranslationFavorite`): adds the focused webcam in list, thumbnail, filmstrip or coverflow view, or removes it again when it already is a favorite. The button label switches between `Zu Favoriten hinzufügen` / `Aus Favoriten entfernen` (`Add to favorites` / `Remove from favorites`) in all 34 MediaPortal languages and is widened to 400 px in all 27 shipped layouts so the label is not clipped.
+- Favorites are a normal catalog list `favorites.json` in the catalog folder (`Data\`, fallback `ProgramData\Team MediaPortal\MediaPortal\WorldPlaces\`), not MediaPortal.xml. The list appears as `Favoriten` / `Favorites` in the existing `Katalog...` / `Catalog...` dialog (control 13) and in the configuration; the catalog loader skips the file as an ordinary catalog and the list can be selected like any other list. `#WorldPlaces.FavoriteSelected`, `#WorldPlaces.FavoriteCount` and `#WorldPlaces.TranslationFavorites` are provided.
+- All 27 shipped skin templates and `extras\DefaultWideHD\WorldPlaces.xml` drop the old search and rating buttons (the former ids 10 and 11), the restore-list button (id 12) and the rating labels; README and SKINNING.md describe the favorites workflow.
+- Verified on the MediaPortal client: button toggle writes `favorites.json`, second press removes it, and the catalog dialog shows `Favorites (1)` and loads it (`WorldPlaces: list switched to catalog:favorites`, facade items=1).
 
 ## 2.1.41 - 2026-12-29
 

@@ -1,4 +1,4 @@
-<window>
+﻿<window>
   <id>7981</id>
   <defaultcontrol>50</defaultcontrol>
   <allowoverlay>yes</allowoverlay>
@@ -346,7 +346,7 @@
       <visible>!string.equals(#WorldPlaces.LocationItemPlace, )+facadeview.list</visible>
     </control>
 	<control>
-      <description>Views - Rating</description>
+      <description>Views</description>
       <type>group</type>
       <layout>StackLayout(7, Horizontal, true)</layout>
 	  <posX>1180</posX>
@@ -381,34 +381,6 @@
       <shadowDistance>2</shadowDistance>
       <shadowColor>ff000000</shadowColor>
       <visible>!string.equals(#WorldPlaces.LocationItemViews, )+facadeview.list</visible>
-    </control>
-	<control>
-      <description>Rating</description>
-      <type>fadelabel</type>
-      <id>0</id>
-      <width>10</width>
-      <maxWidth>190</maxWidth>
-	  <label>#WorldPlaces.TranslationRating:</label>    
-      <font>font11</font>
-      <textcolor>fff2f2f2</textcolor>
-	  <shadowAngle>10</shadowAngle>
-      <shadowDistance>2</shadowDistance>
-      <shadowColor>ff000000</shadowColor>
-      <visible>!string.equals(#WorldPlaces.LocationItemRating, )+facadeview.list</visible>
-    </control>
-	<control>
-      <description>Rating</description>
-      <type>fadelabel</type>
-      <id>0</id>
-      <width>10</width>
-      <maxWidth>190</maxWidth>
-	  <label>#WorldPlaces.LocationItemRating</label>    
-      <font>font11</font>
-      <textcolor>fff2f2f2</textcolor>
-	  <shadowAngle>10</shadowAngle>
-      <shadowDistance>2</shadowDistance>
-      <shadowColor>ff000000</shadowColor>
-      <visible>!string.equals(#WorldPlaces.LocationItemRating, )+facadeview.list</visible>
     </control>
 	</control>
 
@@ -521,21 +493,11 @@
 		  <onleft>50</onleft>
 		</control>
         <control>
-          <description>search button</description>
+          <description>favorites button</description>
           <type>button</type>
           <id>10</id>
-          <label>#WorldPlaces.TranslationSearch</label>
+          <label>#WorldPlaces.TranslationFavorite</label>
           <onup>5</onup>
-          <ondown>11</ondown>
-		  <onright>50</onright>
-		  <onleft>50</onleft>
-		</control>
-        <control>
-          <description>rating button</description>
-          <type>button</type>
-          <id>11</id>
-          <label>#WorldPlaces.TranslationRating</label>
-          <onup>10</onup>
           <ondown>13</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
@@ -545,7 +507,7 @@
           <type>button</type>
           <id>13</id>
           <label>#WorldPlaces.TranslationCatalog</label>
-          <onup>11</onup>
+          <onup>10</onup>
           <ondown>2</ondown>
 		  <onright>50</onright>
 		  <onleft>50</onleft>
@@ -568,23 +530,6 @@
       <align>left</align>
       <label>INFO: Overlay</label>
 	  <visible>!Player.HasVideo+!player.hasaudio</visible>
-    </control>
-    <!-- restore full list button (rating dialog uses the stock dialogRating.xml in 2.1.38) -->
-    <control>
-      <description>restore full list button</description>
-      <type>button</type>
-      <id>12</id>
-      <posX>80</posX>
-      <posY>380</posY>
-      <width>400</width>
-      <height>44</height>
-      <textureFocus>black.png</textureFocus>
-      <textureNoFocus>black.png</textureNoFocus>
-      <label>#WorldPlaces.TranslationRestoreList</label>
-      <font>font12</font>
-      <textcolor>ffffffff</textcolor>
-      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <visible>string.equals(#WorldPlaces.ListEmpty,true)</visible>
     </control>
   </controls>
 </window>

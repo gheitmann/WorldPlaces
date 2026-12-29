@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -16,9 +16,7 @@ namespace WorldPlaces
         private const int MaxParallelDownloads = 8;
         internal const int MapControlId = 51;
         private const int ZoomButtonId = 5;
-        private const int SearchButtonId = 10;
-        private const int RatingButtonId = 11;
-        private const int RestoreButtonId = 12;
+        private const int FavoriteButtonId = 10;
         private const int CatalogButtonId = 13;
 
         [SkinControl(50)] protected GUIControl webcamControl = null;
@@ -30,11 +28,6 @@ namespace WorldPlaces
 
         private WorldPlacesSettings settings;
         private List<WebcamInfo> webcams;
-        // Every entry of the loaded list; webcams holds the filtered view.
-        private List<WebcamInfo> allWebcams;
-        private string filterField = string.Empty;
-        private string filterText = string.Empty;
-        private int filterRating;
         private int selectedIndex;
         private bool german;
         private System.Windows.Forms.Timer refreshTimer;
@@ -49,9 +42,6 @@ namespace WorldPlaces
         // MediaPortal raises ItemSelected on a worker thread while the main
         // thread may call EnsureMap as well; the HashSet is not thread-safe.
         private readonly object mapSync = new object();
-        private bool ratingDialogOpen;
-        private int ratingReturnFocus;
-        private System.Windows.Forms.Timer focusTimer;
 
         public WorldPlacesWindow()
         {
@@ -76,20 +66,12 @@ namespace WorldPlaces
             destroyed = false;
             loading = false;
             facadeFocused = false;
-            ratingDialogOpen = false;
-            DisposeFocusTimer();
-            Set("ListEmpty", "false");
-            // Opening the window from a menu starts with the full list again;
-            // returning from the overlay or a refresh keeps the active search.
+            // Opening the window from a menu starts with the full list again.
             bool freshOpen = !ReferenceEquals(Current, this);
             Current = this;
             OverlayShowsMap = false;
             if (freshOpen)
             {
-                filterField = string.Empty;
-                filterText = string.Empty;
-                filterRating = 0;
-                allWebcams = null;
                 webcams = null;
             }
             settings = WorldPlacesSettings.Load();
@@ -162,8 +144,6 @@ namespace WorldPlaces
 
         protected override void OnPageDestroy(int newWindowId)
         {
-            DisposeFocusTimer();
-            ratingDialogOpen = false;
             if (newWindowId == WorldPlacesOverlayWindow.OverlayId)
             {
                 // MediaPortal deinitialises this window while the overlay window
@@ -282,21 +262,19 @@ namespace WorldPlaces
             loading = false;
 
             List<WebcamInfo> previousWebcams = webcams;
-            allWebcams = result.Webcams ?? new List<WebcamInfo>();
-            webcams = FilteredWebcams(allWebcams);
+            webcams = result.Webcams ?? new List<WebcamInfo>();
             ReuseImages(result.PreserveSelection, previousWebcams);
             List<string> errors = result.Errors ?? new List<string>();
             string listName = settings.ActiveListName(german);
-            MediaPortal.GUI.Library.Log.Info("WorldPlaces: loaded " + allWebcams.Count + " webcam(s), " +
+            MediaPortal.GUI.Library.Log.Info("WorldPlaces: loaded " + webcams.Count + " webcam(s), " +
                 errors.Count + " error(s), source=" + settings.ListSource +
                 (settings.IsCatalogSource ? ":" + settings.Catalog :
                     ":" + listName + " (" + settings.OwnListId + ")"));
             FillList();
             Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Set("ListName", listName);
-            Set("ListCount", allWebcams.Count.ToString(CultureInfo.InvariantCulture));
+            Set("ListCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Set("ItemCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
-            SetFilterProperties();
             Log.Info("WorldPlaces: facade items=" + (Facade != null ? Facade.Count.ToString(CultureInfo.InvariantCulture) : "n/a") +
                 " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a"));
             Set("ViewMode", settings.ViewMode);
@@ -653,7 +631,6 @@ namespace WorldPlaces
                 WebcamInfo webcam = webcams[i];
                 GUIListItem item = new GUIListItem(webcam.Title);
                 item.ItemId = i;
-                // The rating rides on the second label: a third label is drawn on the
                 // same line in the 1.39 list controls and overlapped the place text.
                 item.Label2 = BuildItemLabel2(webcam);
                 item.Label3 = string.Empty;
@@ -672,22 +649,9 @@ namespace WorldPlaces
 
         private string BuildItemLabel2(WebcamInfo webcam)
         {
-            // Place line only; the rating is shown in the detail block below the
-            // image, not appended to the list row.
             return webcam.Place + (string.IsNullOrEmpty(webcam.Country) ? string.Empty : ", " + webcam.Country);
         }
 
-        private void RefreshSelectedItemLabel()
-        {
-            if (webcams == null || selectedIndex < 0 || selectedIndex >= webcams.Count || selectedIndex >= facadeItems.Count)
-            {
-                return;
-            }
-            GUIListItem item = facadeItems[selectedIndex];
-            item.Label2 = BuildItemLabel2(webcams[selectedIndex]);
-            item.Label3 = string.Empty;
-            RefreshFacade();
-        }
 
         private GUIFacadeControl Facade
         {
@@ -920,14 +884,13 @@ namespace WorldPlaces
             Set("LocationItemTimezone", webcam.Timezone);
             Set("LocationItemDate", local.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture));
             Set("LocationItemTime", local.ToString("HH:mm", CultureInfo.InvariantCulture));
-            int rating = settings.GetRating(webcam);
-            Set("LocationItemRating", rating > 0 ? rating.ToString(CultureInfo.InvariantCulture) : string.Empty);
             Set("LocationItemViews", webcam.Views > 0 ? webcam.Views.ToString(CultureInfo.InvariantCulture) : string.Empty);
             Set("LocationItemCurrentImage", webcam.CurrentImage);
             ApplyMapProperty(webcam);
             Set("LocationItemSource", webcam.SourceUrl);
             Set("LocationItemUpdated", webcam.Updated);
             Set("ReportText", BuildReport(webcam, local));
+            UpdateFavoriteState(webcam);
             EnsureMap(index);
         }
 
@@ -959,11 +922,6 @@ namespace WorldPlaces
                     webcam.Longitude.ToString("0.0000", CultureInfo.InvariantCulture));
             }
             text.AppendLine(T("Ortszeit: ", "Local time: ") + local.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture));
-            int rating = settings.GetRating(webcam);
-            if (rating > 0)
-            {
-                text.AppendLine(T("Bewertung: ", "Rating: ") + rating + " / 5");
-            }
             if (webcam.Views > 0)
             {
                 text.AppendLine(T("Aufrufe: ", "Views: ") + webcam.Views);
@@ -987,13 +945,17 @@ namespace WorldPlaces
             Set("LocationItemTimezone", string.Empty);
             Set("LocationItemDate", string.Empty);
             Set("LocationItemTime", string.Empty);
-            Set("LocationItemRating", string.Empty);
             Set("LocationItemViews", string.Empty);
             Set("LocationItemCurrentImage", string.Empty);
             Set("LocationItemMapImage", string.Empty);
             Set("LocationItemSource", string.Empty);
             Set("LocationItemUpdated", string.Empty);
-            Set("ReportText", T("Keine Webcams konfiguriert. Einstellungen in der MediaPortal-Konfiguration.", "No webcams configured. Settings are in MediaPortal Configuration."));
+            bool favoritesList = settings != null && settings.IsCatalogSource &&
+                WorldPlacesFavoritesStore.IsFavoritesId(settings.Catalog);
+            Set("ReportText", favoritesList
+                ? T("Die Favoritenliste ist leer. Eine Webcam mit der Favoriten-Taste hinzufügen.", "The favorites list is empty. Add a webcam with the favorites button.")
+                : T("Keine Webcams konfiguriert. Einstellungen in der MediaPortal-Konfiguration.", "No webcams configured. Settings are in MediaPortal Configuration."));
+            UpdateFavoriteState(null);
             SetMapProperties();
         }
 
@@ -1037,6 +999,12 @@ namespace WorldPlaces
                 return;
             }
             List<ListChoice> choices = new List<ListChoice>();
+            WebcamCatalog favorites = WorldPlacesFavoritesStore.Load();
+            ListChoice favoritesChoice = new ListChoice();
+            favoritesChoice.Source = "catalog";
+            favoritesChoice.Id = WorldPlacesFavoritesStore.FavoritesId;
+            favoritesChoice.Label = favorites.DisplayName(german) + " (" + favorites.Webcams.Count + ")";
+            choices.Add(favoritesChoice);
             foreach (WebcamCatalog catalog in WorldPlacesCatalogStore.LoadAll())
             {
                 ListChoice choice = new ListChoice();
@@ -1112,12 +1080,8 @@ namespace WorldPlaces
             }
             settings.Save();
             ApplyRefreshInterval();
-            filterField = string.Empty;
-            filterText = string.Empty;
-            filterRating = 0;
             loadGeneration++;
             loading = false;
-            allWebcams = null;
             webcams = null;
             Log.Info("WorldPlaces: list switched to " + settings.ListSource +
                 (settings.IsCatalogSource ? ":" + settings.Catalog : string.Empty) +
@@ -1648,122 +1612,12 @@ namespace WorldPlaces
         }
 
 
-        // Translations for the search dialog and the rating button. One entry
-        // per MediaPortal language; TranslateLabel falls back to "en".
-        private static readonly Dictionary<string, Dictionary<string, string>> SearchTexts =
+        // Texts for the location menu, the catalog button and the favorites
+        // button. One entry per MediaPortal language; TranslateLabel falls
+        // back to "en".
+        private static readonly Dictionary<string, Dictionary<string, string>> UiTexts =
             new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase)
             {
-            { "searchBy", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Suche nach" },
-                { "en", "Search by" },
-                { "bg", "\u0422\u044a\u0440\u0441\u0435\u043d\u0435 \u043f\u043e" },
-                { "ca", "Cerca per" },
-                { "cs", "Hledat podle" },
-                { "cy", "Chwilio yn \u00f4l" },
-                { "da", "S\u00f8g efter" },
-                { "el", "\u0391\u03bd\u03b1\u03b6\u03ae\u03c4\u03b7\u03c3\u03b7 \u03ba\u03b1\u03c4\u03ac" },
-                { "es", "Buscar por" },
-                { "et", "Otsi" },
-                { "eu", "Bilatu" },
-                { "fi", "Hae" },
-                { "fo", "Leita eftir" },
-                { "fr", "Rechercher par" },
-                { "he", "\u05d7\u05d9\u05e4\u05d5\u05e9 \u05dc\u05e4\u05d9" },
-                { "hr", "Tra\u017ei po" },
-                { "hu", "Keres\u00e9s" },
-                { "id", "Cari berdasarkan" },
-                { "is", "Leita eftir" },
-                { "it", "Cerca per" },
-                { "ko", "\uac80\uc0c9 \uae30\uc900" },
-                { "mk", "\u041f\u0440\u0435\u0431\u0430\u0440\u0430\u0458 \u043f\u043e" },
-                { "nl", "Zoeken op" },
-                { "no", "S\u00f8k etter" },
-                { "pl", "Szukaj wed\u0142ug" },
-                { "pt", "Pesquisar por" },
-                { "ro", "Caut\u0103 dup\u0103" },
-                { "ru", "\u041f\u043e\u0438\u0441\u043a \u043f\u043e" },
-                { "sk", "H\u013eada\u0165 pod\u013ea" },
-                { "sl", "Iskanje po" },
-                { "sv", "S\u00f6k efter" },
-                { "tr", "\u015euna g\u00f6re ara" },
-                { "uk", "\u041f\u043e\u0448\u0443\u043a \u0437\u0430" },
-                { "zh", "\u641c\u7d22" }
-                } },
-            { "parameters", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Suchparameter" },
-                { "en", "Search parameters" },
-                { "bg", "\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0438 \u0437\u0430 \u0442\u044a\u0440\u0441\u0435\u043d\u0435" },
-                { "ca", "Par\u00e0metres de cerca" },
-                { "cs", "Parametry hled\u00e1n\u00ed" },
-                { "cy", "Paramedrau chwilio" },
-                { "da", "S\u00f8geparametre" },
-                { "el", "\u03a0\u03b1\u03c1\u03ac\u03bc\u03b5\u03c4\u03c1\u03bf\u03b9 \u03b1\u03bd\u03b1\u03b6\u03ae\u03c4\u03b7\u03c3\u03b7\u03c2" },
-                { "es", "Par\u00e1metros de b\u00fasqueda" },
-                { "et", "Otsinguparameetrid" },
-                { "eu", "Bilaketa-parametroak" },
-                { "fi", "Hakuparametrit" },
-                { "fo", "Leitiparametrar" },
-                { "fr", "Param\u00e8tres de recherche" },
-                { "he", "\u05e4\u05e8\u05de\u05d8\u05e8\u05d9 \u05d7\u05d9\u05e4\u05d5\u05e9" },
-                { "hr", "Parametri pretrage" },
-                { "hu", "Keres\u00e9si param\u00e9terek" },
-                { "id", "Parameter pencarian" },
-                { "is", "Leitarf\u00e6ribreytur" },
-                { "it", "Parametri di ricerca" },
-                { "ko", "\uac80\uc0c9 \ub9e4\uac1c\ubcc0\uc218" },
-                { "mk", "\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0438 \u0437\u0430 \u043f\u0440\u0435\u0431\u0430\u0440\u0443\u0432\u0430\u045a\u0435" },
-                { "nl", "Zoekparameters" },
-                { "no", "S\u00f8keparametere" },
-                { "pl", "Parametry wyszukiwania" },
-                { "pt", "Par\u00e2metros de pesquisa" },
-                { "ro", "Parametri de c\u0103utare" },
-                { "ru", "\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u044b \u043f\u043e\u0438\u0441\u043a\u0430" },
-                { "sk", "Parametre h\u013eadania" },
-                { "sl", "Parametri iskanja" },
-                { "sv", "S\u00f6kparametrar" },
-                { "tr", "Arama parametreleri" },
-                { "uk", "\u041f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0438 \u043f\u043e\u0448\u0443\u043a\u0443" },
-                { "zh", "\u641c\u7d22\u53c2\u6570" }
-                } },
-            { "title", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Titel" },
-                { "en", "Title" },
-                { "bg", "\u0417\u0430\u0433\u043b\u0430\u0432\u0438\u0435" },
-                { "ca", "T\u00edtol" },
-                { "cs", "N\u00e1zev" },
-                { "cy", "Teitl" },
-                { "da", "Titel" },
-                { "el", "\u03a4\u03af\u03c4\u03bb\u03bf\u03c2" },
-                { "es", "T\u00edtulo" },
-                { "et", "Pealkiri" },
-                { "eu", "Izenburua" },
-                { "fi", "Otsikko" },
-                { "fo", "Heiti" },
-                { "fr", "Titre" },
-                { "he", "\u05db\u05d5\u05ea\u05e8\u05ea" },
-                { "hr", "Naslov" },
-                { "hu", "C\u00edm" },
-                { "id", "Judul" },
-                { "is", "Titill" },
-                { "it", "Titolo" },
-                { "ko", "\uc81c\ubaa9" },
-                { "mk", "\u041d\u0430\u0441\u043b\u043e\u0432" },
-                { "nl", "Titel" },
-                { "no", "Tittel" },
-                { "pl", "Tytu\u0142" },
-                { "pt", "T\u00edtulo" },
-                { "ro", "Titlu" },
-                { "ru", "\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435" },
-                { "sk", "N\u00e1zov" },
-                { "sl", "Naslov" },
-                { "sv", "Titel" },
-                { "tr", "Ba\u015fl\u0131k" },
-                { "uk", "\u041d\u0430\u0437\u0432\u0430" },
-                { "zh", "\u6807\u9898" }
-                } },
             { "place", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                 {
                 { "de", "Ort" },
@@ -1800,228 +1654,6 @@ namespace WorldPlaces
                 { "tr", "Yer" },
                 { "uk", "\u041c\u0456\u0441\u0446\u0435" },
                 { "zh", "\u5730\u70b9" }
-                } },
-            { "country", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Land" },
-                { "en", "Country" },
-                { "bg", "\u0414\u044a\u0440\u0436\u0430\u0432\u0430" },
-                { "ca", "Pa\u00eds" },
-                { "cs", "Zem\u011b" },
-                { "cy", "Gwlad" },
-                { "da", "Land" },
-                { "el", "\u03a7\u03ce\u03c1\u03b1" },
-                { "es", "Pa\u00eds" },
-                { "et", "Riik" },
-                { "eu", "Herrialdea" },
-                { "fi", "Maa" },
-                { "fo", "Land" },
-                { "fr", "Pays" },
-                { "he", "\u05de\u05d3\u05d9\u05e0\u05d4" },
-                { "hr", "Dr\u017eava" },
-                { "hu", "Orsz\u00e1g" },
-                { "id", "Negara" },
-                { "is", "Land" },
-                { "it", "Paese" },
-                { "ko", "\uad6d\uac00" },
-                { "mk", "\u0417\u0435\u043c\u0458\u0430" },
-                { "nl", "Land" },
-                { "no", "Land" },
-                { "pl", "Kraj" },
-                { "pt", "Pa\u00eds" },
-                { "ro", "\u021aar\u0103" },
-                { "ru", "\u0421\u0442\u0440\u0430\u043d\u0430" },
-                { "sk", "Krajina" },
-                { "sl", "Dr\u017eava" },
-                { "sv", "Land" },
-                { "tr", "\u00dclke" },
-                { "uk", "\u041a\u0440\u0430\u0457\u043d\u0430" },
-                { "zh", "\u56fd\u5bb6" }
-                } },
-            { "rating", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Bewertung" },
-                { "en", "Rating" },
-                { "bg", "\u041e\u0446\u0435\u043d\u043a\u0430" },
-                { "ca", "Valoraci\u00f3" },
-                { "cs", "Hodnocen\u00ed" },
-                { "cy", "Sg\u00f4r" },
-                { "da", "Bed\u00f8mmelse" },
-                { "el", "\u0392\u03b1\u03b8\u03bc\u03bf\u03bb\u03bf\u03b3\u03af\u03b1" },
-                { "es", "Valoraci\u00f3n" },
-                { "et", "Hinnang" },
-                { "eu", "Balorazioa" },
-                { "fi", "Arvio" },
-                { "fo", "Met" },
-                { "fr", "Note" },
-                { "he", "\u05d3\u05d9\u05e8\u05d5\u05d2" },
-                { "hr", "Ocjena" },
-                { "hu", "\u00c9rt\u00e9kel\u00e9s" },
-                { "id", "Penilaian" },
-                { "is", "Einkunn" },
-                { "it", "Valutazione" },
-                { "ko", "\ud3c9\uc810" },
-                { "mk", "\u041e\u0446\u0435\u043d\u043a\u0430" },
-                { "nl", "Waardering" },
-                { "no", "Vurdering" },
-                { "pl", "Ocena" },
-                { "pt", "Avalia\u00e7\u00e3o" },
-                { "ro", "Evaluare" },
-                { "ru", "\u041e\u0446\u0435\u043d\u043a\u0430" },
-                { "sk", "Hodnotenie" },
-                { "sl", "Ocena" },
-                { "sv", "Betyg" },
-                { "tr", "Puan" },
-                { "uk", "\u041e\u0446\u0456\u043d\u043a\u0430" },
-                { "zh", "\u8bc4\u5206" }
-                } },
-            { "noFilter", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Kein Filter" },
-                { "en", "No filter" },
-                { "bg", "\u0411\u0435\u0437 \u0444\u0438\u043b\u0442\u044a\u0440" },
-                { "ca", "Sense filtre" },
-                { "cs", "Bez filtru" },
-                { "cy", "Dim hidlydd" },
-                { "da", "Intet filter" },
-                { "el", "\u03a7\u03c9\u03c1\u03af\u03c2 \u03c6\u03af\u03bb\u03c4\u03c1\u03bf" },
-                { "es", "Sin filtro" },
-                { "et", "Filtrita" },
-                { "eu", "Iragazkirik gabe" },
-                { "fi", "Ei suodatinta" },
-                { "fo", "Eingin filter" },
-                { "fr", "Aucun filtre" },
-                { "he", "\u05dc\u05dc\u05d0 \u05e1\u05d9\u05e0\u05d5\u05df" },
-                { "hr", "Bez filtra" },
-                { "hu", "Nincs sz\u0171r\u0151" },
-                { "id", "Tanpa filter" },
-                { "is", "Enginn s\u00eda" },
-                { "it", "Nessun filtro" },
-                { "ko", "\ud544\ud130 \uc5c6\uc74c" },
-                { "mk", "\u0411\u0435\u0437 \u0444\u0438\u043b\u0442\u0435\u0440" },
-                { "nl", "Geen filter" },
-                { "no", "Ingen filter" },
-                { "pl", "Brak filtra" },
-                { "pt", "Sem filtro" },
-                { "ro", "F\u0103r\u0103 filtru" },
-                { "ru", "\u0411\u0435\u0437 \u0444\u0438\u043b\u044c\u0442\u0440\u0430" },
-                { "sk", "Bez filtra" },
-                { "sl", "Brez filtra" },
-                { "sv", "Inget filter" },
-                { "tr", "Filtre yok" },
-                { "uk", "\u0411\u0435\u0437 \u0444\u0456\u043b\u044c\u0442\u0440\u0430" },
-                { "zh", "\u65e0\u7b5b\u9009" }
-                } },
-            { "atLeast", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "ab" },
-                { "en", "at least" },
-                { "bg", "\u043f\u043e\u043d\u0435" },
-                { "ca", "almenys" },
-                { "cs", "alespo\u0148" },
-                { "cy", "o leiaf" },
-                { "da", "mindst" },
-                { "el", "\u03c4\u03bf\u03c5\u03bb\u03ac\u03c7\u03b9\u03c3\u03c4\u03bf\u03bd" },
-                { "es", "al menos" },
-                { "et", "v\u00e4hemalt" },
-                { "eu", "gutxienez" },
-                { "fi", "v\u00e4hint\u00e4\u00e4n" },
-                { "fo", "minst" },
-                { "fr", "au moins" },
-                { "he", "\u05dc\u05e4\u05d7\u05d5\u05ea" },
-                { "hr", "najmanje" },
-                { "hu", "legal\u00e1bb" },
-                { "id", "minimal" },
-                { "is", "a\u00f0 minnsta kosti" },
-                { "it", "almeno" },
-                { "ko", "\uc774\uc0c1" },
-                { "mk", "\u043d\u0430\u0458\u043c\u0430\u043b\u043a\u0443" },
-                { "nl", "minimaal" },
-                { "no", "minst" },
-                { "pl", "co najmniej" },
-                { "pt", "no m\u00ednimo" },
-                { "ro", "cel pu\u021bin" },
-                { "ru", "\u043d\u0435 \u043c\u0435\u043d\u0435\u0435" },
-                { "sk", "aspo\u0148" },
-                { "sl", "najmanj" },
-                { "sv", "minst" },
-                { "tr", "en az" },
-                { "uk", "\u043d\u0435 \u043c\u0435\u043d\u0448\u0435" },
-                { "zh", "\u81f3\u5c11" }
-                } },
-            { "noRating", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Ohne Bewertung" },
-                { "en", "No rating" },
-                { "bg", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0430" },
-                { "ca", "Sense valoraci\u00f3" },
-                { "cs", "Bez hodnocen\u00ed" },
-                { "cy", "Dim sg\u00f4r" },
-                { "da", "Ingen bed\u00f8mmelse" },
-                { "el", "\u03a7\u03c9\u03c1\u03af\u03c2 \u03b2\u03b1\u03b8\u03bc\u03bf\u03bb\u03bf\u03b3\u03af\u03b1" },
-                { "es", "Sin valoraci\u00f3n" },
-                { "et", "Hinnanguta" },
-                { "eu", "Baloraziorik gabe" },
-                { "fi", "Ei arviota" },
-                { "fo", "Met ongar" },
-                { "fr", "Sans note" },
-                { "he", "\u05dc\u05dc\u05d0 \u05d3\u05d9\u05e8\u05d5\u05d2" },
-                { "hr", "Bez ocjene" },
-                { "hu", "Nincs \u00e9rt\u00e9kel\u00e9s" },
-                { "id", "Tanpa penilaian" },
-                { "is", "Engin einkunn" },
-                { "it", "Nessuna valutazione" },
-                { "ko", "\ud3c9\uc810 \uc5c6\uc74c" },
-                { "mk", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0430" },
-                { "nl", "Geen waardering" },
-                { "no", "Ingen vurdering" },
-                { "pl", "Bez oceny" },
-                { "pt", "Sem avalia\u00e7\u00e3o" },
-                { "ro", "F\u0103r\u0103 evaluare" },
-                { "ru", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0438" },
-                { "sk", "Bez hodnotenia" },
-                { "sl", "Brez ocene" },
-                { "sv", "Inget betyg" },
-                { "tr", "Puan yok" },
-                { "uk", "\u0411\u0435\u0437 \u043e\u0446\u0456\u043d\u043a\u0438" },
-                { "zh", "\u65e0\u8bc4\u5206" }
-                } },
-            { "restoreList", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-                {
-                { "de", "Volle Liste wiederherstellen" },
-                { "en", "Restore full list" },
-                { "bg", "\u0412\u044a\u0437\u0441\u0442\u0430\u043d\u043e\u0432\u044f\u0432\u0430\u043d\u0435 \u043d\u0430 \u043f\u044a\u043b\u043d\u0438\u044f \u0441\u043f\u0438\u0441\u044a\u043a" },
-                { "ca", "Restaura la llista completa" },
-                { "cs", "Obnovit cel\u00fd seznam" },
-                { "cy", "Adfer y rhestr lawn" },
-                { "da", "Gendan hele listen" },
-                { "el", "\u0395\u03c0\u03b1\u03bd\u03b1\u03c6\u03bf\u03c1\u03ac \u03c0\u03bb\u03ae\u03c1\u03bf\u03c5\u03c2 \u03bb\u03af\u03c3\u03c4\u03b1\u03c2" },
-                { "es", "Restaurar lista completa" },
-                { "et", "Taasta kogu nimekiri" },
-                { "eu", "Zerrenda osoa berrezarri" },
-                { "fi", "Palauta koko luettelo" },
-                { "fo", "Endurstovna heila listan" },
-                { "fr", "R\u00e9tablir la liste compl\u00e8te" },
-                { "he", "\u05e9\u05d7\u05d6\u05e8 \u05d0\u05ea \u05d4\u05e8\u05e9\u05d9\u05de\u05d4 \u05d4\u05de\u05dc\u05d0\u05d4" },
-                { "hr", "Vrati cijeli popis" },
-                { "hu", "Teljes lista vissza\u00e1ll\u00edt\u00e1sa" },
-                { "id", "Pulihkan daftar lengkap" },
-                { "is", "Endurheimta allan listann" },
-                { "it", "Ripristina elenco completo" },
-                { "ko", "\uc804\uccb4 \ubaa9\ub85d \ubcf5\uc6d0" },
-                { "mk", "\u0412\u0440\u0430\u0442\u0438 \u0458\u0430 \u0446\u0435\u043b\u0430\u0442\u0430 \u043b\u0438\u0441\u0442\u0430" },
-                { "nl", "Volledige lijst herstellen" },
-                { "no", "Gjenopprett hele listen" },
-                { "pl", "Przywr\u00f3\u0107 pe\u0142n\u0105 list\u0119" },
-                { "pt", "Restaurar lista completa" },
-                { "ro", "Restabile\u0219te lista complet\u0103" },
-                { "ru", "\u0412\u043e\u0441\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c \u043f\u043e\u043b\u043d\u044b\u0439 \u0441\u043f\u0438\u0441\u043e\u043a" },
-                { "sk", "Obnovi\u0165 cel\u00fd zoznam" },
-                { "sl", "Obnovi celoten seznam" },
-                { "sv", "\u00c5terst\u00e4ll hela listan" },
-                { "tr", "Tam listeyi geri y\u00fckle" },
-                { "uk", "\u0412\u0456\u0434\u043d\u043e\u0432\u0438\u0442\u0438 \u043f\u043e\u0432\u043d\u0438\u0439 \u0441\u043f\u0438\u0441\u043e\u043a" },
-                { "zh", "\u6062\u590d\u5b8c\u6574\u5217\u8868" }
                 } },
             { "catalog", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                 {
@@ -2060,28 +1692,138 @@ namespace WorldPlaces
                 { "uk", "\u041a\u0430\u0442\u0430\u043b\u043e\u0433..." },
                 { "zh", "\u76ee\u5f55..." }
                 } },
+            { "addFavorite", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Zu Favoriten hinzuf\u00fcgen" },
+                { "en", "Add to favorites" },
+                { "bg", "\u0414\u043e\u0431\u0430\u0432\u044f\u043d\u0435 \u043a\u044a\u043c \u043b\u044e\u0431\u0438\u043c\u0438" },
+                { "ca", "Afegeix als preferits" },
+                { "cs", "P\u0159idat k obl\u00edben\u00fdm" },
+                { "cy", "Ychwanegu at ffefrynnau" },
+                { "da", "F\u00f8j til favoritter" },
+                { "el", "\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7 \u03c3\u03c4\u03b1 \u03b1\u03b3\u03b1\u03c0\u03b7\u03bc\u03ad\u03bd\u03b1" },
+                { "es", "A\u00f1adir a favoritos" },
+                { "et", "Lisa lemmikutesse" },
+                { "eu", "Gehitu gogokoetara" },
+                { "fi", "Lis\u00e4\u00e4 suosikkeihin" },
+                { "fo", "Legg til \u00ed yndlingar" },
+                { "fr", "Ajouter aux favoris" },
+                { "he", "\u05d4\u05d5\u05e1\u05e3 \u05dc\u05de\u05d5\u05e2\u05d3\u05e4\u05d9\u05dd" },
+                { "hr", "Dodaj u favorite" },
+                { "hu", "Hozz\u00e1ad\u00e1s a kedvencekhez" },
+                { "id", "Tambahkan ke favorit" },
+                { "is", "B\u00e6ta vi\u00f0 upp\u00e1halds" },
+                { "it", "Aggiungi ai preferiti" },
+                { "ko", "\uc990\uaca8\ucc3e\uae30\uc5d0 \ucd94\uac00" },
+                { "mk", "\u0414\u043e\u0434\u0430\u0458 \u0432\u043e \u043e\u043c\u0438\u043b\u0435\u043d\u0438" },
+                { "nl", "Toevoegen aan favorieten" },
+                { "no", "Legg til i favoritter" },
+                { "pl", "Dodaj do ulubionych" },
+                { "pt", "Adicionar aos favoritos" },
+                { "ro", "Adaug\u0103 la favorite" },
+                { "ru", "\u0414\u043e\u0431\u0430\u0432\u0438\u0442\u044c \u0432 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435" },
+                { "sk", "Prida\u0165 k ob\u013e\u00faben\u00fdm" },
+                { "sl", "Dodaj med priljubljene" },
+                { "sv", "L\u00e4gg till i favoriter" },
+                { "tr", "Favorilere ekle" },
+                { "uk", "\u0414\u043e\u0434\u0430\u0442\u0438 \u0434\u043e \u043e\u0431\u0440\u0430\u043d\u043e\u0433\u043e" },
+                { "zh", "\u6dfb\u52a0\u5230\u6536\u85cf\u5939" }
+                } },
+            { "removeFavorite", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Aus Favoriten entfernen" },
+                { "en", "Remove from favorites" },
+                { "bg", "\u041f\u0440\u0435\u043c\u0430\u0445\u0432\u0430\u043d\u0435 \u043e\u0442 \u043b\u044e\u0431\u0438\u043c\u0438" },
+                { "ca", "Treu dels preferits" },
+                { "cs", "Odebrat z obl\u00edben\u00fdch" },
+                { "cy", "Tynnu o ffefrynnau" },
+                { "da", "Fjern fra favoritter" },
+                { "el", "\u0391\u03c6\u03b1\u03af\u03c1\u03b5\u03c3\u03b7 \u03b1\u03c0\u03cc \u03c4\u03b1 \u03b1\u03b3\u03b1\u03c0\u03b7\u03bc\u03ad\u03bd\u03b1" },
+                { "es", "Quitar de favoritos" },
+                { "et", "Eemalda lemmikutest" },
+                { "eu", "Kendu gogokoetatik" },
+                { "fi", "Poista suosikeista" },
+                { "fo", "Strika \u00far yndlingum" },
+                { "fr", "Retirer des favoris" },
+                { "he", "\u05d4\u05e1\u05e8 \u05de\u05d4\u05de\u05d5\u05e2\u05d3\u05e4\u05d9\u05dd" },
+                { "hr", "Ukloni iz favorita" },
+                { "hu", "Elt\u00e1vol\u00edt\u00e1s a kedvencekb\u0151l" },
+                { "id", "Hapus dari favorit" },
+                { "is", "Fjarl\u00e6gja \u00far upp\u00e1haldi" },
+                { "it", "Rimuovi dai preferiti" },
+                { "ko", "\uc990\uaca8\ucc3e\uae30\uc5d0\uc11c \uc81c\uac70" },
+                { "mk", "\u041e\u0442\u0441\u0442\u0440\u0430\u043d\u0438 \u043e\u0434 \u043e\u043c\u0438\u043b\u0435\u043d\u0438" },
+                { "nl", "Verwijderen uit favorieten" },
+                { "no", "Fjern fra favoritter" },
+                { "pl", "Usu\u0144 z ulubionych" },
+                { "pt", "Remover dos favoritos" },
+                { "ro", "Elimin\u0103 din favorite" },
+                { "ru", "\u0423\u0434\u0430\u043b\u0438\u0442\u044c \u0438\u0437 \u0438\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0433\u043e" },
+                { "sk", "Odstr\u00e1ni\u0165 z ob\u013e\u00faben\u00fdch" },
+                { "sl", "Odstrani iz priljubljenih" },
+                { "sv", "Ta bort fr\u00e5n favoriter" },
+                { "tr", "Favorilerden kald\u0131r" },
+                { "uk", "\u0412\u0438\u0434\u0430\u043b\u0438\u0442\u0438 \u0437 \u043e\u0431\u0440\u0430\u043d\u043e\u0433\u043e" },
+                { "zh", "\u4ece\u6536\u85cf\u5939\u79fb\u9664" }
+                } },
+            { "favorites", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Favoriten" },
+                { "en", "Favorites" },
+                { "bg", "\u041b\u044e\u0431\u0438\u043c\u0438" },
+                { "ca", "Preferits" },
+                { "cs", "Obl\u00edben\u00e9" },
+                { "cy", "Ffefrynnau" },
+                { "da", "Favoritter" },
+                { "el", "\u0391\u03b3\u03b1\u03c0\u03b7\u03bc\u03ad\u03bd\u03b1" },
+                { "es", "Favoritos" },
+                { "et", "Lemmikud" },
+                { "eu", "Gogokoak" },
+                { "fi", "Suosikit" },
+                { "fo", "Yndlingar" },
+                { "fr", "Favoris" },
+                { "he", "\u05de\u05d5\u05e2\u05d3\u05e4\u05d9\u05dd" },
+                { "hr", "Favoriti" },
+                { "hu", "Kedvencek" },
+                { "id", "Favorit" },
+                { "is", "Upp\u00e1hald" },
+                { "it", "Preferiti" },
+                { "ko", "\uc990\uaca8\ucc3e\uae30" },
+                { "mk", "\u041e\u043c\u0438\u043b\u0435\u043d\u0438" },
+                { "nl", "Favorieten" },
+                { "no", "Favoritter" },
+                { "pl", "Ulubione" },
+                { "pt", "Favoritos" },
+                { "ro", "Favorite" },
+                { "ru", "\u0418\u0437\u0431\u0440\u0430\u043d\u043d\u043e\u0435" },
+                { "sk", "Ob\u013e\u00faben\u00e9" },
+                { "sl", "Priljubljene" },
+                { "sv", "Favoriter" },
+                { "tr", "Favoriler" },
+                { "uk", "\u041e\u0431\u0440\u0430\u043d\u0435" },
+                { "zh", "\u6536\u85cf\u5939" }
+                } },
             };
 
-        internal static string TranslateSearch(string key, string culture)
+        internal static string TranslateUi(string key, string culture)
         {
             Dictionary<string, string> labels;
-            if (!SearchTexts.TryGetValue(key, out labels))
+            if (!UiTexts.TryGetValue(key, out labels))
             {
                 return key;
             }
             return TranslateLabel(labels, culture);
         }
 
-        private static string TranslateSearch(string key)
+        private static string TranslateUi(string key)
         {
-            return TranslateSearch(key, CurrentLanguageCode());
+            return TranslateUi(key, CurrentLanguageCode());
         }
 
         private static string TranslateLocationMenu()
         {
-            return TranslateSearch("place") + "...";
+            return TranslateUi("place") + "...";
         }
-
         private static string TranslateView()
         {
             return TranslateLabel(ViewLabels, CurrentLanguageCode());
@@ -2170,698 +1912,66 @@ namespace WorldPlaces
                 { "zh", "\u5237\u65b0" }
             };
 
-        // ----- search filter -------------------------------------------------
-
-
-
-        private List<WebcamInfo> FilteredWebcams(List<WebcamInfo> source)
-
-        {
-
-            List<WebcamInfo> visible = new List<WebcamInfo>();
-
-            if (source == null)
-
-            {
-
-                return visible;
-
-            }
-
-            foreach (WebcamInfo webcam in source)
-
-            {
-
-                if (MatchesFilter(webcam))
-
-                {
-
-                    visible.Add(webcam);
-
-                }
-
-            }
-
-            return visible;
-
-        }
-
-
-
-        private bool MatchesFilter(WebcamInfo webcam)
-
-        {
-
-            if (webcam == null)
-
-            {
-
-                return false;
-
-            }
-
-            if (string.IsNullOrEmpty(filterField))
-
-            {
-
-                return true;
-
-            }
-
-            if (filterField == "rating")
-
-            {
-
-                return settings.GetRating(webcam) >= filterRating;
-
-            }
-
-            string value;
-
-            switch (filterField)
-
-            {
-
-                case "title": value = webcam.Title; break;
-
-                case "place": value = webcam.Place; break;
-
-                case "country": value = webcam.Country; break;
-
-                default: return true;
-
-            }
-
-            if (string.IsNullOrEmpty(value))
-
-            {
-
-                return false;
-
-            }
-
-            if (string.IsNullOrEmpty(filterText))
-
-            {
-
-                return true;
-
-            }
-
-            return value.IndexOf(filterText, StringComparison.OrdinalIgnoreCase) >= 0;
-
-        }
-
-
-
-        private static string FilterFieldLabel(string field)
-
-        {
-
-            if (field == "title") return TranslateSearch("title");
-
-            if (field == "place") return TranslateSearch("place");
-
-            if (field == "country") return TranslateSearch("country");
-
-            if (field == "rating") return TranslateSearch("rating");
-
-            return string.Empty;
-
-        }
-
-
-
-        private string FilterValueLabel()
-
-        {
-
-            if (filterField == "rating")
-
-            {
-
-                return TranslateSearch("atLeast") + " " + filterRating.ToString(CultureInfo.InvariantCulture);
-
-            }
-
-            return filterText;
-
-        }
-
-
-
-        private string BuildFilterStatus()
-
-        {
-
-            if (string.IsNullOrEmpty(filterField))
-
-            {
-
-                return string.Empty;
-
-            }
-
-            int visible = webcams != null ? webcams.Count : 0;
-
-            int total = allWebcams != null ? allWebcams.Count : 0;
-
-            return T("Filter: ", "Filter: ") + FilterFieldLabel(filterField) + " = " + FilterValueLabel() + " - " +
-
-                   visible.ToString(CultureInfo.InvariantCulture) + T(" von ", " of ") + total.ToString(CultureInfo.InvariantCulture) +
-
-                   T(" Webcams", " webcams");
-
-        }
-
-
-
-        private void SetFilterProperties()
-
-        {
-
-            bool active = !string.IsNullOrEmpty(filterField);
-
-            Set("FilterActive", active ? "true" : "false");
-
-            Set("FilterField", active ? FilterFieldLabel(filterField) : string.Empty);
-
-            Set("FilterText", active
-
-                ? (filterField == "rating" ? filterRating.ToString(CultureInfo.InvariantCulture) : filterText)
-
-                : string.Empty);
-
-            Set("FilterStatus", BuildFilterStatus());
-            Set("ListEmpty", (active && webcams != null && webcams.Count == 0) ? "true" : "false");
-
-        }
-
-
-
         private void SetStatusText(string listName)
-
         {
-
-            if (!string.IsNullOrEmpty(filterField))
-
+            string text = listName ?? string.Empty;
+            if (webcams != null)
             {
-
-                Set("Status", BuildFilterStatus());
-
-                return;
-
+                text += (text.Length > 0 ? " - " : string.Empty) +
+                    webcams.Count.ToString(CultureInfo.InvariantCulture) + T(" Webcam(s)", " webcam(s)");
             }
-
-            int count = webcams != null ? webcams.Count : 0;
-
-            Set("Status", listName + ", " + count + T(" Webcams", " webcams"));
-
+            Set("Status", text);
         }
 
-
-
-        private void ClearFilter()
-
+        private void UpdateFavoriteState(WebcamInfo webcam)
         {
-
-            filterField = string.Empty;
-
-            filterText = string.Empty;
-
-            filterRating = 0;
-
-            ApplyFilterChange();
-
+            if (webcam == null)
+            {
+                Set("FavoriteSelected", "false");
+                Set("FavoriteCount", "0");
+                Set("TranslationFavorite", TranslateUi("addFavorite"));
+                return;
+            }
+            WebcamCatalog favorites = WorldPlacesFavoritesStore.Load();
+            bool active = WorldPlacesFavoritesStore.Contains(favorites, webcam);
+            Set("FavoriteSelected", active ? "true" : "false");
+            Set("FavoriteCount", favorites.Webcams.Count.ToString(CultureInfo.InvariantCulture));
+            Set("TranslationFavorite", TranslateUi(active ? "removeFavorite" : "addFavorite"));
         }
 
-
-
-        // Rebuilds the visible list after the filter changed: facade, counters,
-
-        // the selected webcam and its image follow at once.
-
-        private void ApplyFilterChange()
-
+        private void ToggleFavorite()
         {
-
-            if (allWebcams == null)
-
-            {
-
-                return;
-
-            }
-
-            webcams = FilteredWebcams(allWebcams);
-
-            FillList();
-
-            string listName = settings.ActiveListName(german);
-
-            Set("Count", webcams.Count.ToString(CultureInfo.InvariantCulture));
-
-            Set("ListCount", allWebcams.Count.ToString(CultureInfo.InvariantCulture));
-
-            Set("ItemCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
-
-            SetFilterProperties();
-
-            SetStatusText(listName);
-
-            Log.Info("WorldPlaces: search " + (string.IsNullOrEmpty(filterField) ? "cleared" : filterField + "=" + FilterValueLabel()) +
-
-                " -> " + webcams.Count + " of " + allWebcams.Count + " webcam(s)");
-
-            if (webcams.Count > 0)
-
-            {
-
-                selectedIndex = 0;
-
-                SelectIndex(0);
-
-                DisplayWebcam(0);
-
-                GUIControl.FocusControl(GetID, 50);
-
-                StartMediaLoad(loadGeneration, false);
-
-            }
-
-            else
-
-            {
-
-                ClearProperties();
-
-                Set("Count", "0");
-
-                Set("ItemCount", "0");
-
-                Set("ListCount", allWebcams.Count.ToString(CultureInfo.InvariantCulture));
-
-                SetFilterProperties();
-
-                Set("ReportText", string.IsNullOrEmpty(filterField)
-
-                    ? T("Keine Webcams konfiguriert. Einstellungen in der MediaPortal-Konfiguration.", "No webcams configured. Settings are in MediaPortal Configuration.")
-
-                    : T("Keine Webcam passt zum Filter.", "No webcam matches the filter."));
-
-                FocusLater(RestoreButtonId);
-
-            }
-
-        }
-
-
-
-        // Dialog "Suchparameter": Titel, Ort, Land, Rating, Kein Filter.
-
-        private void ShowSearchDialog()
-
-        {
-
-            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow(
-
-                (int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
-
-            if (dialog == null)
-
-            {
-
-                return;
-
-            }
-
-            dialog.Reset();
-
-            dialog.SetHeading(TranslateSearch("parameters"));
-
-            dialog.Add(TranslateSearch("title"));
-
-            dialog.Add(TranslateSearch("place"));
-
-            dialog.Add(TranslateSearch("country"));
-
-            dialog.Add(TranslateSearch("rating"));
-
-            dialog.Add(TranslateSearch("noFilter"));
-
-            GUIControl.HideControl(dialog.GetID, 5);
-
-            dialog.DoModal(GetID);
-
-            int selected = dialog.SelectedLabel;
-
-            if (selected < 0)
-
-            {
-
-                return;
-
-            }
-
-            switch (selected)
-
-            {
-
-                case 0:
-
-                    ShowSearchTextDialog("title");
-
-                    return;
-
-                case 1:
-
-                    ShowSearchTextDialog("place");
-
-                    return;
-
-                case 2:
-
-                    ShowSearchTextDialog("country");
-
-                    return;
-
-                case 3:
-
-                    ShowRatingFilterDialog();
-
-                    return;
-
-                case 4:
-
-                    ClearFilter();
-
-                    return;
-
-            }
-
-        }
-
-
-
-        private void ShowSearchTextDialog(string field)
-
-        {
-
-            IStandardKeyboard keyboard = GUIWindowManager.GetWindow(
-
-                (int)GUIWindow.Window.WINDOW_VIRTUAL_KEYBOARD) as IStandardKeyboard;
-
-            if (keyboard == null)
-
-            {
-
-                Log.Info("WorldPlaces: virtual keyboard not available");
-
-                return;
-
-            }
-
-            string value = filterField == field ? filterText : string.Empty;
-
-            try
-
-            {
-
-                keyboard.IsSearchKeyboard = true;
-
-                keyboard.Reset();
-
-                keyboard.Text = value;
-
-                keyboard.DoModal(GetID);
-
-                if (!keyboard.IsConfirmed)
-
-                {
-
-                    return;
-
-                }
-
-                value = (keyboard.Text ?? string.Empty).Trim();
-
-            }
-
-            catch (Exception ex)
-
-            {
-
-                Log.Info("WorldPlaces: virtual keyboard failed: " + ex.GetType().Name);
-
-                return;
-
-            }
-
-            if (value.Length == 0)
-
-            {
-
-                ClearFilter();
-
-                return;
-
-            }
-
-            filterField = field;
-
-            filterText = value;
-
-            filterRating = 0;
-
-            ApplyFilterChange();
-
-        }
-
-
-
-        // Rating as search parameter: at least N stars.
-
-        private void ShowRatingFilterDialog()
-
-        {
-
-            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow(
-
-                (int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
-
-            if (dialog == null)
-
-            {
-
-                return;
-
-            }
-
-            dialog.Reset();
-
-            dialog.SetHeading(TranslateSearch("rating"));
-
-            for (int value = 5; value >= 1; value--)
-
-            {
-
-                dialog.Add(TranslateSearch("atLeast") + " " + value.ToString(CultureInfo.InvariantCulture));
-
-            }
-
-            dialog.Add(TranslateSearch("noFilter"));
-
-            GUIControl.HideControl(dialog.GetID, 5);
-
-            dialog.DoModal(GetID);
-
-            int selected = dialog.SelectedLabel;
-
-            if (selected < 0)
-
-            {
-
-                return;
-
-            }
-
-            if (selected == 5)
-
-            {
-
-                ClearFilter();
-
-                return;
-
-            }
-
-            filterField = "rating";
-
-            filterText = string.Empty;
-
-            filterRating = 5 - selected;
-
-            ApplyFilterChange();
-
-        }
-
-
-
-        // Rating dialog (button 11 or F9): a modal dialog window on the
-        // MediaPortal dialog layer (window 79811) derived from the MediaPortal
-        // rating dialog. It loads the stock dialogRating.xml of the active
-        // skin, so no skin needs a WorldPlaces rating layout. The dialog layer
-        // renders after the main window, so facade labels cannot draw over the
-        // dialog panel. Rating 0 removes the personal rating, the catalog value
-        // applies again. The stored value lives per image key in
-        // MediaPortal.xml, same key as the view counters.
-        private void ShowRatingDialog()
-        {
-            if (ratingDialogOpen)
-            {
-                return;
-            }
-            if (webcams == null || webcams.Count == 0 || selectedIndex < 0 || selectedIndex >= webcams.Count)
+            if (webcams == null || selectedIndex < 0 || selectedIndex >= webcams.Count)
             {
                 return;
             }
             WebcamInfo webcam = webcams[selectedIndex];
-            WorldPlacesRatingDialog dialog = GUIWindowManager.GetWindow(WorldPlacesRatingDialog.RatingWindowId)
-                as WorldPlacesRatingDialog;
-            if (dialog == null || !dialog.CanShow())
+            WebcamCatalog favorites = WorldPlacesFavoritesStore.Load();
+            bool wasFavorite = WorldPlacesFavoritesStore.Contains(favorites, webcam);
+            if (wasFavorite)
             {
-                ShowRatingDialogLegacy(webcam);
-                return;
-            }
-            int effective = settings.GetRating(webcam);
-            ratingDialogOpen = true;
-            ratingReturnFocus = GetFocusControlId();
-            Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective);
-            dialog.Prepare(TranslateSearch("rating"), webcam.Title, effective);
-            dialog.DoModal(GetID);
-            CloseRatingDialog();
-            if (!dialog.Accepted)
-            {
-                Log.Info("WorldPlaces: rating dialog cancelled for " + webcam.Title);
-                return;
-            }
-            int selected = dialog.Rating;
-            if (selected == effective && !settings.HasStoredRating(webcam))
-            {
-                Log.Info("WorldPlaces: rating unchanged for " + webcam.Title);
-                return;
-            }
-            ApplyRating(webcam, selected > 0 ? selected : -1);
-        }
-
-        private void CloseRatingDialog()
-        {
-            if (!ratingDialogOpen)
-            {
-                return;
-            }
-            ratingDialogOpen = false;
-            DisposeFocusTimer();
-            int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
-            ratingReturnFocus = 0;
-            GUIControl.FocusControl(GetID, returnFocus);
-        }
-
-        private void ApplyRating(WebcamInfo webcam, int value)
-        {
-            if (webcam == null)
-            {
-                return;
-            }
-            if (value < 0)
-            {
-                settings.ClearRating(webcam);
+                WorldPlacesFavoritesStore.Remove(favorites, webcam);
             }
             else
             {
-                settings.SetRating(webcam, value);
+                WorldPlacesFavoritesStore.Add(favorites, webcam);
             }
-            settings.Save();
-            Log.Info("WorldPlaces: rating " + (value < 0 ? "cleared" : value.ToString(CultureInfo.InvariantCulture)) +
-                " for " + webcam.Title);
-            RefreshSelectedItemLabel();
-            if (filterField == "rating")
+            if (!WorldPlacesFavoritesStore.Save(favorites))
             {
-                ApplyFilterChange();
+                Log.Info("WorldPlaces: could not save favorites.json");
+                Set("Status", T("Favoriten konnten nicht gespeichert werden.", "Could not save favorites."));
+                UpdateFavoriteState(webcam);
                 return;
             }
-            DisplayWebcam(selectedIndex);
-        }
-
-        // Fallback for skins without a usable stock dialogRating.xml (missing
-        // file, controls or star textures): the plain MediaPortal selection
-        // dialog, ordered 0 / 5 to 5 / 5 and no rating.
-        private void ShowRatingDialogLegacy(WebcamInfo webcam)
-        {
-            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
-            if (dialog == null)
+            Log.Info("WorldPlaces: favorite " + (wasFavorite ? "removed: " : "added: ") + webcam.Title);
+            UpdateFavoriteState(webcam);
+            if (settings.IsCatalogSource && WorldPlacesFavoritesStore.IsFavoritesId(settings.Catalog))
             {
-                return;
-            }
-            dialog.Reset();
-            dialog.SetHeading(TranslateSearch("rating") + ": " + webcam.Title);
-            for (int value = 0; value <= 5; value++)
-            {
-                dialog.Add(value.ToString(CultureInfo.InvariantCulture) + " / 5");
-            }
-            dialog.Add(TranslateSearch("noRating"));
-            GUIControl.HideControl(dialog.GetID, 5);
-            dialog.DoModal(GetID);
-            int selected = dialog.SelectedLabel;
-            if (selected < 0)
-            {
-                return;
-            }
-            int rating = selected <= 5 ? selected : -1;
-            if (rating < 0)
-            {
-                settings.ClearRating(webcam);
+                LoadWebcams(true);
             }
             else
             {
-                settings.SetRating(webcam, rating);
-            }
-            settings.Save();
-            Log.Info("WorldPlaces: rating " + (rating < 0 ? "cleared" : rating.ToString(CultureInfo.InvariantCulture)) +
-                " for " + webcam.Title);
-            RefreshSelectedItemLabel();
-            if (filterField == "rating")
-            {
-                ApplyFilterChange();
-                return;
-            }
-            DisplayWebcam(selectedIndex);
-        }
-
-        private void FocusLater(int controlId)
-        {
-            DisposeFocusTimer();
-            focusTimer = new System.Windows.Forms.Timer();
-            focusTimer.Interval = 150;
-            focusTimer.Tick += delegate
-            {
-                DisposeFocusTimer();
-                if (destroyed)
-                {
-                    return;
-                }
-                GUIControl.FocusControl(GetID, controlId);
-            };
-            focusTimer.Start();
-        }
-
-        private void DisposeFocusTimer()
-        {
-            if (focusTimer != null)
-            {
-                focusTimer.Stop();
-                focusTimer.Dispose();
-                focusTimer = null;
+                SetStatusText(settings.ActiveListName(german));
             }
         }
 
@@ -2875,16 +1985,10 @@ namespace WorldPlaces
             Set("TranslationRefresh", TranslateRefresh());
             Set("TranslationLatitude", T("Breite", "Latitude"));
             Set("TranslationLongitude", T("Länge", "Longitude"));
-            Set("TranslationRating", TranslateSearch("rating"));
             Set("TranslationViews", T("Aufrufe", "Views"));
-            Set("TranslationSearch", TranslateSearch("searchBy"));
-            Set("TranslationSearchParameters", TranslateSearch("parameters"));
-            Set("TranslationSearchTitle", TranslateSearch("title"));
-            Set("TranslationSearchPlace", TranslateSearch("place"));
-            Set("TranslationSearchCountry", TranslateSearch("country"));
-            Set("TranslationNoFilter", TranslateSearch("noFilter"));
-            Set("TranslationRestoreList", TranslateSearch("restoreList"));
-            Set("TranslationCatalog", TranslateSearch("catalog"));
+            Set("TranslationFavorite", TranslateUi("addFavorite"));
+            Set("TranslationFavorites", TranslateUi("favorites"));
+            Set("TranslationCatalog", TranslateUi("catalog"));
             string translationMap = T("Karte", "Map");
             Set("TranslationMap", translationMap);
             GUIPropertyManager.SetProperty("WorldPlacesTranslationMap", translationMap);
@@ -3171,15 +2275,6 @@ namespace WorldPlaces
                 return;
             }
 
-            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
-                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
-            {
-                // F9 (keymap id 106) and the remote's action menu open the rating
-                // dialog; the settings live in MediaPortal Configuration only.
-                ShowRatingDialog();
-                return;
-            }
-
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK &&
                 IsMapClick(action))
             {
@@ -3238,14 +2333,8 @@ namespace WorldPlaces
                 case 9:
                     LoadWebcams(true);
                     return;
-                case SearchButtonId:
-                    ShowSearchDialog();
-                    return;
-                case RatingButtonId:
-                    ShowRatingDialog();
-                    return;
-                case RestoreButtonId:
-                    ClearFilter();
+                case FavoriteButtonId:
+                    ToggleFavorite();
                     return;
                 case CatalogButtonId:
                     ShowListDialog();

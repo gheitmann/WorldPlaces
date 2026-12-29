@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.InteropServices;
@@ -43,7 +43,6 @@ namespace WorldPlaces
         private readonly ComboBox timezoneBox;
         private readonly TextBox imageBox;
         private readonly TextBox sourceBox;
-        private readonly NumericUpDown ratingBox;
         private readonly NumericUpDown viewsBox;
         private readonly TextBox endpointBox;
         private readonly TextBox apiKeyBox;
@@ -54,7 +53,6 @@ namespace WorldPlaces
         private readonly CheckBox mapBox;
         private readonly CheckBox countViewsBox;
         private readonly Button resetViewsButton;
-        private readonly Button resetRatingsButton;
         private WebcamCatalog activeCatalog;
         private WebcamList activeList;
         private bool activeWindy;
@@ -113,6 +111,7 @@ namespace WorldPlaces
             settings.Normalize();
             currentIndex = 0;
             catalogs = WorldPlacesCatalogStore.LoadAll();
+            catalogs.Insert(0, WorldPlacesFavoritesStore.Load());
 
             Text = "World Places Settings";
             FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -285,30 +284,19 @@ namespace WorldPlaces
             sourceBox.SetBounds(100, 159, 430, 24);
             editorGroup.Controls.Add(sourceBox);
 
-            Label ratingLabel = new Label();
-            ratingLabel.Text = "Rating:";
-            ratingLabel.SetBounds(14, 196, 80, 22);
-            editorGroup.Controls.Add(ratingLabel);
-
-            ratingBox = new NumericUpDown();
-            ratingBox.Minimum = 0;
-            ratingBox.Maximum = 5;
-            ratingBox.SetBounds(100, 193, 60, 24);
-            editorGroup.Controls.Add(ratingBox);
-
             Label viewsLabel = new Label();
             viewsLabel.Text = "Views:";
-            viewsLabel.SetBounds(180, 196, 50, 22);
+            viewsLabel.SetBounds(14, 196, 50, 22);
             editorGroup.Controls.Add(viewsLabel);
 
             viewsBox = new NumericUpDown();
             viewsBox.Minimum = 0;
             viewsBox.Maximum = int.MaxValue;
-            viewsBox.SetBounds(230, 193, 90, 24);
+            viewsBox.SetBounds(64, 193, 90, 24);
             editorGroup.Controls.Add(viewsBox);
 
             Label hint = new Label();
-            hint.Text = "Choose a built-in catalog or one of your own lists at the top left. \"New list\"/\"Rename\"/\"Delete\" manage your own lists; built-in catalogs are read-only (use \"Copy to own\" to edit an entry in the active own list). Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set. Views can be edited for every list; while counting is on, opening a webcam image in the overlay adds one view.";
+            hint.Text = "Choose a built-in catalog, the favorites list or one of your own lists at the top left. \"New list\"/\"Rename\"/\"Delete\" manage your own lists; built-in catalogs are read-only (use \"Copy to own\" to edit an entry in the active own list). Image URL may be a local file or an HTTP image. The map uses OpenStreetMap tiles when coordinates are set. Views can be edited for every list; while counting is on, opening a webcam image in the overlay adds one view.";
             hint.SetBounds(14, 230, 516, 110);
             hint.ForeColor = Color.DimGray;
             editorGroup.Controls.Add(hint);
@@ -364,14 +352,8 @@ namespace WorldPlaces
             resetViewsButton.Click += delegate { ResetAllViews(); };
             sourceGroup.Controls.Add(resetViewsButton);
 
-            resetRatingsButton = new Button();
-            resetRatingsButton.Text = "Reset all ratings";
-            resetRatingsButton.SetBounds(140, 148, 135, 26);
-            resetRatingsButton.Click += delegate { ResetAllRatings(); };
-            sourceGroup.Controls.Add(resetRatingsButton);
-
             Label schema = new Label();
-            schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
+            schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Views\" } ]";
             schema.SetBounds(14, 182, 516, 30);
             schema.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(schema);
@@ -636,7 +618,6 @@ namespace WorldPlaces
             timezoneBox.Enabled = !readOnly;
             imageBox.Enabled = !readOnly;
             sourceBox.Enabled = !readOnly;
-            ratingBox.Enabled = !readOnly;
             viewsBox.Enabled = true;
         }
 
@@ -714,7 +695,6 @@ namespace WorldPlaces
                 timezoneBox.Text = webcam.Timezone;
                 imageBox.Text = webcam.ImageUrl;
                 sourceBox.Text = webcam.SourceUrl;
-                ratingBox.Value = Math.Max(0, Math.Min(5, webcam.Rating));
                 viewsBox.Value = Math.Max(0, Math.Min(int.MaxValue, settings.GetViews(webcam)));
             }
             else
@@ -727,7 +707,6 @@ namespace WorldPlaces
                 timezoneBox.Text = string.Empty;
                 imageBox.Text = string.Empty;
                 sourceBox.Text = string.Empty;
-                ratingBox.Value = 0;
                 viewsBox.Value = 0;
             }
             loading = false;
@@ -773,7 +752,6 @@ namespace WorldPlaces
             webcam.Timezone = timezoneBox.Text.Trim();
             webcam.ImageUrl = imageBox.Text.Trim();
             webcam.SourceUrl = sourceBox.Text.Trim();
-            webcam.Rating = (int)ratingBox.Value;
             webcam.Normalize();
         }
 
@@ -789,20 +767,6 @@ namespace WorldPlaces
             settings.ResetAllViews();
             LoadWebcam(currentIndex);
             infoLabel.Text = "All views set to 0.";
-        }
-
-        private void ResetAllRatings()
-        {
-            CommitEditor();
-            CommitListFields();
-            string message = "Delete all user ratings for all webcams?";
-            if (MessageBox.Show(this, message, "World Places", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
-            {
-                return;
-            }
-            settings.ResetAllRatings();
-            LoadWebcam(currentIndex);
-            infoLabel.Text = "All ratings deleted.";
         }
 
         private void CommitListFields()

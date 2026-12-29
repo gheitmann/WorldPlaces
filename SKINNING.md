@@ -1,10 +1,9 @@
-# Skinning WorldPlaces
+﻿# Skinning WorldPlaces
 
-WorldPlaces uses three windows:
+WorldPlaces uses two windows:
 
 - `WorldPlaces.xml` – window ID `7981` (webcam list and image)
 - `WorldPlacesOverlay.xml` – window ID `79810` (full-screen image overlay)
-- rating dialog (window ID `79811`) – uses the stock `dialogRating.xml` of the skin (2.1.38)
 
 The plugin publishes all data as `#WorldPlaces.*` properties, so a skin only
 has to place a listcontrol, labels, images and the action buttons.
@@ -29,9 +28,8 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 4 | `button` | cycle the facade layout (thumbnail panel, filmstrip, cover flow) |
 | 5 | `button` | zoom the map one level further (levels 10 to 16, then back to 10) |
 | 9 | `button` | refresh |
-| 10 | `button` | search: opens the "Suchparameter" / "Search parameters" dialog (title, place, country, rating, no filter) |
-| 11 | `button` | rating: opens the 0-5 rating dialog for the selected webcam (also `F9`) |
-| 13 | `button` | catalog: opens the list selection dialog (built-in catalogs, own lists, Windy when an API key is set) |
+| 10 | `button` | favorites: adds or removes the selected webcam in the favorites list (label `#WorldPlaces.TranslationFavorite`) |
+| 13 | `button` | catalog: opens the list selection dialog (favorites, built-in catalogs, own lists, Windy when an API key is set) |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
@@ -93,7 +91,6 @@ overlay to the enlarged map view.
 #WorldPlaces.LocationItemTimezone
 #WorldPlaces.LocationItemDate
 #WorldPlaces.LocationItemTime
-#WorldPlaces.LocationItemRating
 #WorldPlaces.LocationItemViews
 #WorldPlaces.LocationItemCurrentImage
 #WorldPlaces.LocationItemMapImage
@@ -107,7 +104,6 @@ overlay to the enlarged map view.
 #WorldPlaces.TranslationRefresh
 #WorldPlaces.TranslationLatitude
 #WorldPlaces.TranslationLongitude
-#WorldPlaces.TranslationRating
 #WorldPlaces.TranslationViews
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count
@@ -132,107 +128,33 @@ overlay to the enlarged map view.
 #WorldPlaces.OverlayMode
 #WorldPlaces.OverlayZoom
 #WorldPlaces.OverlayFooter
-#WorldPlaces.TranslationSearch
-#WorldPlaces.TranslationSearchParameters
-#WorldPlaces.TranslationSearchTitle
-#WorldPlaces.TranslationSearchPlace
-#WorldPlaces.TranslationSearchCountry
-#WorldPlaces.TranslationNoFilter
-#WorldPlaces.FilterActive
-#WorldPlaces.FilterField
-#WorldPlaces.FilterText
-#WorldPlaces.FilterStatus
+#WorldPlaces.TranslationFavorite
+#WorldPlaces.TranslationFavorites
+#WorldPlaces.FavoriteSelected
+#WorldPlaces.FavoriteCount
 ```
 
-## Rating dialog and restore button (2.1.38)
+## Favorites (2.1.42)
 
-Since 2.1.38 the rating dialog is a MediaPortal dialog window of its own
-(window ID `79811`, `WorldPlacesRatingDialog`, `Source/WorldPlacesRatingDialog.cs`)
-that derives from the MediaPortal rating dialog and loads the stock
-`dialogRating.xml` of the active skin. No skin needs a WorldPlaces layout for
-it; every skin that ships `dialogRating.xml` gets the dialog. MediaPortal
-renders the dialog layer after the active window, so the facade labels and
-thumbnails of `WorldPlaces.xml` stay below the dialog and cannot draw over its
-background (which an image control inside the same window never could
-prevent). The plugin opens the dialog with `DoModal` when button `11` or `F9`
-is pressed; the in-window controls 60 to 71 are gone from `WorldPlaces.xml`.
-If a skin lacks `dialogRating.xml`, lacks the controls below or references star
-textures it does not carry (DefaultWideHD in MediaPortal 1.39 names
-`star_middle.png` and `starbad_middle.png`, which the skin does not ship), the
-plugin falls back to its built-in selection dialog with the entries `0 / 5` to
-`5 / 5` and `No rating`.
-
-The dialog uses the controls of the stock `dialogRating.xml`:
-
-| id | purpose |
-|---|---|
-| 2 | heading (rating label, translated "Bewertung" / "Rating") |
-| 4 | webcam title |
-| 10 / 11 | plus / minus button, one star per press |
-| 12 | OK, applies the selected rating |
-| 100-104 | the five star images (rating 0-5) |
-
-The buttons `13` (next item), `14` (Play) and `15` (previous item) of the stock
-dialog have no meaning here; the plugin hides them and wires Up/Down/Left/Right
-of minus, plus and OK directly, because the stock links run through the hidden
-buttons on some skins. The plugin also inserts an opaque black full-screen
-image as first child of the dialog window, so the skin's translucent dim image
-cannot let labels of the active window show through behind the dialog. Rating
-`0` removes the personal rating, so the catalog value applies again. `BACK`
-closes the dialog without changing the stored rating.
-
-`#WorldPlaces.ListEmpty` is `true` while an active filter has no hits. Control
-`12` (button, label `#WorldPlaces.TranslationRestoreList`, "Volle Liste
-wiederherstellen" / "Restore full list") in `WorldPlaces.xml` is shown only then
-(`string.equals(#WorldPlaces.ListEmpty,true)`) and clears the filter on a
-press; the plugin moves the focus onto it after a filter leaves the list
-empty.
-
-## Search and rating (2.1.26)
-
-Button `10` ("`#WorldPlaces.TranslationSearch`", "Suche nach" / "Search by") is
-the search button. The first press opens the dialog "Suchparameter" / "Search
-parameters" with the entries Title, Place, Country, Rating and No filter. For
-Title, Place and Country the MediaPortal virtual keyboard asks for the term; for
-Rating the dialog lists "at least 1" … "at least 5". The filter applies to the
-list that is currently shown (built-in catalog, own list or JSON endpoint) and
-matches a case-insensitive substring. It stays active across a refresh (`REC`)
-and is cleared when the window is opened from a menu; "No filter" or an empty
-term clears it at once.
-
-`#WorldPlaces.FilterActive` is `true`/`false`; `FilterField` and `FilterText`
-name the parameter and the term; `FilterStatus` and `Status` read like
-"Filter: Ort = Paris - 3 von 14 Webcams" / "Filter: Place = Paris - 3 of 14
-webcams". `#WorldPlaces.ListCount` stays the number of entries in the list,
-`#WorldPlaces.ItemCount` and `#WorldPlaces.Count` are the number of hits.
-
-Button `11` ("`#WorldPlaces.TranslationRating`", "Bewertung" / "Rating") and
-`F9` (keymap context menu / action menu) open the rating dialog for the selected
-webcam: 5 … 0 stars plus "Ohne Bewertung" / "No rating", which drops the user's
-rating again. Since 2.1.38 this is the MediaPortal dialog window on the skin's
-stock `dialogRating.xml`; 0 stars removes the personal rating. The rating is
-stored per image URL (`ratings` in MediaPortal.xml,
-the same key as `viewCounts`) and overrides the `Rating` value of the list or
-JSON entry, so it works for the read-only catalogs as well.
-`#WorldPlaces.LocationItemRating` and the facade's third line show the stored
-value; an own list keeps its own `Rating` field as the fallback.
-
-All labels are properties in the MediaPortal languages (same tables as
-`TranslationZoomMap`): `TranslationSearch`, `TranslationSearchParameters`,
-`TranslationSearchTitle`, `TranslationSearchPlace`, `TranslationSearchCountry`,
-`TranslationRating` and `TranslationNoFilter`.
-
-The control ids 10, 11 and 13 are free in every shipped template; a skin
-without them still has the features through `F9` (rating) — the search needs
-the button, and the catalog switch is otherwise available in the configuration.
+Button `10` (`#WorldPlaces.TranslationFavorite`) adds the selected webcam to the
+favorites list or removes it. `#WorldPlaces.TranslationFavorite` changes with
+the selection: `Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`
+(`Add to favorites` / `Remove from favorites` in English, 34 MediaPortal
+languages). The list is stored in `favorites.json` in the catalog folder and
+appears in the catalog dialog (button `13`) and in the configuration as
+`Favoriten` / `Favorites`. `#WorldPlaces.FavoriteSelected` is `true` while the
+selected webcam is a favorite and `#WorldPlaces.FavoriteCount` contains the
+number of favorites. `#WorldPlaces.ListCount` works as for every other list; an
+empty favorites list shows a hint to add a webcam with the favorites button. There are no search, filter or rating controls or
+properties any more.
 
 Button `13` ("`#WorldPlaces.TranslationCatalog`", "Katalog..." / "Catalog...")
-opens the list selection dialog: all built-in catalogs, the own lists and —
-when an API key is stored — `Windy Webcams (windy.com)`. The active entry is
-marked "(aktiv)" / "(active)". Picking another entry stores the choice in
-MediaPortal.xml (the same values the configuration dialog writes), resets an
-active filter and reloads the window at once; the refresh interval follows the
-new source (Windy is limited to nine minutes).
+opens the list selection dialog: the favorites list, all built-in catalogs, the
+own lists and — when an API key is stored — `Windy Webcams (windy.com)`. The
+active entry is marked "(aktiv)" / "(active)". Picking another entry stores the
+choice in MediaPortal.xml (the same values the configuration dialog writes)
+and reloads the window at once; the refresh interval follows the new source
+(Windy is limited to nine minutes).
 
 `#WorldPlaces.MapOn` / `#WorldPlaces.MapOff` are string properties with the
 value `true` or `false` (whichever applies is `true`, the other one `false`)
@@ -288,7 +210,7 @@ settings model:
 
 ```
 Title, Place, Country, Latitude, Longitude, Timezone, ImageUrl, SourceUrl,
-Rating, Views, Updated
+Views, Updated
 ```
 
 An optional API key is sent as `Authorization: Bearer <key>` and
