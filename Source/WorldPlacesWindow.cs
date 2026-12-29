@@ -291,7 +291,8 @@ namespace WorldPlaces
             Set("ListCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Set("ItemCount", webcams.Count.ToString(CultureInfo.InvariantCulture));
             Log.Info("WorldPlaces: facade items=" + (Facade != null ? Facade.Count.ToString(CultureInfo.InvariantCulture) : "n/a") +
-                " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a"));
+                " layout=" + (Facade != null ? Facade.CurrentLayout.ToString() : "n/a") +
+                " layouts=" + LayoutCounts(Facade));
             Set("ViewMode", settings.ViewMode);
             SetMapProperties();
             if (errors.Count > 0)
@@ -682,11 +683,77 @@ namespace WorldPlaces
         {
             if (Facade != null)
             {
+                // MediaPortal's GUIFacadeControl.Clear() only clears the active
+                // layout and disposes the shared item list; the item lists of the
+                // other layouts keep their references. Every reload would append
+                // the new items a second time there, and the stale copies point to
+                // cache images that were already deleted on refresh - they show
+                // up as empty entries when the user switches the view. Clear the
+                // layout controls explicitly before the facade rebuilds.
+                ClearLayouts(Facade);
                 Facade.Clear();
             }
             else if (ListControl != null)
             {
                 ListControl.Clear();
+            }
+        }
+
+        private static void ClearLayouts(GUIFacadeControl facade)
+        {
+            if (facade == null)
+            {
+                return;
+            }
+            try
+            {
+                if (facade.ListLayout != null)
+                {
+                    facade.ListLayout.Clear();
+                }
+                if (facade.AlbumListLayout != null)
+                {
+                    facade.AlbumListLayout.Clear();
+                }
+                if (facade.PlayListLayout != null)
+                {
+                    facade.PlayListLayout.Clear();
+                }
+                if (facade.ThumbnailLayout != null)
+                {
+                    facade.ThumbnailLayout.Clear();
+                }
+                if (facade.FilmstripLayout != null)
+                {
+                    facade.FilmstripLayout.Clear();
+                }
+                if (facade.CoverFlowLayout != null)
+                {
+                    facade.CoverFlowLayout.Clear();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Info("WorldPlaces: could not clear facade layouts: " + ex.GetType().Name);
+            }
+        }
+
+        private static string LayoutCounts(GUIFacadeControl facade)
+        {
+            if (facade == null)
+            {
+                return "n/a";
+            }
+            try
+            {
+                return "list=" + (facade.ListLayout != null ? facade.ListLayout.Count.ToString(CultureInfo.InvariantCulture) : "-") +
+                    ",thumbnail=" + (facade.ThumbnailLayout != null ? facade.ThumbnailLayout.Count.ToString(CultureInfo.InvariantCulture) : "-") +
+                    ",filmstrip=" + (facade.FilmstripLayout != null ? facade.FilmstripLayout.Count.ToString(CultureInfo.InvariantCulture) : "-") +
+                    ",coverflow=" + (facade.CoverFlowLayout != null ? facade.CoverFlowLayout.Count.ToString(CultureInfo.InvariantCulture) : "-");
+            }
+            catch (Exception ex)
+            {
+                return "error:" + ex.GetType().Name;
             }
         }
 

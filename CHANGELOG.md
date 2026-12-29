@@ -1,5 +1,24 @@
 ﻿# Changelog
 
+## 2.1.45 - 2026-12-29
+
+- Fixed empty facade entries after switching the view: `GUIFacadeControl.Clear()` in MediaPortal's core
+  clears only the layout matching `CurrentLayout` and disposes the shared `_itemList`, while the other layout
+  controls (`GUIListControl`, `GUIThumbnailPanel`, `GUIFilmstripControl`, `GUICoverFlow`) keep their own item
+  lists; `GUIFacadeControl.Add()` appends every new item to all layouts. After a reload (refresh timer, refresh
+  button, catalog switch) the inactive layouts therefore held the previous generation next to the new items,
+  and the old items referenced cache images that had already been deleted on refresh. Switching to such a view
+  showed empty entries until the next refresh cleared the now active layout.
+- `WorldPlacesWindow.ClearItems()` now calls `Clear()` on `ListLayout`, `AlbumListLayout`, `PlayListLayout`,
+  `ThumbnailLayout`, `FilmstripLayout` and `CoverFlowLayout` before `Facade.Clear()` (guarded, logs
+  `WorldPlaces: could not clear facade layouts: <type>`). No skin change, no MediaPortal patch.
+- The `WorldPlaces: facade items=... layout=...` log line now carries `layouts=list=..,thumbnail=..,filmstrip=..,coverflow=..`
+  so the client log shows that every layout holds the same item count after a reload.
+- Verified: csc build 2.1.45.0 (128,512 bytes, SHA-256 `6688c02a9c5a91057d7c64d2d268c36a3e56605a030712ec411944faa09fd61a`),
+  reflection probe 2/2, `test_skin_tools.py` 61 checks 0 failures, `verify_mpe1.py` OK, MPE1 2.1.45
+  (68,131 bytes, payload DLL hash identical to the build). Client check (reload + view switch, `layouts=`
+  counts equal, screenshots) queued as gui-0005.
+
 ## 2.1.44 - 2026-12-29
 
 - Rating dialog no longer logs `[Error] No translation found for id 179811`: `GUIDialogWindow` (`GUIInternalWindow.GetModuleName`) fills `#currentmodule` from the core language files with `100000 + window id`, and 179811 (79811) does not exist. `WorldPlacesRatingDialog` now overrides `GetModuleName()` and returns `World Places`.
