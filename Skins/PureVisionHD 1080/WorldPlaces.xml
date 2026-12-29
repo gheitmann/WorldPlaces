@@ -309,7 +309,7 @@
       <id>9</id>
       <posX>770</posX>
       <posY>850</posY>
-      <width>220</width>
+      <width>260</width>
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
@@ -324,7 +324,7 @@
       <description>zoom button</description>
       <type>button</type>
       <id>5</id>
-      <posX>1000</posX>
+      <posX>1040</posX>
       <posY>850</posY>
       <width>220</width>
       <height>44</height>
@@ -341,7 +341,7 @@
       <description>search button</description>
       <type>button</type>
       <id>10</id>
-      <posX>1230</posX>
+      <posX>1270</posX>
       <posY>850</posY>
       <width>220</width>
       <height>44</height>
@@ -358,7 +358,7 @@
       <description>rating button</description>
       <type>button</type>
       <id>11</id>
-      <posX>1460</posX>
+      <posX>1500</posX>
       <posY>850</posY>
       <width>220</width>
       <height>44</height>

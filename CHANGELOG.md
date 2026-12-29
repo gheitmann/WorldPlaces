@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.40 - 2026-12-29
+
+- Skin layout fix in all 27 shipped `Skins\<name>\WorldPlaces.xml`: the `Aktualisieren` refresh button (id 9) was 220 px wide and clipped its label on the right in the default button style (label width 220 px minus 2 x `textXOff`; the full label did not fit). The refresh button is now 260 px wide, and the following buttons zoom (id 5), search (id 10) and rating (id 11) moved right by 40 px each (posX 1040, 1270, 1500) to keep the 10 px gaps. No C# changes; the MPE1 only carries fresh version metadata, the corrected layouts are in the AnyCPU ZIP (`Skins\`).
+
 ## 2.1.39 - 2026-12-29
 
 - Skin review fix: the aMPed and StreamedMP layouts (`Skins\aMPed\WorldPlaces.xml`, `Skins\aMPed\WorldPlacesOverlay.xml`, `Skins\StreamedMP\WorldPlaces.xml`, `Skins\StreamedMP\WorldPlacesOverlay.xml`) referenced fonts that those skins do not define in `fonts.xml` (`font10`, `font11`; also as list `font2`/`font3`), so MediaPortal silently used the default font instead. aMPed now uses its smallest defined font `font12`; StreamedMP uses its own `mediastream10` and `mediastream11` (same sizes as the former names). No C# changes; the MPE1 only carries fresh version metadata, the corrected layouts are in the AnyCPU ZIP (`Skins\`).
