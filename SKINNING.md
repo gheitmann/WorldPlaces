@@ -29,6 +29,7 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 5 | `button` | zoom the map one level further (levels 10 to 16, then back to 10) |
 | 9 | `button` | refresh |
 | 10 | `button` | favorites: adds or removes the selected webcam in the favorites list (label `#WorldPlaces.TranslationFavorite`) |
+| 11 | `button` | rating dialog (label `#WorldPlaces.TranslationRating`); optional, hide it with `<visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>` |
 | 13 | `button` | catalog: opens the list selection dialog (favorites, built-in catalogs, own lists, Windy when an API key is set) |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
@@ -92,6 +93,8 @@ overlay to the enlarged map view.
 #WorldPlaces.LocationItemDate
 #WorldPlaces.LocationItemTime
 #WorldPlaces.LocationItemViews
+#WorldPlaces.LocationItemRating
+#WorldPlaces.LocationItemStats
 #WorldPlaces.LocationItemCurrentImage
 #WorldPlaces.LocationItemMapImage
 #WorldPlaces.LocationItemSource
@@ -105,6 +108,9 @@ overlay to the enlarged map view.
 #WorldPlaces.TranslationLatitude
 #WorldPlaces.TranslationLongitude
 #WorldPlaces.TranslationViews
+#WorldPlaces.TranslationRating
+#WorldPlaces.RatingEnabled
+#WorldPlaces.CatalogOnRight
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName
@@ -202,6 +208,26 @@ image in the overlay adds one view; the property is refreshed immediately and
 stays empty while the count is 0. The counters are kept in MediaPortal.xml per
 image URL and can be edited or reset in the settings.
 
+## Rating (2.1.43)
+
+Button `11` (`#WorldPlaces.TranslationRating`) opens the rating dialog (window
+ID 79811, `dialogRating.xml` of the active skin). `F9` / the action menu opens
+it as well. The rating is stored per image URL in MediaPortal.xml (`ratings`,
+same key as the view counters) and overrides the `Rating` value of the list or
+JSON entry; 0 removes the user rating so the entry value applies again.
+`#WorldPlaces.LocationItemRating` holds the effective value (`3`), empty for 0.
+`#WorldPlaces.LocationItemStats` is the ready-made detail line
+`Bewertung: 3, Aufrufe: 12` (`Rating: 3, Views: 12`) and contains the views
+part only when the rating is switched off.
+
+The setting `Enable rating (stars and rating dialog)` (default on) turns the
+whole feature off: `#WorldPlaces.RatingEnabled` is then `false`, the plugin
+does not open the dialog and the rating part is dropped from the stats line.
+Hide button 11 with `<visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>`.
+`#WorldPlaces.CatalogOnRight` holds the navigation target for the catalog
+button: `11` while the rating button is visible, `2` otherwise, so use it as
+`<onright>#WorldPlaces.CatalogOnRight</onright>` on control 13.
+
 ## Generic JSON source
 
 If a JSON endpoint is configured, the plugin accepts a JSON array or an object
@@ -210,7 +236,7 @@ settings model:
 
 ```
 Title, Place, Country, Latitude, Longitude, Timezone, ImageUrl, SourceUrl,
-Views, Updated
+Rating, Views, Updated
 ```
 
 An optional API key is sent as `Authorization: Bearer <key>` and

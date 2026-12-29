@@ -15,6 +15,7 @@ namespace WorldPlaces
         public string Timezone { get; set; }
         public string ImageUrl { get; set; }
         public string SourceUrl { get; set; }
+        public int Rating { get; set; }
         public int Views { get; set; }
         public string Updated { get; set; }
 
@@ -54,6 +55,7 @@ namespace WorldPlaces
                 Timezone = Timezone,
                 ImageUrl = ImageUrl,
                 SourceUrl = SourceUrl,
+                Rating = Rating,
                 Views = Views,
                 Updated = Updated
             };
@@ -147,7 +149,11 @@ namespace WorldPlaces
         public string FacadeLayout { get; set; }
         public int MapZoom { get; set; }
         public bool CountViews { get; set; }
+        public bool EnableRating { get; set; }
         public Dictionary<string, int> ViewCounts { get; set; }
+
+        /// <summary>User rating (0-5) per image key, stored like the view counters.</summary>
+        public Dictionary<string, int> RatingOverrides { get; set; }
 
         internal WorldPlacesSettings()
         {
@@ -164,7 +170,9 @@ namespace WorldPlaces
             FacadeLayout = "SmallIcons";
             MapZoom = MinMapZoom;
             CountViews = true;
+            EnableRating = true;
             ViewCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            RatingOverrides = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         }
 
         internal bool IsCatalogSource
@@ -296,6 +304,96 @@ namespace WorldPlaces
             return views + 1;
         }
 
+        /// <summary>
+        /// Effective rating of a webcam: the user's stored rating when there is
+        /// one, otherwise the value that came with the entry (own list or JSON
+        /// source). Always 0-5; 0 means "not rated".
+        /// </summary>
+        internal int GetRating(WebcamInfo webcam)
+        {
+            if (webcam == null || !EnableRating)
+            {
+                return 0;
+            }
+            string key = ViewKey(webcam);
+            int stored;
+            if (RatingOverrides != null && key.Length > 0 && RatingOverrides.TryGetValue(key, out stored))
+            {
+                return stored < 0 ? 0 : (stored > 5 ? 5 : stored);
+            }
+            return webcam.Rating < 0 ? 0 : (webcam.Rating > 5 ? 5 : webcam.Rating);
+        }
+
+        /// <summary>Stores the user's rating (0-5) for the image key of a webcam.</summary>
+        internal void SetRating(WebcamInfo webcam, int rating)
+        {
+            if (webcam == null)
+            {
+                return;
+            }
+            int value = rating < 0 ? 0 : (rating > 5 ? 5 : rating);
+            string key = ViewKey(webcam);
+            if (key.Length == 0)
+            {
+                return;
+            }
+            if (RatingOverrides == null)
+            {
+                RatingOverrides = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            }
+            RatingOverrides[key] = value;
+        }
+
+        /// <summary>Drops the user's rating; the entry's own rating applies again.</summary>
+        internal void ClearRating(WebcamInfo webcam)
+        {
+            if (webcam == null || RatingOverrides == null)
+            {
+                return;
+            }
+            string key = ViewKey(webcam);
+            if (key.Length > 0)
+            {
+                RatingOverrides.Remove(key);
+            }
+        }
+
+        internal bool HasStoredRating(WebcamInfo webcam)
+        {
+            if (webcam == null || RatingOverrides == null)
+            {
+                return false;
+            }
+            string key = ViewKey(webcam);
+            return key.Length > 0 && RatingOverrides.ContainsKey(key);
+        }
+
+        /// <summary>
+        /// Drops every user rating: the stored overrides and the rating values
+        /// of the own lists. Catalogue entries keep the rating of their JSON
+        /// source, which is not a user rating.
+        /// </summary>
+        internal void ResetAllRatings()
+        {
+            if (RatingOverrides != null)
+            {
+                RatingOverrides.Clear();
+            }
+            foreach (WebcamList list in OwnLists)
+            {
+                if (list != null && list.Webcams != null)
+                {
+                    foreach (WebcamInfo webcam in list.Webcams)
+                    {
+                        if (webcam != null)
+                        {
+                            webcam.Rating = 0;
+                        }
+                    }
+                }
+            }
+        }
+
         internal void ResetAllViews()
         {
             if (ViewCounts == null)
@@ -386,6 +484,7 @@ namespace WorldPlaces
                     settings.FacadeLayout = reader.GetValueAsString(Section, "facadeLayout", settings.FacadeLayout);
                     settings.MapZoom = reader.GetValueAsInt(Section, "mapZoom", settings.MapZoom);
                     settings.CountViews = reader.GetValueAsBool(Section, "countViews", settings.CountViews);
+                    settings.EnableRating = reader.GetValueAsBool(Section, "enableRating", settings.EnableRating);
                     string viewCountsJson = reader.GetValueAsString(Section, "viewCounts", string.Empty);
                     if (!string.IsNullOrEmpty(viewCountsJson))
                     {
@@ -395,6 +494,21 @@ namespace WorldPlaces
                             if (counts != null)
                             {
                                 settings.ViewCounts = new Dictionary<string, int>(counts, StringComparer.OrdinalIgnoreCase);
+                            }
+                        }
+                        catch
+                        {
+                        }
+                    }
+                    string ratingsJson = reader.GetValueAsString(Section, "ratings", string.Empty);
+                    if (!string.IsNullOrEmpty(ratingsJson))
+                    {
+                        try
+                        {
+                            Dictionary<string, int> ratings = new JavaScriptSerializer().Deserialize<Dictionary<string, int>>(ratingsJson);
+                            if (ratings != null)
+                            {
+                                settings.RatingOverrides = new Dictionary<string, int>(ratings, StringComparer.OrdinalIgnoreCase);
                             }
                         }
                         catch
@@ -557,6 +671,17 @@ namespace WorldPlaces
                     ViewCounts.Remove(key);
                 }
             }
+            if (RatingOverrides == null)
+            {
+                RatingOverrides = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            }
+            foreach (string key in new List<string>(RatingOverrides.Keys))
+            {
+                if (string.IsNullOrEmpty(key) || RatingOverrides[key] < 0 || RatingOverrides[key] > 5)
+                {
+                    RatingOverrides.Remove(key);
+                }
+            }
             bool catalog = string.Equals(ListSource, "catalog", StringComparison.OrdinalIgnoreCase);
             bool own = string.Equals(ListSource, "own", StringComparison.OrdinalIgnoreCase);
             bool windy = string.Equals(ListSource, "windy", StringComparison.OrdinalIgnoreCase);
@@ -629,6 +754,7 @@ namespace WorldPlaces
             Normalize();
             string json = new JavaScriptSerializer().Serialize(OwnLists);
             string viewCountsJson = new JavaScriptSerializer().Serialize(ViewCounts ?? new Dictionary<string, int>());
+            string ratingsJson = new JavaScriptSerializer().Serialize(RatingOverrides ?? new Dictionary<string, int>());
             using (Settings writer = new MPSettings())
             {
                 writer.SetValue(Section, "ownLists", json);
@@ -644,7 +770,9 @@ namespace WorldPlaces
                 writer.SetValue(Section, "facadeLayout", FacadeLayout);
                 writer.SetValue(Section, "mapZoom", MapZoom);
                 writer.SetValueAsBool(Section, "countViews", CountViews);
+                writer.SetValueAsBool(Section, "enableRating", EnableRating);
                 writer.SetValue(Section, "viewCounts", viewCountsJson);
+                writer.SetValue(Section, "ratings", ratingsJson);
             }
         }
     }

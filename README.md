@@ -137,6 +137,13 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   WorldPlaces\`) and appear as the read-only `Favoriten` / `Favorites` list in
   the catalog dialog and in the configuration. The button label follows the
   selection (`Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`).
+- Rating (control 11): opens the MediaPortal rating dialog (stars, 0–5); the
+  value is stored per image URL in MediaPortal.xml and overrides the `Rating`
+  of the list entry. In the configuration the field next to a webcam and the
+  checkbox `Enable rating` switch the feature on or off; when it is off, the
+  button disappears, no dialog opens and the rating part is dropped from the
+  detail line (`Bewertung: 4, Aufrufe: 12`). `F9` / the action menu opens the
+  dialog as well.
 - Catalog switch in the window: the `Katalog...` / `Catalog...` button (control
   13) opens a dialog to switch between the favorites list, the built-in
   catalogs, the own lists and (when an API key is set) Windy Webcams without
@@ -176,6 +183,7 @@ installation.
 - `LEFT` / `RIGHT`: previous / next webcam
 - `INFO`: full-screen overlay
 - `REC`: refresh
+- `F9` / action menu: rating dialog (when the rating is enabled)
 - `OK` / `SELECT`: activate the focused action button; in the overlay it opens the enlarged map and in the map view it advances one zoom level
 - `BACK`: leave the window or overlay; in the map view it first returns to the overlay's webcam image with the small map
 - Click on the map in the window: open the enlarged map overlay
@@ -193,6 +201,8 @@ installation.
 #WorldPlaces.LocationItemDate
 #WorldPlaces.LocationItemTime
 #WorldPlaces.LocationItemViews
+#WorldPlaces.LocationItemRating
+#WorldPlaces.LocationItemStats
 #WorldPlaces.LocationItemCurrentImage
 #WorldPlaces.LocationItemMapImage
 #WorldPlaces.LocationItemSource
@@ -207,6 +217,9 @@ installation.
 #WorldPlaces.FavoriteSelected
 #WorldPlaces.FavoriteCount
 #WorldPlaces.TranslationViews
+#WorldPlaces.TranslationRating
+#WorldPlaces.RatingEnabled
+#WorldPlaces.CatalogOnRight
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName

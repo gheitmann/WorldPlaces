@@ -17,6 +17,7 @@ namespace WorldPlaces
         internal const int MapControlId = 51;
         private const int ZoomButtonId = 5;
         private const int FavoriteButtonId = 10;
+        private const int RatingButtonId = 11;
         private const int CatalogButtonId = 13;
 
         [SkinControl(50)] protected GUIControl webcamControl = null;
@@ -31,6 +32,9 @@ namespace WorldPlaces
         private int selectedIndex;
         private bool german;
         private System.Windows.Forms.Timer refreshTimer;
+        private System.Windows.Forms.Timer focusTimer;
+        private bool ratingDialogOpen;
+        private int ratingReturnFocus;
         private volatile bool loading;
         private bool destroyed;
         private DateTime lastFacadeClick = DateTime.MinValue;
@@ -63,6 +67,9 @@ namespace WorldPlaces
         {
             base.OnPageLoad();
             DisposeRefreshTimer();
+            DisposeFocusTimer();
+            ratingDialogOpen = false;
+            ratingReturnFocus = 0;
             destroyed = false;
             loading = false;
             facadeFocused = false;
@@ -162,6 +169,7 @@ namespace WorldPlaces
                 Current = null;
             }
             DisposeRefreshTimer();
+            DisposeFocusTimer();
             base.OnPageDestroy(newWindowId);
         }
 
@@ -884,7 +892,10 @@ namespace WorldPlaces
             Set("LocationItemTimezone", webcam.Timezone);
             Set("LocationItemDate", local.ToString("dd.MM.yyyy", CultureInfo.InvariantCulture));
             Set("LocationItemTime", local.ToString("HH:mm", CultureInfo.InvariantCulture));
+            int rating = settings.GetRating(webcam);
+            Set("LocationItemRating", rating > 0 ? rating.ToString(CultureInfo.InvariantCulture) : string.Empty);
             Set("LocationItemViews", webcam.Views > 0 ? webcam.Views.ToString(CultureInfo.InvariantCulture) : string.Empty);
+            Set("LocationItemStats", BuildItemStats(webcam, rating));
             Set("LocationItemCurrentImage", webcam.CurrentImage);
             ApplyMapProperty(webcam);
             Set("LocationItemSource", webcam.SourceUrl);
@@ -892,6 +903,28 @@ namespace WorldPlaces
             Set("ReportText", BuildReport(webcam, local));
             UpdateFavoriteState(webcam);
             EnsureMap(index);
+        }
+
+        // Combined line for the detail block below the image: "Rating: 4, Views: 12",
+        // or only the views when the rating is switched off in the configuration.
+        private string BuildItemStats(WebcamInfo webcam, int rating)
+        {
+            StringBuilder text = new StringBuilder();
+            if (settings != null && settings.EnableRating)
+            {
+                text.Append(TranslateUi("rating")).Append(": ");
+                if (rating > 0)
+                {
+                    text.Append(rating.ToString(CultureInfo.InvariantCulture));
+                }
+                text.Append(", ");
+            }
+            text.Append(T("Aufrufe", "Views")).Append(": ");
+            if (webcam != null && webcam.Views > 0)
+            {
+                text.Append(webcam.Views.ToString(CultureInfo.InvariantCulture));
+            }
+            return text.ToString();
         }
 
         private static DateTime WebcamTime(WebcamInfo webcam)
@@ -922,6 +955,11 @@ namespace WorldPlaces
                     webcam.Longitude.ToString("0.0000", CultureInfo.InvariantCulture));
             }
             text.AppendLine(T("Ortszeit: ", "Local time: ") + local.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture));
+            int rating = settings.GetRating(webcam);
+            if (rating > 0)
+            {
+                text.AppendLine(T("Bewertung: ", "Rating: ") + rating + " / 5");
+            }
             if (webcam.Views > 0)
             {
                 text.AppendLine(T("Aufrufe: ", "Views: ") + webcam.Views);
@@ -945,7 +983,9 @@ namespace WorldPlaces
             Set("LocationItemTimezone", string.Empty);
             Set("LocationItemDate", string.Empty);
             Set("LocationItemTime", string.Empty);
+            Set("LocationItemRating", string.Empty);
             Set("LocationItemViews", string.Empty);
+            Set("LocationItemStats", string.Empty);
             Set("LocationItemCurrentImage", string.Empty);
             Set("LocationItemMapImage", string.Empty);
             Set("LocationItemSource", string.Empty);
@@ -1803,6 +1843,80 @@ namespace WorldPlaces
                 { "uk", "\u041e\u0431\u0440\u0430\u043d\u0435" },
                 { "zh", "\u6536\u85cf\u5939" }
                 } },
+            { "rating", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Bewertung" },
+                { "en", "Rating" },
+                { "bg", "\u041e\u0446\u0435\u043d\u043a\u0430" },
+                { "ca", "Valoraci\u00f3" },
+                { "cs", "Hodnocen\u00ed" },
+                { "cy", "Sg\u00f4r" },
+                { "da", "Bed\u00f8mmelse" },
+                { "el", "\u0392\u03b1\u03b8\u03bc\u03bf\u03bb\u03bf\u03b3\u03af\u03b1" },
+                { "es", "Valoraci\u00f3n" },
+                { "et", "Hinnang" },
+                { "eu", "Balorazioa" },
+                { "fi", "Arvio" },
+                { "fo", "Met" },
+                { "fr", "Note" },
+                { "he", "\u05d3\u05d9\u05e8\u05d5\u05d2" },
+                { "hr", "Ocjena" },
+                { "hu", "\u00c9rt\u00e9kel\u00e9s" },
+                { "id", "Penilaian" },
+                { "is", "Einkunn" },
+                { "it", "Valutazione" },
+                { "ko", "\ud3c9\uc810" },
+                { "mk", "\u041e\u0446\u0435\u043d\u043a\u0430" },
+                { "nl", "Waardering" },
+                { "no", "Vurdering" },
+                { "pl", "Ocena" },
+                { "pt", "Avalia\u00e7\u00e3o" },
+                { "ro", "Evaluare" },
+                { "ru", "\u041e\u0446\u0435\u043d\u043a\u0430" },
+                { "sk", "Hodnotenie" },
+                { "sl", "Ocena" },
+                { "sv", "Betyg" },
+                { "tr", "Puan" },
+                { "uk", "\u041e\u0446\u0456\u043d\u043a\u0430" },
+                { "zh", "\u8bc4\u5206" }
+                } },
+            { "noRating", new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                { "de", "Ohne Bewertung" },
+                { "en", "No rating" },
+                { "bg", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0430" },
+                { "ca", "Sense valoraci\u00f3" },
+                { "cs", "Bez hodnocen\u00ed" },
+                { "cy", "Dim sg\u00f4r" },
+                { "da", "Ingen bed\u00f8mmelse" },
+                { "el", "\u03a7\u03c9\u03c1\u03af\u03c2 \u03b2\u03b1\u03b8\u03bc\u03bf\u03bb\u03bf\u03b3\u03af\u03b1" },
+                { "es", "Sin valoraci\u00f3n" },
+                { "et", "Hinnanguta" },
+                { "eu", "Baloraziorik gabe" },
+                { "fi", "Ei arviota" },
+                { "fo", "Met ongar" },
+                { "fr", "Sans note" },
+                { "he", "\u05dc\u05dc\u05d0 \u05d3\u05d9\u05e8\u05d5\u05d2" },
+                { "hr", "Bez ocjene" },
+                { "hu", "Nincs \u00e9rt\u00e9kel\u00e9s" },
+                { "id", "Tanpa penilaian" },
+                { "is", "Engin einkunn" },
+                { "it", "Nessuna valutazione" },
+                { "ko", "\ud3c9\uc810 \uc5c6\uc74c" },
+                { "mk", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0430" },
+                { "nl", "Geen waardering" },
+                { "no", "Ingen vurdering" },
+                { "pl", "Bez oceny" },
+                { "pt", "Sem avalia\u00e7\u00e3o" },
+                { "ro", "F\u0103r\u0103 evaluare" },
+                { "ru", "\u0411\u0435\u0437 \u043e\u0446\u0435\u043d\u043a\u0438" },
+                { "sk", "Bez hodnotenia" },
+                { "sl", "Brez ocene" },
+                { "sv", "Inget betyg" },
+                { "tr", "Puan yok" },
+                { "uk", "\u0411\u0435\u0437 \u043e\u0446\u0456\u043d\u043a\u0438" },
+                { "zh", "\u65e0\u8bc4\u5206" }
+                } },
             };
 
         internal static string TranslateUi(string key, string culture)
@@ -1975,6 +2089,152 @@ namespace WorldPlaces
             }
         }
 
+        // Rating dialog (button 11 or F9): a modal dialog window on the
+        // MediaPortal dialog layer (window 79811) derived from the MediaPortal
+        // rating dialog. It loads the stock dialogRating.xml of the active
+        // skin, so no skin needs a WorldPlaces rating layout. The dialog layer
+        // renders after the main window, so facade labels cannot draw over the
+        // dialog panel. Rating 0 removes the personal rating, the catalog value
+        // applies again. The stored value lives per image key in
+        // MediaPortal.xml, same key as the view counters.
+        private void ShowRatingDialog()
+        {
+            if (ratingDialogOpen || settings == null || !settings.EnableRating)
+            {
+                return;
+            }
+            if (webcams == null || webcams.Count == 0 || selectedIndex < 0 || selectedIndex >= webcams.Count)
+            {
+                return;
+            }
+            WebcamInfo webcam = webcams[selectedIndex];
+            WorldPlacesRatingDialog dialog = GUIWindowManager.GetWindow(WorldPlacesRatingDialog.RatingWindowId)
+                as WorldPlacesRatingDialog;
+            if (dialog == null || !dialog.CanShow())
+            {
+                ShowRatingDialogLegacy(webcam);
+                return;
+            }
+            int effective = settings.GetRating(webcam);
+            ratingDialogOpen = true;
+            ratingReturnFocus = GetFocusControlId();
+            Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective);
+            dialog.Prepare(TranslateUi("rating"), webcam.Title, effective);
+            dialog.DoModal(GetID);
+            CloseRatingDialog();
+            if (!dialog.Accepted)
+            {
+                Log.Info("WorldPlaces: rating dialog cancelled for " + webcam.Title);
+                return;
+            }
+            int selected = dialog.Rating;
+            if (selected == effective && !settings.HasStoredRating(webcam))
+            {
+                Log.Info("WorldPlaces: rating unchanged for " + webcam.Title);
+                return;
+            }
+            ApplyRating(webcam, selected > 0 ? selected : -1);
+        }
+
+        private void CloseRatingDialog()
+        {
+            if (!ratingDialogOpen)
+            {
+                return;
+            }
+            ratingDialogOpen = false;
+            DisposeFocusTimer();
+            int returnFocus = ratingReturnFocus > 0 ? ratingReturnFocus : 50;
+            ratingReturnFocus = 0;
+            GUIControl.FocusControl(GetID, returnFocus);
+        }
+
+        private void ApplyRating(WebcamInfo webcam, int value)
+        {
+            if (webcam == null)
+            {
+                return;
+            }
+            if (value < 0)
+            {
+                settings.ClearRating(webcam);
+            }
+            else
+            {
+                settings.SetRating(webcam, value);
+            }
+            settings.Save();
+            Log.Info("WorldPlaces: rating " + (value < 0 ? "cleared" : value.ToString(CultureInfo.InvariantCulture)) +
+                " for " + webcam.Title);
+            DisplayWebcam(selectedIndex);
+        }
+
+        // Fallback for skins without a usable stock dialogRating.xml (missing
+        // file, controls or star textures): the plain MediaPortal selection
+        // dialog, ordered 0 / 5 to 5 / 5 and no rating.
+        private void ShowRatingDialogLegacy(WebcamInfo webcam)
+        {
+            GUIDialogSelect dialog = (GUIDialogSelect)GUIWindowManager.GetWindow((int)GUIWindow.Window.WINDOW_DIALOG_SELECT);
+            if (dialog == null)
+            {
+                return;
+            }
+            dialog.Reset();
+            dialog.SetHeading(TranslateUi("rating") + ": " + webcam.Title);
+            for (int value = 0; value <= 5; value++)
+            {
+                dialog.Add(value.ToString(CultureInfo.InvariantCulture) + " / 5");
+            }
+            dialog.Add(TranslateUi("noRating"));
+            GUIControl.HideControl(dialog.GetID, 5);
+            dialog.DoModal(GetID);
+            int selected = dialog.SelectedLabel;
+            if (selected < 0)
+            {
+                return;
+            }
+            int rating = selected <= 5 ? selected : -1;
+            if (rating < 0)
+            {
+                settings.ClearRating(webcam);
+            }
+            else
+            {
+                settings.SetRating(webcam, rating);
+            }
+            settings.Save();
+            Log.Info("WorldPlaces: rating " + (rating < 0 ? "cleared" : rating.ToString(CultureInfo.InvariantCulture)) +
+                " for " + webcam.Title);
+            DisplayWebcam(selectedIndex);
+        }
+
+        private void FocusLater(int controlId)
+        {
+            DisposeFocusTimer();
+            focusTimer = new System.Windows.Forms.Timer();
+            focusTimer.Interval = 150;
+            focusTimer.Tick += delegate
+            {
+                DisposeFocusTimer();
+                if (destroyed)
+                {
+                    return;
+                }
+                GUIControl.FocusControl(GetID, controlId);
+            };
+            focusTimer.Start();
+        }
+
+        private void DisposeFocusTimer()
+        {
+            if (focusTimer != null)
+            {
+                focusTimer.Stop();
+                focusTimer.Dispose();
+                focusTimer = null;
+            }
+        }
+
         private void SetTranslations()
         {
             Set("TranslationDate", T("Datum", "Date"));
@@ -1985,6 +2245,9 @@ namespace WorldPlaces
             Set("TranslationRefresh", TranslateRefresh());
             Set("TranslationLatitude", T("Breite", "Latitude"));
             Set("TranslationLongitude", T("Länge", "Longitude"));
+            Set("TranslationRating", TranslateUi("rating"));
+            Set("RatingEnabled", settings != null && settings.EnableRating ? "true" : "false");
+            Set("CatalogOnRight", settings != null && settings.EnableRating ? "11" : "2");
             Set("TranslationViews", T("Aufrufe", "Views"));
             Set("TranslationFavorite", TranslateUi("addFavorite"));
             Set("TranslationFavorites", TranslateUi("favorites"));
@@ -2275,6 +2538,14 @@ namespace WorldPlaces
                 return;
             }
 
+            if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU ||
+                action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
+            {
+                // F9 (keymap id 106) and the remote's action menu open the rating
+                // dialog; the settings live in MediaPortal Configuration only.
+                ShowRatingDialog();
+                return;
+            }
             if (action.wID == MediaPortal.GUI.Library.Action.ActionType.ACTION_MOUSE_CLICK &&
                 IsMapClick(action))
             {
@@ -2332,6 +2603,9 @@ namespace WorldPlaces
                     return;
                 case 9:
                     LoadWebcams(true);
+                    return;
+                case RatingButtonId:
+                    ShowRatingDialog();
                     return;
                 case FavoriteButtonId:
                     ToggleFavorite();

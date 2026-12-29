@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 2.1.43 - 2026-12-29
+
+- Rating restored as a configurable feature: rating dialog (`WorldPlacesRatingDialog`, window 79811), `ratings` map in MediaPortal.xml, per-entry `Rating` field, rating field and `Reset all ratings` in the settings dialog. Search and the filter logic stay removed. New switch `EnableRating` (default on); when off, the rating button is hidden, the dialog does not open and the rating part is dropped from the detail line.
+- Rating is stored per image URL (`RatingOverrides`, same key as the view counters) and overrides the `Rating` of the list or JSON entry; 0 clears the user rating so the entry value applies again. New properties `#WorldPlaces.LocationItemRating`, `#WorldPlaces.LocationItemStats` (single detail line), `#WorldPlaces.RatingEnabled`, `#WorldPlaces.CatalogOnRight` and `#WorldPlaces.TranslationRating`.
+- Button 11 (rating) is back in all 27 shipped skin layouts on the second button row; catalog button 13 uses `#WorldPlaces.CatalogOnRight` so navigation skips the hidden button when the rating is off. `F9` / the action menu opens the dialog again.
+- Verified: csc build 2.1.43.0 (127,488 bytes), reflection probe 13/13 checks, skin layout linter 0 findings over 27 layouts, `test_skin_tools.py` 61 checks 0 failures, `verify_mpe1.py` OK.
+
 ## 2.1.42 - 2026-12-29
 
 - Removed all search and rating code: the search dialog, filter logic and filter properties (`Filter*`, `ListEmpty`), the rating dialog (`WorldPlacesRatingDialog`), `ratings` persistence, rating overrides, rating UI in the settings dialog and the rating fields of the model are gone. The settings section no longer reads or writes `ratings`; old values stay untouched in MediaPortal.xml.

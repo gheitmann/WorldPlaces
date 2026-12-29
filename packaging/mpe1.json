@@ -4,13 +4,13 @@
   "version": [
     2,
     1,
-    42,
+    43,
     0
   ],
   "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldPlaces",
   "forum_page": "https://github.com/gheitmann/WorldPlaces",
-  "description": "Webcam viewer with 39 free live webcams in 16 European capitals, optional Windy Webcams API source, manual webcams, a generic JSON source, OpenStreetMap tiles and favorites stored as a catalog list.",
+  "description": "Webcam viewer with 39 free live webcams in 16 European capitals, optional Windy Webcams API source, manual webcams, a generic JSON source, OpenStreetMap tiles, favorites stored as a catalog list and an optional rating.",
   "release_date": "2026-12-29T00:00:00",
   "files": [
     {

@@ -1,4 +1,4 @@
-﻿<window>
+<window>
   <id>7981</id>
   <defaultcontrol>50</defaultcontrol>
   <allowoverlay>yes</allowoverlay>
@@ -248,7 +248,7 @@
       <font>font10</font>
       <textcolor>b0ffffff</textcolor>
       <align>left</align>
-      <label>#WorldPlaces.TranslationViews: #WorldPlaces.LocationItemViews</label>
+      <label>#WorldPlaces.LocationItemStats</label>
       <visible>!string.equals(#WorldPlaces.LocationItemTitle, )</visible>
     </control>
 
@@ -355,6 +355,24 @@
       <onleft>5</onleft>
     </control>
     <control>
+      <description>rating button</description>
+      <type>button</type>
+      <id>11</id>
+      <posX>540</posX>
+      <posY>905</posY>
+      <width>220</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>#WorldPlaces.TranslationRating</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>2</onright>
+      <onleft>13</onleft>
+      <visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>
+    </control>
+    <control>
       <description>catalog button</description>
       <type>button</type>
       <id>13</id>
@@ -368,7 +386,7 @@
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <onright>2</onright>
+      <onright>#WorldPlaces.CatalogOnRight</onright>
       <onleft>10</onleft>
     </control>
 
