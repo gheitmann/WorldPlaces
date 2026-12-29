@@ -2,10 +2,9 @@
 
 ## 2.1.38 - 2026-12-29
 
-- Rating dialog moved out of the main window into its own MediaPortal dialog window (`WorldPlacesRatingDialog`, window ID 79811, layout `WorldPlacesRating.xml`). MediaPortal renders the dialog layer after the main window, so the facade labels and thumbnails of `WorldPlaces.xml` stay below the dialog; an image control inside the same window can never cover them (2.1.33 to 2.1.37 tried that).
-- New source file `Source/WorldPlacesRatingDialog.cs`: `GUIDialogWindow` subclass with the rating list (0 / 5 … 5 / 5, No rating), heading and the star properties. Opens from button 11 and F9 via `DoModal`; OK applies the row, Back cancels. Without `WorldPlacesRating.xml` the plugin falls back to its built-in menu dialog.
-- All 27 shipped skin layouts and `extras\DefaultWideHD` now carry `WorldPlacesRating.xml`; the rating-dialog controls (70 dim, 71 heading, 61-65 stars, 60 list) moved from `WorldPlaces.xml` into that file, unchanged in ID and property name. Both DefaultWideHD layouts add the opaque `black.png` + `context_background.png` panel (x 419, y 140, 1048x710).
-- `tools/migrate_rating_dialog.py` performs the layout split; `SKINNING.md` documents the dialog window.
+- Rating dialog moved out of the main window into its own MediaPortal dialog window (`WorldPlacesRatingDialog`, window ID 79811), derived from the MediaPortal rating dialog and loading the stock `dialogRating.xml` of the active skin. MediaPortal renders the dialog layer after the main window, so the facade labels and thumbnails of `WorldPlaces.xml` stay below the dialog; an image control inside the same window can never cover them (2.1.33 to 2.1.37 tried that). No skin needs a plugin rating layout; all stock `dialogRating.xml` layouts are used unchanged.
+- `Source/WorldPlacesRatingDialog.cs`: `GUIDialogSetRating` subclass with heading, webcam title and the stock plus/minus/OK buttons and star images (controls 10-12, 100-104); the playlist buttons 13-15 are hidden. Opens from button 11 and F9 via `DoModal`; OK applies the value, Back cancels. Rating 0 clears the personal rating (catalog value applies again). Without `dialogRating.xml` the plugin falls back to its built-in menu dialog. `SupportsDelayedLoad` is overridden to `false`: the `GUIDialogWindow` default true left the dialog skin unloaded and MediaPortal drew "Missing or invalid file" over the window (found by gui-0001).
+- The rating-dialog controls (70 dim, 71 heading, 61-65 stars, 60 list) stay removed from all 27 shipped `WorldPlaces.xml` and `extras\DefaultWideHD`; there is no `WorldPlacesRating.xml` any more. `SKINNING.md` documents the dialog window.
 
 ## 2.1.37 - 2026-12-28
 

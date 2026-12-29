@@ -138,14 +138,12 @@ An optional API key is sent as `Authorization: Bearer <key>` and
   filter matches a case-insensitive substring in the active list, the status
   line names filter and hit count (`Filter: Ort = Paris - 3 von 14 Webcams`).
 - Active rating: the "Bewertung" / "Rating" button (control 11) or `F9` opens
-  the rating overlay: the highlighted value as a row of stars (the number of
-  stars follows the highlighted list entry) and the list 0 / 5 … 5 / 5 plus
-  "Ohne Bewertung" / "No rating" (the stored value is preselected). The rating
-  is stored per image URL in MediaPortal.xml (`ratings`), overrides the rating
-  from a list or JSON entry and works for the read-only catalogs too. In the
-  list the rating follows the place label (`Berlin, Germany  -  3 / 5`)
-  instead of a third label on the same line. "Reset all ratings" in the plugin
-  configuration deletes all stored ratings.
+  the MediaPortal rating dialog (`dialogRating.xml` of the active skin, window
+  ID 79811) for the selected webcam; 0 stars removes the personal rating again.
+  The rating is stored per image URL in MediaPortal.xml (`ratings`), overrides
+  the rating from a list or JSON entry and works for the read-only catalogs
+  too. "Reset all ratings" in the plugin configuration deletes all stored
+  ratings.
 - Search: when a filter leaves no entry, a `Volle Liste wiederherstellen` /
   `Restore full list` button (control 12) appears and clears the filter.
 - Catalog switch in the window: the `Katalog...` / `Catalog...` button (control

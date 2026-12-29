@@ -2617,12 +2617,13 @@ namespace WorldPlaces
 
 
         // Rating dialog (button 11 or F9): a modal dialog window on the
-        // MediaPortal dialog layer (window 79811, WorldPlacesRating.xml) with
-        // the current value as a row of five stars and a list from 0 / 5 to
-        // 5 / 5 plus "Ohne Bewertung". The dialog layer renders after the
-        // main window, so facade labels cannot draw over the dialog. The
-        // stored value lives per image key in MediaPortal.xml, same key as
-        // the view counters.
+        // MediaPortal dialog layer (window 79811) derived from the MediaPortal
+        // rating dialog. It loads the stock dialogRating.xml of the active
+        // skin, so no skin needs a WorldPlaces rating layout. The dialog layer
+        // renders after the main window, so facade labels cannot draw over the
+        // dialog panel. Rating 0 removes the personal rating, the catalog value
+        // applies again. The stored value lives per image key in
+        // MediaPortal.xml, same key as the view counters.
         private void ShowRatingDialog()
         {
             if (ratingDialogOpen)
@@ -2642,24 +2643,24 @@ namespace WorldPlaces
                 return;
             }
             int effective = settings.GetRating(webcam);
-            int initial = settings.HasStoredRating(webcam) ? effective : 6;
             ratingDialogOpen = true;
             ratingReturnFocus = GetFocusControlId();
-            SetRatingStars(initial >= 0 && initial <= 5 ? initial : 0);
-            Set("RatingHeading", TranslateSearch("rating") + ": " + webcam.Title);
-            Set("RatingDialogActive", "true");
-            Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective +
-                ", selected=" + initial);
-            dialog.Prepare(TranslateSearch("rating") + ": " + webcam.Title, TranslateSearch("noRating"), initial);
+            Log.Info("WorldPlaces: rating dialog opened for " + webcam.Title + ", value=" + effective);
+            dialog.Prepare(TranslateSearch("rating") + ": " + webcam.Title, webcam.Title, effective);
             dialog.DoModal(GetID);
-            int selected = dialog.SelectedLabel;
             CloseRatingDialog();
-            if (selected < 0)
+            if (!dialog.Accepted)
             {
                 Log.Info("WorldPlaces: rating dialog cancelled for " + webcam.Title);
                 return;
             }
-            ApplyRating(webcam, selected <= 5 ? selected : -1);
+            int selected = dialog.Rating;
+            if (selected == effective && !settings.HasStoredRating(webcam))
+            {
+                Log.Info("WorldPlaces: rating unchanged for " + webcam.Title);
+                return;
+            }
+            ApplyRating(webcam, selected > 0 ? selected : -1);
         }
 
         internal void SetRatingStars(int rating)

@@ -403,7 +403,7 @@
       <align>left</align>
       <label>#WorldPlaces.FooterText</label>
     </control>
-    <!-- restore full list button (rating dialog moved to WorldPlacesRating.xml in 2.1.38) -->
+    <!-- restore full list button (rating dialog uses the stock dialogRating.xml in 2.1.38) -->
     <control>
       <description>restore full list button</description>
       <type>button</type>

@@ -1,26 +1,28 @@
 using System;
-using System.Collections.Generic;
-using System.Globalization;
 using MediaPortal.Dialogs;
 using MediaPortal.GUI.Library;
+using Action = MediaPortal.GUI.Library.Action;
 
 namespace WorldPlaces
 {
     /// <summary>
-    /// Rating dialog on the MediaPortal dialog layer (window 79811).
-    /// The dialog layer is rendered after the active window, so the labels and
-    /// thumbnails of the WorldPlaces facade stay below the dialog background.
-    /// Skin layout: WorldPlacesRating.xml next to WorldPlaces.xml.
+    /// Rating dialog (window 79811), derived from the MediaPortal rating dialog.
+    /// It loads the stock dialogRating.xml of the active skin, so no skin needs
+    /// a WorldPlaces layout for it. The dialog runs on the MediaPortal dialog
+    /// layer, which is rendered after the active window; facade labels and
+    /// thumbnails of WorldPlaces.xml therefore stay below the dialog panel.
+    /// Rating 0 removes the personal rating (falls back to the catalog value).
     /// </summary>
-    public class WorldPlacesRatingDialog : GUIDialogWindow
+    public class WorldPlacesRatingDialog : GUIDialogSetRating
     {
         internal const int RatingWindowId = 79811;
-        private const int ListControlId = 60;
-        private const int HeadingControlId = 71;
+        private const int OkButtonId = 12;
+        private const int PreviousItemButtonId = 15;
+        private const int NextItemButtonId = 13;
+        private const int PlayButtonId = 14;
 
-        private readonly List<GUIListItem> rows = new List<GUIListItem>();
-        private string headingText = string.Empty;
-        private int initialRow;
+        private bool accepted;
+        private int initialRating;
 
         public WorldPlacesRatingDialog()
         {
@@ -29,104 +31,74 @@ namespace WorldPlaces
 
         public override bool Init()
         {
-            return Load(GUIGraphicsContext.Skin + @"\WorldPlacesRating.xml");
+            return Load(GUIGraphicsContext.GetThemedSkinFile(@"\dialogRating.xml"));
         }
 
-        internal void Prepare(string heading, string noRatingLabel, int selectedRow)
+        // GUIDialogWindow defaults to delayed load: Load() only stores the file
+        // name and no controls exist until OnMessage(WINDOW_INIT) triggers
+        // LoadSkin (MediaPortal logs "Missing or invalid file" instead). The
+        // dialog is initialized at plugin start, so load the skin immediately.
+        public override bool SupportsDelayedLoad
         {
-            headingText = heading ?? string.Empty;
-            initialRow = selectedRow;
-            rows.Clear();
-            for (int value = 0; value <= 5; value++)
+            get { return false; }
+        }
+
+        internal void Prepare(string heading, string title, int rating)
+        {
+            accepted = false;
+            if (rating < 0)
             {
-                GUIListItem item = new GUIListItem(value.ToString(CultureInfo.InvariantCulture) + " / 5");
-                item.ItemId = value;
-                rows.Add(item);
+                rating = 0;
             }
-            GUIListItem none = new GUIListItem(noRatingLabel ?? string.Empty);
-            none.ItemId = -1;
-            rows.Add(none);
-            _selectedLabel = -1;
-        }
-
-        protected override void OnPageLoad()
-        {
-            base.OnPageLoad();
-            SetControlLabel(GetID, HeadingControlId, headingText);
-            int index = initialRow >= 0 && initialRow < rows.Count ? initialRow : rows.Count - 1;
-            GUIListControl list = GetControl(ListControlId) as GUIListControl;
-            if (list != null)
+            if (rating > 5)
             {
-                list.Clear();
-                for (int i = 0; i < rows.Count; i++)
-                {
-                    GUIListItem item = new GUIListItem(rows[i].Label);
-                    item.ItemId = rows[i].ItemId;
-                    list.Add(item);
-                }
-                list.SelectedListItemIndex = index;
+                rating = 5;
             }
-            UpdateStars(index);
+            initialRating = rating;
+            SetHeading(heading ?? string.Empty);
+            SetTitle(title ?? string.Empty);
+            Rating = rating;
+            // The stock dialog also carries the playlist buttons "previous item",
+            // "next item" and "Play"; they have no meaning here.
+            GUIControl.HideControl(GetID, PreviousItemButtonId);
+            GUIControl.HideControl(GetID, NextItemButtonId);
+            GUIControl.HideControl(GetID, PlayButtonId);
         }
 
-        public override void OnAction(MediaPortal.GUI.Library.Action action)
+        public bool Accepted
         {
-            MediaPortal.GUI.Library.Action.ActionType type = action.wID;
-            if (type == MediaPortal.GUI.Library.Action.ActionType.ACTION_SHOW_ACTIONMENU)
+            get { return accepted; }
+        }
+
+        public int InitialRating
+        {
+            get { return initialRating; }
+        }
+
+        protected override void OnClicked(int controlId, GUIControl control, Action.ActionType actionType)
+        {
+            if (controlId == PreviousItemButtonId || controlId == NextItemButtonId || controlId == PlayButtonId)
             {
-                _selectedLabel = -1;
-                PageDestroy();
                 return;
             }
-            if (type == MediaPortal.GUI.Library.Action.ActionType.ACTION_PREVIOUS_MENU ||
-                type == MediaPortal.GUI.Library.Action.ActionType.ACTION_CLOSE_DIALOG ||
-                type == MediaPortal.GUI.Library.Action.ActionType.ACTION_CONTEXT_MENU)
+            if (controlId == OkButtonId)
             {
-                _selectedLabel = -1;
-                base.OnAction(action);
+                accepted = true;
+            }
+            base.OnClicked(controlId, control, actionType);
+        }
+
+        public override void OnAction(Action action)
+        {
+            if (action.wID == Action.ActionType.ACTION_PREVIOUS_MENU ||
+                action.wID == Action.ActionType.ACTION_CLOSE_DIALOG ||
+                action.wID == Action.ActionType.ACTION_CONTEXT_MENU)
+            {
+                accepted = false;
+                PageDestroy();
                 return;
             }
             base.OnAction(action);
-            if (_running)
-            {
-                UpdateStarsFromSelection();
-            }
-        }
-
-        public override bool OnMessage(GUIMessage message)
-        {
-            if (message.Message == GUIMessage.MessageType.GUI_MSG_CLICKED &&
-                message.SenderControlId == ListControlId &&
-                message.Param1 == (int)MediaPortal.GUI.Library.Action.ActionType.ACTION_SELECT_ITEM)
-            {
-                GUIListControl list = GetControl(ListControlId) as GUIListControl;
-                int index = list != null ? list.SelectedListItemIndex : -1;
-                _selectedLabel = index >= 0 && index < rows.Count ? index : -1;
-                PageDestroy();
-                return true;
-            }
-            return base.OnMessage(message);
-        }
-
-        private void UpdateStarsFromSelection()
-        {
-            GUIListControl list = GetControl(ListControlId) as GUIListControl;
-            if (list == null)
-            {
-                return;
-            }
-            UpdateStars(list.SelectedListItemIndex);
-        }
-
-        // Row 0 to 5 = value 0 to 5, row 6 ("no rating") shows no star.
-        private void UpdateStars(int index)
-        {
-            WorldPlacesWindow window = WorldPlacesWindow.Current;
-            if (window == null)
-            {
-                return;
-            }
-            window.SetRatingStars(index >= 0 && index <= 5 ? index : 0);
         }
     }
 }
