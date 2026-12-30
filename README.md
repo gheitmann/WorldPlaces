@@ -131,12 +131,18 @@ An optional API key is sent as `Authorization: Bearer <key>` and
 - Window IDs 7981 and 79810, so existing WorldPlaces skins keep working.
 - Settings in MediaPortal Configuration (Plugins → World Places → Config) for
   the active list, webcams, view counter, JSON source, refresh and map.
-- Favorites: the `Favoriten` / `Favorites` button (control 10) adds or removes
-  the selected webcam. Favorites are stored as the list `favorites.json` in the
+- Favorites: the `Favoriten` / `Favorites` button (control 14; in 2.1.42–2.1.45
+  skins favorites were on control 10, which 2.1.46 uses for search) adds or
+  removes the selected webcam. Favorites are stored as the list `favorites.json` in the
   catalog folder (`Data\`, else `ProgramData\Team MediaPortal\MediaPortal\
   WorldPlaces\`) and appear as the read-only `Favoriten` / `Favorites` list in
   the catalog dialog and in the configuration. The button label follows the
-  selection (`Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`).
+  selection (`Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`). Skins without
+  control 14 keep favorites on control 10 via a plugin fallback.
+- Search and filter (2.1.46): button 10 opens the search dialog (title, place,
+  country, rating, no filter), button 12 restores the full list while a filter
+  is active, and `#WorldPlaces.FilterStatus` / `#WorldPlaces.ListEmpty` report
+  the filter state.
 - Rating (control 11): opens the MediaPortal rating dialog (stars, 0–5); the
   value is stored per image URL in MediaPortal.xml and overrides the `Rating`
   of the list entry. In the configuration the field next to a webcam and the
@@ -220,6 +226,12 @@ installation.
 #WorldPlaces.TranslationRating
 #WorldPlaces.RatingEnabled
 #WorldPlaces.CatalogOnRight
+#WorldPlaces.FavoriteOnLeft
+#WorldPlaces.TranslationSearch
+#WorldPlaces.TranslationRestoreList
+#WorldPlaces.FilterActive
+#WorldPlaces.FilterStatus
+#WorldPlaces.ListEmpty
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName
@@ -261,8 +273,9 @@ skins that omit the dot in the property name.
 ("Zoom-Faktor 12x" / "Zoom factor 12x") and `#WorldPlaces.TranslationZoomFactor`
 the translated prefix without the number ("Zoom-Faktor" / "Zoom factor").
 `#WorldPlaces.ItemIndex` is the 1-based position of the selected webcam in the
-active list, `#WorldPlaces.ItemCount` the number of entries (same value as
-`#WorldPlaces.ListCount`); together they show a counter such as `3/14`.
+active list, `#WorldPlaces.ItemCount` the number of entries in the active
+(filtered) list while `#WorldPlaces.ListCount` always reports the full number of
+webcams in the active list; together they show a counter such as `3/14`.
 The overlay window shows `#WorldPlaces.OverlayImage` (the webcam image, or the
 enlarged map after a click on the map); `#WorldPlaces.OverlayMode` is `webcam`
 or `map`, `#WorldPlaces.OverlayZoom` the zoom text and

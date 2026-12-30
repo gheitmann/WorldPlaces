@@ -368,7 +368,7 @@
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
-      <onright>2</onright>
+      <onright>14</onright>
       <onleft>13</onleft>
       <visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>
     </control>
@@ -404,7 +404,7 @@
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
       <onright>2</onright>
-      <onleft>13</onleft>
+      <onleft>#WorldPlaces.FavoriteOnLeft</onleft>
     </control>
     <control>
       <description>restore full list button</description>

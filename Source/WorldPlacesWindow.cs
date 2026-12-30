@@ -2886,6 +2886,10 @@ namespace WorldPlaces
 
             {
 
+                // Discard any in-flight media batch for the previous filter.
+
+                int generation = ++loadGeneration;
+
                 selectedIndex = 0;
 
                 SelectIndex(0);
@@ -2894,7 +2898,7 @@ namespace WorldPlaces
 
                 GUIControl.FocusControl(GetID, 50);
 
-                StartMediaLoad(loadGeneration, false);
+                StartMediaLoad(generation, false);
 
             }
 
@@ -3299,7 +3303,8 @@ namespace WorldPlaces
             Set("TranslationLongitude", T("Länge", "Longitude"));
             Set("TranslationRating", TranslateSearch("rating"));
             Set("RatingEnabled", settings != null && settings.EnableRating ? "true" : "false");
-            Set("CatalogOnRight", settings != null && settings.EnableRating ? "11" : "2");
+            Set("CatalogOnRight", settings != null && settings.EnableRating ? "11" : "14");
+            Set("FavoriteOnLeft", settings != null && settings.EnableRating ? "11" : "13");
             Set("TranslationViews", T("Aufrufe", "Views"));
             Set("TranslationFavorite", TranslateUi("addFavorite"));
             Set("TranslationFavorites", TranslateUi("favorites"));
@@ -3665,7 +3670,16 @@ namespace WorldPlaces
                     LoadWebcams(true);
                     return;
                 case SearchButtonId:
-                    ShowSearchDialog();
+                    // Skins from 2.1.42..2.1.45 have no button 14 and map
+                    // favorites to button 10; keep those skins working.
+                    if (GetControl(FavoriteButtonId) == null)
+                    {
+                        ToggleFavorite();
+                    }
+                    else
+                    {
+                        ShowSearchDialog();
+                    }
                     return;
                 case RatingButtonId:
                     ShowRatingDialog();

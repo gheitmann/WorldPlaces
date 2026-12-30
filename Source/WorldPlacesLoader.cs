@@ -541,6 +541,11 @@ namespace WorldPlaces
             try
             {
                 client.DownloadFile(url, temp);
+                if (!IsDownloadedImage(temp, client.ResponseHeaders))
+                {
+                    MediaPortal.GUI.Library.Log.Info("WorldPlaces: rejected non-image response from " + url);
+                    return string.Empty;
+                }
                 string target = file;
                 if (refresh || File.Exists(file))
                 {
@@ -567,6 +572,73 @@ namespace WorldPlaces
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Rejects HTTP 200 responses that carry an HTML error or hotlink block
+        /// page instead of a decodable image, so they never enter the cache.
+        /// </summary>
+        private static bool IsDownloadedImage(string path, WebHeaderCollection headers)
+        {
+            try
+            {
+                string contentType = headers == null ? null : headers["Content-Type"];
+                if (!string.IsNullOrEmpty(contentType))
+                {
+                    string mediaType = contentType.Split(';')[0].Trim();
+                    if (!mediaType.StartsWith("image/", StringComparison.OrdinalIgnoreCase) &&
+                        !mediaType.Equals("application/octet-stream", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return false;
+                    }
+                }
+                FileInfo info = new FileInfo(path);
+                if (!info.Exists || info.Length < 12)
+                {
+                    return false;
+                }
+                using (FileStream stream = File.OpenRead(path))
+                {
+                    byte[] header = new byte[12];
+                    if (stream.Read(header, 0, header.Length) < header.Length)
+                    {
+                        return false;
+                    }
+                    // JPEG
+                    if (header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF)
+                    {
+                        return true;
+                    }
+                    // PNG
+                    if (header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47 &&
+                        header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A)
+                    {
+                        return true;
+                    }
+                    // GIF87a / GIF89a
+                    if (header[0] == (byte)'G' && header[1] == (byte)'I' && header[2] == (byte)'F' &&
+                        header[3] == (byte)'8' && (header[4] == (byte)'7' || header[4] == (byte)'9') && header[5] == (byte)'a')
+                    {
+                        return true;
+                    }
+                    // BMP
+                    if (header[0] == (byte)'B' && header[1] == (byte)'M')
+                    {
+                        return true;
+                    }
+                    // WebP (RIFF....WEBP)
+                    if (header[0] == (byte)'R' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'F' &&
+                        header[8] == (byte)'W' && header[9] == (byte)'E' && header[10] == (byte)'B' && header[11] == (byte)'P')
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch
+            {
+                return false;
+            }
+            return false;
         }
 
         /// <summary>

@@ -28,9 +28,11 @@ the ZIP; aMPed templates import `aMPed.settings.xml`.
 | 4 | `button` | cycle the facade layout (thumbnail panel, filmstrip, cover flow) |
 | 5 | `button` | zoom the map one level further (levels 10 to 16, then back to 10) |
 | 9 | `button` | refresh |
-| 10 | `button` | favorites: adds or removes the selected webcam in the favorites list (label `#WorldPlaces.TranslationFavorite`) |
+| 10 | `button` | search: opens the search/filter dialog (label `#WorldPlaces.TranslationSearch`) |
 | 11 | `button` | rating dialog (label `#WorldPlaces.TranslationRating`); optional, hide it with `<visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>` |
+| 12 | `button` | restore the full list while a filter is active (label `#WorldPlaces.TranslationRestoreList`) |
 | 13 | `button` | catalog: opens the list selection dialog (favorites, built-in catalogs, own lists, Windy when an API key is set) |
+| 14 | `button` | favorites: adds or removes the selected webcam in the favorites list (label `#WorldPlaces.TranslationFavorite`); skins from 2.1.42–2.1.45 without control 14 keep favorites on button 10 via a plugin fallback |
 | 50 | `facadeview` | webcam facade (thumbnail panel, filmstrip, cover flow) |
 | 51 | `image` | map image (`#WorldPlaces.LocationItemMapImage`); clicking it opens the map overlay |
 | 0 | `image` | webcam image (`#WorldPlaces.LocationItemCurrentImage`) |
@@ -111,6 +113,12 @@ overlay to the enlarged map view.
 #WorldPlaces.TranslationRating
 #WorldPlaces.RatingEnabled
 #WorldPlaces.CatalogOnRight
+#WorldPlaces.FavoriteOnLeft
+#WorldPlaces.TranslationSearch
+#WorldPlaces.TranslationRestoreList
+#WorldPlaces.FilterActive
+#WorldPlaces.FilterStatus
+#WorldPlaces.ListEmpty
 #WorldPlaces.TranslationMap
 #WorldPlaces.Count
 #WorldPlaces.ListName
@@ -142,8 +150,10 @@ overlay to the enlarged map view.
 
 ## Favorites (2.1.42)
 
-Button `10` (`#WorldPlaces.TranslationFavorite`) adds the selected webcam to the
-favorites list or removes it. `#WorldPlaces.TranslationFavorite` changes with
+Button `14` (`#WorldPlaces.TranslationFavorite`) adds the selected webcam to the
+favorites list or removes it; skins from 2.1.42–2.1.45 that have no control 14
+keep favorites on button `10` through a plugin fallback (in those skins button
+10 does not open search). `#WorldPlaces.TranslationFavorite` changes with
 the selection: `Zu Favoriten hinzufügen` / `Aus Favoriten entfernen`
 (`Add to favorites` / `Remove from favorites` in English, 34 MediaPortal
 languages). The list is stored in `favorites.json` in the catalog folder and
@@ -151,8 +161,10 @@ appears in the catalog dialog (button `13`) and in the configuration as
 `Favoriten` / `Favorites`. `#WorldPlaces.FavoriteSelected` is `true` while the
 selected webcam is a favorite and `#WorldPlaces.FavoriteCount` contains the
 number of favorites. `#WorldPlaces.ListCount` works as for every other list; an
-empty favorites list shows a hint to add a webcam with the favorites button. There are no search, filter or rating controls or
-properties any more.
+empty favorites list shows a hint to add a webcam with the favorites button.
+Search and filter (restored in 2.1.46) use button `10` (`#WorldPlaces.TranslationSearch`),
+button `12` (`#WorldPlaces.TranslationRestoreList`) and the `#WorldPlaces.Filter*`
+and `#WorldPlaces.ListEmpty` properties; button `11` opens the rating dialog.
 
 Button `13` ("`#WorldPlaces.TranslationCatalog`", "Katalog..." / "Catalog...")
 opens the list selection dialog: the favorites list, all built-in catalogs, the
@@ -200,7 +212,8 @@ level ("Zoom-Faktor 12x" / "Zoom factor 12x") and
 `#WorldPlaces.TranslationZoomFactor` the translated prefix without the number.
 `#WorldPlaces.ItemIndex` is the 1-based position of the selected
 webcam in the active list and `#WorldPlaces.ItemCount` the number of entries
-(same value as `#WorldPlaces.ListCount`), so a label can show `3/14`.
+in the active (filtered) list, while `#WorldPlaces.ListCount` is the full number
+of webcams in the active list; so a label can show `3/14`.
 
 `#WorldPlaces.LocationItemViews` is the local view counter of the selected
 image. While counting is enabled in the settings (default), each opened webcam
@@ -225,8 +238,11 @@ whole feature off: `#WorldPlaces.RatingEnabled` is then `false`, the plugin
 does not open the dialog and the rating part is dropped from the stats line.
 Hide button 11 with `<visible>!string.equals(#WorldPlaces.RatingEnabled,false)</visible>`.
 `#WorldPlaces.CatalogOnRight` holds the navigation target for the catalog
-button: `11` while the rating button is visible, `2` otherwise, so use it as
+button: `11` while the rating button is visible, `14` otherwise, so use it as
 `<onright>#WorldPlaces.CatalogOnRight</onright>` on control 13.
+`#WorldPlaces.FavoriteOnLeft` holds the navigation target for the favorites
+button (`11` while rating is visible, `13` otherwise) for
+`<onleft>#WorldPlaces.FavoriteOnLeft</onleft>` on control 14.
 
 ## Generic JSON source
 
