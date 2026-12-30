@@ -1,5 +1,15 @@
 ﻿# Changelog
 
+## 2.1.46 (private local build) - 2026-12-30
+
+- Search and filter restored from 2.1.41 on top of 2.1.45: button 10 opens the search dialog
+  (title, place, country, rating at least N, no filter), button 12 restores the full list, and
+  `#WorldPlaces.Filter*`/`ListEmpty`/`ReportText` report the filter state. Search and rating use
+  the same rating source (`EnableRating`/`RatingOverrides`).
+- Favorites moved from button 10 to button 14; skins with the 2.1.41 layout (10 search, 11 rating,
+  12 restore, 13 catalog) work unchanged. `Skins/Generic/WorldPlaces.xml` updated.
+- Not published: no Git tag, no GitHub release, local build only.
+
 ## 2.1.45 - 2026-12-29
 
 - Fixed empty facade entries after switching the view: `GUIFacadeControl.Clear()` in MediaPortal's core

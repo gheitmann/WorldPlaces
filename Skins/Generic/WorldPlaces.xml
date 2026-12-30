@@ -338,7 +338,7 @@
       <onleft>9</onleft>
     </control>
     <control>
-      <description>favorites button</description>
+      <description>search button</description>
       <type>button</type>
       <id>10</id>
       <posX>1270</posX>
@@ -347,7 +347,7 @@
       <height>44</height>
       <textureFocus>black.png</textureFocus>
       <textureNoFocus>black.png</textureNoFocus>
-      <label>#WorldPlaces.TranslationFavorite</label>
+      <label>#WorldPlaces.TranslationSearch</label>
       <font>font12</font>
       <textcolor>ffffffff</textcolor>
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
@@ -388,6 +388,39 @@
       <textcolorNoFocus>b0ffffff</textcolorNoFocus>
       <onright>#WorldPlaces.CatalogOnRight</onright>
       <onleft>10</onleft>
+    </control>
+    <control>
+      <description>favorites button</description>
+      <type>button</type>
+      <id>14</id>
+      <posX>1040</posX>
+      <posY>905</posY>
+      <width>400</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>#WorldPlaces.TranslationFavorite</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <onright>2</onright>
+      <onleft>13</onleft>
+    </control>
+    <control>
+      <description>restore full list button</description>
+      <type>button</type>
+      <id>12</id>
+      <posX>80</posX>
+      <posY>380</posY>
+      <width>400</width>
+      <height>44</height>
+      <textureFocus>black.png</textureFocus>
+      <textureNoFocus>black.png</textureNoFocus>
+      <label>#WorldPlaces.TranslationRestoreList</label>
+      <font>font12</font>
+      <textcolor>ffffffff</textcolor>
+      <textcolorNoFocus>b0ffffff</textcolorNoFocus>
+      <visible>string.equals(#WorldPlaces.ListEmpty,true)</visible>
     </control>
 
 
