@@ -1,22 +1,25 @@
 {
   "name": "WorldPlaces",
-  "id": "a0b1c2d3-e4f5-4a6b-8c7d-9e0f1a2b3c4d",
+  "id": "5a9c2e7d-1b3f-4c68-8a90-2d4e6f7a8b12",
   "version": [
     2,
     1,
-    10,
+    46,
     0
   ],
-  "author": "gheitmann",
+  "author": "Backdrop project",
   "homepage": "https://github.com/gheitmann/WorldPlaces",
   "forum_page": "https://github.com/gheitmann/WorldPlaces",
-  "description": "WorldPlaces plugin for MediaPortal 1.39; skin layouts owned by skins.",
-  "release_date": "2026-12-24T00:00:00",
+  "description": "Private local build: webcam viewer with search and filter (title, place, country, rating), favorites stored as a catalog list, optional rating, 39 free live webcams in 16 European capitals, optional Windy Webcams API source, manual webcams, a generic JSON source and OpenStreetMap tiles.",
+  "release_date": "2026-12-30T00:00:00",
   "files": [
     {
-      "local": "packaging/payload/{c9249ea0-df19-5f4f-a6c1-787795eb6e29}-WorldPlaces.dll",
-      "dest": "%Plugins%\\Windows\\WorldPlaces.dll",
-      "update": "AlwaysOverwrite"
+      "local": "dist/WorldPlaces.dll",
+      "dest": "%Plugins%\\Windows\\WorldPlaces.dll"
+    },
+    {
+      "local": "Data/webcams-europe-capitals.json",
+      "dest": "%Plugins%\\Windows\\Data\\webcams-europe-capitals.json"
     }
   ]
 }

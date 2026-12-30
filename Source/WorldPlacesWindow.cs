@@ -374,6 +374,7 @@ namespace WorldPlaces
                                 if (!string.IsNullOrEmpty(old.MapImage) && File.Exists(old.MapImage))
                                 {
                                     webcam.MapImage = old.MapImage;
+                                    webcam.MapZoom = old.MapZoom;
                                 }
                                 break;
                             }

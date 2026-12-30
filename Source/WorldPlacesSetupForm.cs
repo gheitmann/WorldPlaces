@@ -380,38 +380,38 @@ namespace WorldPlaces
 
             Label schema = new Label();
             schema.Text = "JSON: [ { \"Title\", \"Place\", \"Country\", \"Latitude\", \"Longitude\", \"Timezone\", \"ImageUrl\", \"SourceUrl\", \"Rating\", \"Views\" } ]";
-            schema.SetBounds(14, 210, 516, 20);
+            schema.SetBounds(14, 204, 516, 18);
             schema.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(schema);
 
             Label windyHint = new Label();
             windyHint.Text = "Windy Webcams API (free key at api.windy.com, list entry \"Windy Webcams\" above). Images are served with tokens that expire after about 10 minutes, so the list is reloaded on every window open.";
-            windyHint.SetBounds(14, 212, 516, 30);
+            windyHint.SetBounds(14, 222, 516, 30);
             windyHint.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(windyHint);
 
             Label windyKeyLabel = new Label();
             windyKeyLabel.Text = "Windy API key:";
-            windyKeyLabel.SetBounds(14, 250, 90, 22);
+            windyKeyLabel.SetBounds(14, 256, 90, 22);
             sourceGroup.Controls.Add(windyKeyLabel);
 
             windyKeyBox = new TextBox();
-            windyKeyBox.SetBounds(104, 247, 400, 24);
+            windyKeyBox.SetBounds(104, 253, 400, 24);
             windyKeyBox.UseSystemPasswordChar = true;
             sourceGroup.Controls.Add(windyKeyBox);
 
             Label windyCountriesLabel = new Label();
             windyCountriesLabel.Text = "Countries:";
-            windyCountriesLabel.SetBounds(14, 280, 90, 22);
+            windyCountriesLabel.SetBounds(14, 282, 90, 22);
             sourceGroup.Controls.Add(windyCountriesLabel);
 
             windyCountriesBox = new TextBox();
-            windyCountriesBox.SetBounds(104, 277, 120, 24);
+            windyCountriesBox.SetBounds(104, 279, 120, 24);
             sourceGroup.Controls.Add(windyCountriesBox);
 
             Label windyCountriesHint = new Label();
             windyCountriesHint.Text = "ISO codes, e.g. DE,AT,CH; empty = worldwide";
-            windyCountriesHint.SetBounds(232, 280, 280, 22);
+            windyCountriesHint.SetBounds(232, 282, 280, 22);
             windyCountriesHint.ForeColor = Color.DimGray;
             sourceGroup.Controls.Add(windyCountriesHint);
 

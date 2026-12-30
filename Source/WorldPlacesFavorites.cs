@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -87,9 +88,27 @@ namespace WorldPlaces
                         catalog.Webcams = list ?? new List<WebcamInfo>();
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
                     catalog = null;
+                    MediaPortal.GUI.Library.Log.Warn("WorldPlaces: could not parse favorites file '{0}': {1}",
+                        path, ex.Message);
+                    try
+                    {
+                        string backup = path + ".bad";
+                        if (File.Exists(backup))
+                        {
+                            backup = path + ".bad." +
+                                DateTime.UtcNow.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture);
+                        }
+                        File.Move(path, backup);
+                        MediaPortal.GUI.Library.Log.Warn("WorldPlaces: moved corrupt favorites file to '{0}'", backup);
+                    }
+                    catch (Exception moveError)
+                    {
+                        MediaPortal.GUI.Library.Log.Warn("WorldPlaces: could not back up corrupt favorites file '{0}': {1}",
+                            path, moveError.Message);
+                    }
                 }
             }
             if (catalog == null)
