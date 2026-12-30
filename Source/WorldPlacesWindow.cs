@@ -1110,6 +1110,27 @@ namespace WorldPlaces
             }
         }
 
+        // WINDOW_DIALOG_SELECT is a shared MediaPortal dialog. Control 5 is a
+        // video-database button in some skins ("IMDB"/"TMDB") that is useless
+        // in our list dialogs; hide it only while our modal is open and restore
+        // its visibility afterwards, including on exceptions.
+        private static void ShowSelectDialog(GUIDialogSelect dialog, int parentId)
+        {
+            if (dialog == null)
+            {
+                return;
+            }
+            GUIControl.HideControl(dialog.GetID, 5);
+            try
+            {
+                dialog.DoModal(parentId);
+            }
+            finally
+            {
+                GUIControl.ShowControl(dialog.GetID, 5);
+            }
+        }
+
         private sealed class ListChoice
         {
             internal string Source;
@@ -1190,8 +1211,7 @@ namespace WorldPlaces
             {
                 dialog.Add(choice.Label);
             }
-            GUIControl.HideControl(dialog.GetID, 5);
-            dialog.DoModal(GetID);
+            ShowSelectDialog(dialog, GetID);
             int selected = dialog.SelectedLabel;
             if (selected < 0 || selected >= choices.Count || selected == current)
             {
@@ -1700,9 +1720,8 @@ namespace WorldPlaces
             // The dialog button (skin control id 5) belongs to the video skin
             // dialogs and reads "IMDB"/"TMDB/IMDB" in several skins; the view
             // selection only uses the list. Disabling the button still draws
-            // the label, so hide the control itself.
-            GUIControl.HideControl(dialog.GetID, 5);
-            dialog.DoModal(GetID);
+            // the label, so hide the control itself (and restore it afterwards).
+            ShowSelectDialog(dialog, GetID);
             string selected = dialog.SelectedLabelText;
             for (int i = 0; i < names.Count; i++)
             {
@@ -2939,9 +2958,7 @@ namespace WorldPlaces
 
             dialog.Add(TranslateSearch("noFilter"));
 
-            GUIControl.HideControl(dialog.GetID, 5);
-
-            dialog.DoModal(GetID);
+            ShowSelectDialog(dialog, GetID);
 
             int selected = dialog.SelectedLabel;
 
@@ -3101,9 +3118,7 @@ namespace WorldPlaces
 
             dialog.Add(TranslateSearch("noFilter"));
 
-            GUIControl.HideControl(dialog.GetID, 5);
-
-            dialog.DoModal(GetID);
+            ShowSelectDialog(dialog, GetID);
 
             int selected = dialog.SelectedLabel;
 
@@ -3224,8 +3239,7 @@ namespace WorldPlaces
                 dialog.Add(value.ToString(CultureInfo.InvariantCulture) + " / 5");
             }
             dialog.Add(TranslateUi("noRating"));
-            GUIControl.HideControl(dialog.GetID, 5);
-            dialog.DoModal(GetID);
+            ShowSelectDialog(dialog, GetID);
             int selected = dialog.SelectedLabel;
             if (selected < 0)
             {

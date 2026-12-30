@@ -307,11 +307,12 @@ namespace WorldPlaces
         /// <summary>
         /// Effective rating of a webcam: the user's stored rating when there is
         /// one, otherwise the value that came with the entry (own list or JSON
-        /// source). Always 0-5; 0 means "not rated".
+        /// source). Always 0-5; 0 means "not rated". EnableRating only controls
+        /// whether ratings are shown and editable, never whether they are kept.
         /// </summary>
         internal int GetRating(WebcamInfo webcam)
         {
-            if (webcam == null || !EnableRating)
+            if (webcam == null)
             {
                 return 0;
             }

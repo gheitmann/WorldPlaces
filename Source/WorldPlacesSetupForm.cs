@@ -770,14 +770,19 @@ namespace WorldPlaces
             // View counter and rating belong to the image, so they can be edited
             // for catalog entries too and are stored in the settings.
             settings.SetViews(webcam, (int)viewsBox.Value);
-            int rating = (int)ratingBox.Value;
-            if (rating <= 0)
+            // When rating is switched off the rating box is disabled and must
+            // not clear stored RatingOverrides just because its value is 0.
+            if (settings.EnableRating || enableRatingBox.Checked)
             {
-                settings.ClearRating(webcam);
-            }
-            else
-            {
-                settings.SetRating(webcam, rating);
+                int rating = (int)ratingBox.Value;
+                if (rating <= 0)
+                {
+                    settings.ClearRating(webcam);
+                }
+                else
+                {
+                    settings.SetRating(webcam, rating);
+                }
             }
             if (activeCatalog != null || activeList == null)
             {
